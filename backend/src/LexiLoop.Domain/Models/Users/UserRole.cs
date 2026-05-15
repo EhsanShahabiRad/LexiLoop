@@ -1,13 +1,7 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+namespace LexiLoop.Domain.Models.Users;
 
-namespace LexiLoop.Domain.Models.Users
+public enum UserRole
 {
-    public enum UserRole
-    {
-        User = 1,
-        Admin = 2
-    }
+    User = 1,
+    Admin = 2
 }

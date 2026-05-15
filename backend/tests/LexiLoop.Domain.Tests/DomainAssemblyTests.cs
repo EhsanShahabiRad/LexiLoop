@@ -1,4 +1,4 @@
-using LexiLoop.Domain.Model.Common;
+using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Tests;
 

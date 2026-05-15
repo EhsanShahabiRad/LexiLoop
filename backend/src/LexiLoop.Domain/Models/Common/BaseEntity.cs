@@ -1,12 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+namespace LexiLoop.Domain.Models.Common;
 
-namespace LexiLoop.Domain.Model.Common
+public abstract class BaseEntity
 {
-    public class BaseEntity
+    protected BaseEntity()
     {
-        public Guid Id { get; protected set; }
+        Id = Guid.NewGuid();
     }
+
+    public Guid Id { get; protected set; }
 }

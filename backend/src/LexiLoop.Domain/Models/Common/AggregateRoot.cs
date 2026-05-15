@@ -1,12 +1,5 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+namespace LexiLoop.Domain.Models.Common;
 
-namespace LexiLoop.Domain.Model.Common
+public abstract class AggregateRoot : BaseEntity
 {
-    public class AggregateRoot : BaseEntity
-    {
-        
-    }
 }
