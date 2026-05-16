@@ -4,6 +4,12 @@ namespace LexiLoop.Domain.Models.Languages;
 
 public class Language : AggregateRoot
 {
+    private Language()
+    {
+        Code = string.Empty;
+        Name = string.Empty;
+    }
+
     public Language(string code, string name, string? nativeName = null, int sortOrder = 0)
     {
         Code = NormalizeCode(code);

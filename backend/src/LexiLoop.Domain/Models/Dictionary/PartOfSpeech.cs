@@ -4,6 +4,12 @@ namespace LexiLoop.Domain.Models.Dictionary;
 
 public class PartOfSpeech : AggregateRoot
 {
+    private PartOfSpeech()
+    {
+        Name = string.Empty;
+        Code = string.Empty;
+    }
+
     public PartOfSpeech(string name, string code, int sortOrder = 0)
     {
         Name = DomainGuard.RequireText(name, nameof(name));

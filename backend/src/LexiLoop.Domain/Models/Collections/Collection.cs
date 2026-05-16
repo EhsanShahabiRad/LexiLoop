@@ -7,6 +7,11 @@ public class Collection : AggregateRoot
 {
     private readonly List<string> _tags = [];
 
+    private Collection()
+    {
+        Name = string.Empty;
+    }
+
     public Collection(
         UserLanguagePair languagePair,
         string name,
