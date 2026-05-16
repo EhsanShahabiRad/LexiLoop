@@ -4,6 +4,12 @@ namespace LexiLoop.Domain.Models.Dictionary;
 
 public class Meaning : AggregateRoot
 {
+    private Meaning()
+    {
+        MeaningText = string.Empty;
+        NormalizedMeaning = string.Empty;
+    }
+
     public Meaning(Word word, Guid partOfSpeechId, string meaningText, Guid targetLanguageId)
     {
         ArgumentNullException.ThrowIfNull(word);

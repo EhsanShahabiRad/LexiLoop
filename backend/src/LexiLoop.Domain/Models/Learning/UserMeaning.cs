@@ -6,6 +6,10 @@ namespace LexiLoop.Domain.Models.Learning;
 
 public class UserMeaning : AggregateRoot
 {
+    private UserMeaning()
+    {
+    }
+
     public UserMeaning(UserLanguagePair languagePair, Meaning meaning)
     {
         ArgumentNullException.ThrowIfNull(languagePair);

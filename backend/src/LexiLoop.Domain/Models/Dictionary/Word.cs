@@ -4,6 +4,12 @@ namespace LexiLoop.Domain.Models.Dictionary;
 
 public class Word : AggregateRoot
 {
+    private Word()
+    {
+        Text = string.Empty;
+        NormalizedText = string.Empty;
+    }
+
     public Word(string text, Guid languageId)
     {
         Text = DomainGuard.RequireText(text, nameof(text));

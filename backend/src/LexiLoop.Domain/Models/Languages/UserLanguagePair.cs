@@ -4,6 +4,10 @@ namespace LexiLoop.Domain.Models.Languages;
 
 public class UserLanguagePair : AggregateRoot
 {
+    private UserLanguagePair()
+    {
+    }
+
     public UserLanguagePair(Guid userId, Guid sourceLanguageId, Guid targetLanguageId)
     {
         UserId = DomainGuard.RequireId(userId, nameof(userId));

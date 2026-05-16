@@ -5,6 +5,10 @@ namespace LexiLoop.Domain.Models.Collections;
 
 public class CollectionItem : BaseEntity
 {
+    private CollectionItem()
+    {
+    }
+
     public CollectionItem(Collection collection, UserMeaning userMeaning)
     {
         ArgumentNullException.ThrowIfNull(collection);

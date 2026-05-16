@@ -4,6 +4,12 @@ namespace LexiLoop.Domain.Models.Users;
 
 public class User : AggregateRoot
 {
+    private User()
+    {
+        FirebaseUid = string.Empty;
+        Email = string.Empty;
+    }
+
     public User(
         string firebaseUid,
         string email,
