@@ -12,7 +12,14 @@ public class Meaning : AggregateRoot
         NormalizedMeaning = string.Empty;
     }
 
-    public Meaning(Word word, Guid partOfSpeechId, string meaningText, Guid targetLanguageId)
+    public Meaning(
+        Word word,
+        Guid partOfSpeechId,
+        string meaningText,
+        Guid targetLanguageId,
+        string? usageNote = null,
+        string? sourceProvider = null,
+        string? providerReference = null)
     {
         ArgumentNullException.ThrowIfNull(word);
 
@@ -22,6 +29,9 @@ public class Meaning : AggregateRoot
         MeaningText = DomainGuard.RequireText(meaningText, nameof(meaningText));
         NormalizedMeaning = Normalize(MeaningText);
         TargetLanguageId = DomainGuard.RequireId(targetLanguageId, nameof(targetLanguageId));
+        UsageNote = string.IsNullOrWhiteSpace(usageNote) ? null : usageNote.Trim();
+        SourceProvider = NormalizeOptional(sourceProvider);
+        ProviderReference = string.IsNullOrWhiteSpace(providerReference) ? null : providerReference.Trim();
 
         if (SourceLanguageId == TargetLanguageId)
         {
@@ -43,6 +53,12 @@ public class Meaning : AggregateRoot
     public string NormalizedMeaning { get; private set; }
 
     public Guid TargetLanguageId { get; private set; }
+
+    public string? UsageNote { get; private set; }
+
+    public string? SourceProvider { get; private set; }
+
+    public string? ProviderReference { get; private set; }
 
     public IReadOnlyCollection<ExampleSentence> ExampleSentences => _exampleSentences.AsReadOnly();
 
@@ -83,5 +99,10 @@ public class Meaning : AggregateRoot
     private void Touch()
     {
         UpdatedAtUtc = DomainGuard.UtcNow();
+    }
+
+    private static string? NormalizeOptional(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant();
     }
 }

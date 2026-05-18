@@ -230,6 +230,15 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("part_of_speech_id");
 
+                    b.Property<string>("ProviderReference")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_reference");
+
+                    b.Property<string>("SourceProvider")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("source_provider");
+
                     b.Property<Guid>("TargetLanguageId")
                         .HasColumnType("uuid")
                         .HasColumnName("target_language_id");
@@ -237,6 +246,10 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
+
+                    b.Property<string>("UsageNote")
+                        .HasColumnType("text")
+                        .HasColumnName("usage_note");
 
                     b.Property<Guid>("WordId")
                         .HasColumnType("uuid")
@@ -331,6 +344,15 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                             CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Adverb",
                             SortOrder = 4,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa5"),
+                            Code = "unknown",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Unknown",
+                            SortOrder = 99,
                             UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });

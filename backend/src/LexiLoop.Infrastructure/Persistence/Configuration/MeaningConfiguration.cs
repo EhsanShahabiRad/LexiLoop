@@ -43,6 +43,16 @@ public sealed class MeaningConfiguration : IEntityTypeConfiguration<Meaning>
             .HasColumnType(EntityConfigurationConstants.Uuid)
             .IsRequired();
 
+        builder.Property(meaning => meaning.UsageNote)
+            .HasColumnName("usage_note");
+
+        builder.Property(meaning => meaning.SourceProvider)
+            .HasColumnName("source_provider")
+            .HasMaxLength(80);
+
+        builder.Property(meaning => meaning.ProviderReference)
+            .HasColumnName("provider_reference");
+
         builder.Property(meaning => meaning.CreatedAtUtc)
             .HasColumnName("created_at_utc")
             .HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone)
