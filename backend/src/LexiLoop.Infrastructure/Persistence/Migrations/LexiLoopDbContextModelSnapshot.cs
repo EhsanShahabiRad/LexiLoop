@@ -101,6 +101,111 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_items", (string)null);
                 });
 
+            modelBuilder.Entity("LexiLoop.Domain.Models.Collections.CollectionTag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CollectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collection_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("normalized_name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CollectionId", "NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("collection_tags", (string)null);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.ExampleSentence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DifficultyLevel")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("difficulty_level");
+
+                    b.Property<Guid>("MeaningId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meaning_id");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<string>("ProviderReference")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_reference");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("sort_order");
+
+                    b.Property<Guid>("SourceLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_language_id");
+
+                    b.Property<string>("SourceProvider")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("source_provider");
+
+                    b.Property<string>("SourceSentence")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source_sentence");
+
+                    b.Property<Guid>("TargetLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_language_id");
+
+                    b.Property<string>("TranslatedSentence")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("translated_sentence");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeaningId");
+
+                    b.HasIndex("SourceLanguageId");
+
+                    b.HasIndex("TargetLanguageId");
+
+                    b.ToTable("example_sentences", (string)null);
+                });
+
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Meaning", b =>
                 {
                     b.Property<Guid>("Id")
@@ -266,6 +371,171 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("words", (string)null);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordForm", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("FormText")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("form_text");
+
+                    b.Property<string>("FormType")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("form_type");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("gender");
+
+                    b.Property<string>("GrammaticalCase")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("grammatical_case");
+
+                    b.Property<string>("GrammaticalNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("grammatical_number");
+
+                    b.Property<string>("GrammaticalPerson")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("grammatical_person");
+
+                    b.Property<string>("Mood")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("mood");
+
+                    b.Property<string>("NormalizedForm")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("normalized_form");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<Guid?>("PartOfSpeechId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("part_of_speech_id");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Tense")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("tense");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("WordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartOfSpeechId");
+
+                    b.HasIndex("WordId", "FormType", "NormalizedForm", "Tense", "Mood", "GrammaticalPerson", "GrammaticalNumber", "GrammaticalCase", "Gender")
+                        .IsUnique();
+
+                    b.ToTable("word_forms", (string)null);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordGrammarProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Article")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("article");
+
+                    b.Property<string>("AuxiliaryVerb")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("auxiliary_verb");
+
+                    b.Property<string>("ComparativeForm")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("comparative_form");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("Gender")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("gender");
+
+                    b.Property<string>("GrammarNote")
+                        .HasColumnType("text")
+                        .HasColumnName("grammar_note");
+
+                    b.Property<bool>("IsIrregular")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_irregular");
+
+                    b.Property<Guid?>("PartOfSpeechId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("part_of_speech_id");
+
+                    b.Property<string>("PluralForm")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("plural_form");
+
+                    b.Property<string>("SuperlativeForm")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("superlative_form");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("WordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartOfSpeechId");
+
+                    b.HasIndex("WordId")
+                        .IsUnique();
+
+                    b.HasIndex("WordId", "PartOfSpeechId")
+                        .IsUnique();
+
+                    b.ToTable("word_grammar_profiles", (string)null);
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Languages.Language", b =>
@@ -558,6 +828,36 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LexiLoop.Domain.Models.Collections.CollectionTag", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Collections.Collection", null)
+                        .WithMany("CollectionTags")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.ExampleSentence", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Meaning", null)
+                        .WithMany("ExampleSentences")
+                        .HasForeignKey("MeaningId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("SourceLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("TargetLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Meaning", b =>
                 {
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
@@ -585,6 +885,34 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("LanguageId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordForm", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
+                        .WithMany()
+                        .HasForeignKey("PartOfSpeechId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
+                        .WithMany("Forms")
+                        .HasForeignKey("WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordGrammarProfile", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
+                        .WithMany()
+                        .HasForeignKey("PartOfSpeechId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
+                        .WithOne("GrammarProfile")
+                        .HasForeignKey("LexiLoop.Domain.Models.Dictionary.WordGrammarProfile", "WordId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -635,6 +963,23 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("PreferredTargetLanguageId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Collections.Collection", b =>
+                {
+                    b.Navigation("CollectionTags");
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Meaning", b =>
+                {
+                    b.Navigation("ExampleSentences");
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Word", b =>
+                {
+                    b.Navigation("Forms");
+
+                    b.Navigation("GrammarProfile");
                 });
 #pragma warning restore 612, 618
         }

@@ -93,6 +93,79 @@ public sealed class DomainFoundationTests
         Assert.Empty(learningStateProperties);
     }
 
+    [Fact]
+    public void Word_CanHaveWordForms()
+    {
+        var sourceLanguage = new Language("de", "German", "Deutsch");
+        var word = new Word("gehen", sourceLanguage.Id);
+        var verb = new PartOfSpeech("Verb", "verb");
+
+        var pastForm = word.AddForm("past", "ging", verb.Id, tense: "past");
+        var participle = word.AddForm("past_participle", "gegangen", verb.Id);
+
+        Assert.Equal(2, word.Forms.Count);
+        Assert.Equal(word.Id, pastForm.WordId);
+        Assert.Equal("ging", pastForm.FormText);
+        Assert.Equal("ging", pastForm.NormalizedForm);
+        Assert.Equal("gegangen", participle.NormalizedForm);
+    }
+
+    [Fact]
+    public void Meaning_CanHaveExampleSentences()
+    {
+        var context = CreateVocabularyContext();
+
+        var example = context.Meaning.AddExampleSentence(
+            "Ich gehe zur Schule.",
+            "I go to school.",
+            difficultyLevel: "A1",
+            note: "Simple present usage.");
+
+        Assert.Single(context.Meaning.ExampleSentences);
+        Assert.Equal(context.Meaning.Id, example.MeaningId);
+        Assert.Equal("Ich gehe zur Schule.", example.SourceSentence);
+        Assert.Equal("I go to school.", example.TranslatedSentence);
+        Assert.Equal("a1", example.DifficultyLevel);
+        Assert.Equal("Simple present usage.", example.Note);
+    }
+
+    [Fact]
+    public void GrammarProfile_IsOptional()
+    {
+        var word = new Word("Haus", Guid.NewGuid());
+
+        Assert.Null(word.GrammarProfile);
+
+        var grammarProfile = word.SetGrammarProfile(
+            article: "das",
+            gender: "neuter",
+            pluralForm: "Haeuser",
+            grammarNote: "Noun metadata is shared dictionary data.");
+
+        Assert.Same(grammarProfile, word.GrammarProfile);
+        Assert.Equal(word.Id, grammarProfile.WordId);
+        Assert.Equal("das", grammarProfile.Article);
+        Assert.Equal("Haeuser", grammarProfile.PluralForm);
+    }
+
+    [Fact]
+    public void RichDictionaryData_IsSharedAndNotStoredOnUserMeaning()
+    {
+        var richDataPropertyTypes = new[]
+        {
+            typeof(WordForm),
+            typeof(ExampleSentence),
+            typeof(WordGrammarProfile)
+        };
+
+        var userMeaningRichDataProperties = typeof(UserMeaning)
+            .GetProperties()
+            .Where(property => richDataPropertyTypes.Contains(property.PropertyType))
+            .ToArray();
+
+        Assert.Empty(userMeaningRichDataProperties);
+    }
+
     private static VocabularyContext CreateVocabularyContext()
     {
         var sourceLanguage = new Language("de", "German", "Deutsch");

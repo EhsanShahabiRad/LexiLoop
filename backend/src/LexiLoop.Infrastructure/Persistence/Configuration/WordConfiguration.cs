@@ -43,6 +43,20 @@ public sealed class WordConfiguration : IEntityTypeConfiguration<Word>
             .HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone)
             .IsRequired();
 
+        builder.HasMany(word => word.Forms)
+            .WithOne()
+            .HasForeignKey(wordForm => wordForm.WordId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne(word => word.GrammarProfile)
+            .WithOne()
+            .HasForeignKey<WordGrammarProfile>(grammarProfile => grammarProfile.WordId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(word => word.Forms)
+            .HasField("_forms")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasIndex(word => new { word.LanguageId, word.NormalizedText })
             .IsUnique();
 
