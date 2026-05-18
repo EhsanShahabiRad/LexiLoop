@@ -10,6 +10,7 @@ internal static class SeedData
     public static readonly Guid VerbPartOfSpeechId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2");
     public static readonly Guid AdjectivePartOfSpeechId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3");
     public static readonly Guid AdverbPartOfSpeechId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa4");
+    public static readonly Guid UnknownPartOfSpeechId = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa5");
 
     public static readonly DateTime SeededAtUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 }

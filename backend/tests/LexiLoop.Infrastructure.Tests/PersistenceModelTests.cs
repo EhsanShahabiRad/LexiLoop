@@ -93,7 +93,7 @@ public sealed class PersistenceModelTests
             .Count();
 
         Assert.Equal(3, languageSeedCount);
-        Assert.Equal(4, partOfSpeechSeedCount);
+        Assert.Equal(5, partOfSpeechSeedCount);
     }
 
     private static LexiLoopDbContext CreateDbContext()

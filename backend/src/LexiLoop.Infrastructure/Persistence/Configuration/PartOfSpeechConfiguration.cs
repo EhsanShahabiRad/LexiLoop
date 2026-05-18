@@ -84,6 +84,15 @@ public sealed class PartOfSpeechConfiguration : IEntityTypeConfiguration<PartOfS
                 SortOrder = 4,
                 CreatedAtUtc = SeedData.SeededAtUtc,
                 UpdatedAtUtc = SeedData.SeededAtUtc
+            },
+            new
+            {
+                Id = SeedData.UnknownPartOfSpeechId,
+                Name = "Unknown",
+                Code = "unknown",
+                SortOrder = 99,
+                CreatedAtUtc = SeedData.SeededAtUtc,
+                UpdatedAtUtc = SeedData.SeededAtUtc
             });
     }
 }

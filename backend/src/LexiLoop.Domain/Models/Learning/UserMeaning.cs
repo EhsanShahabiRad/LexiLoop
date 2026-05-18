@@ -11,11 +11,16 @@ public class UserMeaning : AggregateRoot
     }
 
     public UserMeaning(UserLanguagePair languagePair, Meaning meaning)
+        : this(languagePair, meaning, meaning.SourceLanguageId)
+    {
+    }
+
+    public UserMeaning(UserLanguagePair languagePair, Meaning meaning, Guid meaningSourceLanguageId)
     {
         ArgumentNullException.ThrowIfNull(languagePair);
         ArgumentNullException.ThrowIfNull(meaning);
 
-        if (meaning.SourceLanguageId != languagePair.SourceLanguageId)
+        if (meaningSourceLanguageId != languagePair.SourceLanguageId)
         {
             throw new ArgumentException("Meaning source language must match the language pair source language.", nameof(meaning));
         }
