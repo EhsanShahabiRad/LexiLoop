@@ -56,6 +56,15 @@ public sealed class CollectionConfiguration : IEntityTypeConfiguration<Collectio
 
         builder.Ignore(collection => collection.Tags);
 
+        builder.HasMany(collection => collection.CollectionTags)
+            .WithOne()
+            .HasForeignKey(collectionTag => collectionTag.CollectionId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(collection => collection.CollectionTags)
+            .HasField("_tags")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasIndex(collection => new { collection.LanguagePairId, collection.Name })
             .IsUnique();
 

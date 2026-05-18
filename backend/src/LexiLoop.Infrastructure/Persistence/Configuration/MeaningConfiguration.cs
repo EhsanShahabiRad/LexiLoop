@@ -53,6 +53,15 @@ public sealed class MeaningConfiguration : IEntityTypeConfiguration<Meaning>
             .HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone)
             .IsRequired();
 
+        builder.HasMany(meaning => meaning.ExampleSentences)
+            .WithOne()
+            .HasForeignKey(exampleSentence => exampleSentence.MeaningId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(meaning => meaning.ExampleSentences)
+            .HasField("_exampleSentences")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.HasIndex(meaning => new
             {
                 meaning.WordId,

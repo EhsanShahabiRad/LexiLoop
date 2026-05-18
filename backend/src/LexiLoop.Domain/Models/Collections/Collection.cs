@@ -5,7 +5,7 @@ namespace LexiLoop.Domain.Models.Collections;
 
 public class Collection : AggregateRoot
 {
-    private readonly List<string> _tags = [];
+    private readonly List<CollectionTag> _tags = [];
 
     private Collection()
     {
@@ -49,7 +49,11 @@ public class Collection : AggregateRoot
 
     public bool IsSystem { get; private set; }
 
-    public IReadOnlyCollection<string> Tags => _tags.AsReadOnly();
+    public IReadOnlyCollection<string> Tags => _tags
+        .Select(tag => tag.Name)
+        .ToArray();
+
+    public IReadOnlyCollection<CollectionTag> CollectionTags => _tags.AsReadOnly();
 
     public DateTime CreatedAtUtc { get; private set; }
 
@@ -73,21 +77,21 @@ public class Collection : AggregateRoot
 
     public void AddTag(string tag)
     {
-        var normalizedTag = DomainGuard.RequireText(tag, nameof(tag));
+        var collectionTag = new CollectionTag(this, tag);
 
-        if (_tags.Any(existing => string.Equals(existing, normalizedTag, StringComparison.OrdinalIgnoreCase)))
+        if (_tags.Any(existing => string.Equals(existing.NormalizedName, collectionTag.NormalizedName, StringComparison.OrdinalIgnoreCase)))
         {
             return;
         }
 
-        _tags.Add(normalizedTag);
+        _tags.Add(collectionTag);
         Touch();
     }
 
     public void RemoveTag(string tag)
     {
-        var normalizedTag = DomainGuard.RequireText(tag, nameof(tag));
-        _tags.RemoveAll(existing => string.Equals(existing, normalizedTag, StringComparison.OrdinalIgnoreCase));
+        var normalizedTag = CollectionTag.Normalize(tag);
+        _tags.RemoveAll(existing => string.Equals(existing.NormalizedName, normalizedTag, StringComparison.OrdinalIgnoreCase));
         Touch();
     }
 
