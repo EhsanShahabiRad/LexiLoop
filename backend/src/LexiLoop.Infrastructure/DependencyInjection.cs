@@ -1,4 +1,8 @@
 using LexiLoop.Infrastructure.Persistence;
+using LexiLoop.Infrastructure.Services;
+using LexiLoop.Application.Common.Interfaces;
+using LexiLoop.Application.Languages;
+using LexiLoop.Application.UserLanguagePairs;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +24,11 @@ public static class DependencyInjection
                 connectionString,
                 npgsqlOptions => npgsqlOptions.MigrationsAssembly(typeof(LexiLoopDbContext).Assembly.FullName));
         });
+
+        services.AddSingleton<ICurrentUserService, FakeCurrentUserService>();
+        services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
+        services.AddScoped<ILanguageQueryService, EfLanguageQueryService>();
+        services.AddScoped<IUserLanguagePairService, EfUserLanguagePairService>();
 
         return services;
     }
