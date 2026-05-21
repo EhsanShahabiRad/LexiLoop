@@ -38,6 +38,33 @@
       "dependsOn": ["backend: build"],
       "dependsOrder": "sequence",
       "problemMatcher": "$msCompile",
+      "isBackground": true
+    },
+    {
+      "label": "frontend: install",
+      "type": "shell",
+      "command": "npm",
+      "args": ["install"],
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      }
+    },
+    {
+      "label": "frontend: run",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "app: run fullstack",
+      "dependsOn": ["backend: run api", "frontend: run"],
+      "dependsOrder": "parallel",
+      "problemMatcher": [],
       "group": {
         "kind": "build",
         "isDefault": true
