@@ -1,0 +1,306 @@
+:root {
+  color: #1c2328;
+  background: #f5f7f4;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  border: 1px solid #204e43;
+  background: #204e43;
+  color: #ffffff;
+  cursor: pointer;
+  min-height: 36px;
+  border-radius: 6px;
+  padding: 0 12px;
+}
+
+button:hover:not(:disabled) {
+  background: #173a32;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button.danger {
+  border-color: #a43c39;
+  background: #a43c39;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #7d2c2a;
+}
+
+input,
+select {
+  border: 1px solid #b9c6be;
+  background: #ffffff;
+  color: #1c2328;
+  min-height: 36px;
+  border-radius: 6px;
+  padding: 0 10px;
+  width: 100%;
+}
+
+label {
+  color: #4c5a54;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+small {
+  color: #66736e;
+}
+
+.app-shell {
+  display: grid;
+  gap: 16px;
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 24px;
+}
+
+.topbar {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.topbar p {
+  color: #52615a;
+  margin-top: 4px;
+}
+
+.status {
+  border: 1px solid #c5cfc9;
+  background: #ffffff;
+  border-radius: 6px;
+  max-width: 420px;
+  min-width: 240px;
+  padding: 10px 12px;
+}
+
+.status.loading {
+  border-color: #ad8d2a;
+}
+
+.status.error {
+  border-color: #a43c39;
+  color: #7d2c2a;
+}
+
+.status.ready {
+  border-color: #4d826f;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #d5ded8;
+  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.panel-title {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.two-column {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.two-column.wide-left {
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.65fr);
+}
+
+.inline-form {
+  align-items: end;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
+.stack-form {
+  display: grid;
+  gap: 10px;
+}
+
+.language-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.language-row,
+.list-row,
+.data-row,
+.meaning-row {
+  align-items: center;
+  border: 1px solid #e0e7e2;
+  border-radius: 6px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 10px 12px;
+}
+
+.language-row {
+  align-items: start;
+  display: grid;
+  justify-content: stretch;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.list-row {
+  background: #ffffff;
+  color: #1c2328;
+  text-align: left;
+  width: 100%;
+}
+
+.list-row:hover {
+  border-color: #204e43;
+}
+
+.list-row.selected {
+  border-color: #204e43;
+  background: #e7f0ec;
+}
+
+.table-list {
+  display: grid;
+  gap: 8px;
+  max-height: 520px;
+  overflow: auto;
+}
+
+.table-list.compact {
+  max-height: 340px;
+}
+
+.data-row > div,
+.meaning-row > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.data-row span,
+.meaning-row span {
+  color: #43504b;
+}
+
+.row-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.result-block {
+  border: 1px solid #dfe6e1;
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+
+.muted-line {
+  color: #65736d;
+  font-size: 13px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+@media (max-width: 860px) {
+  .app-shell {
+    padding: 16px;
+  }
+
+  .topbar,
+  .two-column,
+  .two-column.wide-left,
+  .inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    align-items: stretch;
+    display: grid;
+  }
+
+  .status {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .data-row,
+  .meaning-row {
+    align-items: stretch;
+    display: grid;
+  }
+
+  .row-actions {
+    justify-content: stretch;
+  }
+}
