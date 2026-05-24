@@ -116,7 +116,8 @@ small {
   gap: 16px;
   grid-template-columns: minmax(150px, 1fr) auto minmax(44px, 1fr);
   min-height: 56px;
-  padding: 0 24px;
+  padding-block: 0;
+  padding-inline: 24px;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -174,7 +175,7 @@ small {
   box-shadow: 0 14px 40px rgba(41, 52, 46, 0.16);
   display: grid;
   gap: 12px;
-  left: 50%;
+  inset-inline-start: 50%;
   margin-top: 8px;
   min-width: 300px;
   padding: 14px;
@@ -216,13 +217,42 @@ small {
   width: 36px;
 }
 
+.nav-actions {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  justify-self: end;
+  min-width: 0;
+}
+
+.ui-language-switcher {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ui-language-switcher span {
+  color: #617069;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ui-language-switcher select {
+  min-height: 34px;
+  min-width: 88px;
+  padding-inline: 8px;
+}
+
 .feature-tabs {
   background: rgba(255, 253, 247, 0.96);
   border-bottom: 1px solid #e7dcc7;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   overflow-x: auto;
-  padding: 0 24px;
+  padding-block: 0;
+  padding-inline: 24px;
   position: sticky;
   top: 56px;
   z-index: 9;
@@ -515,7 +545,8 @@ small {
     gap: 10px;
     grid-template-columns: 1fr auto;
     min-height: 68px;
-    padding: 10px 16px;
+    padding-block: 10px;
+    padding-inline: 16px;
   }
 
   .pair-selector {
@@ -524,21 +555,26 @@ small {
     width: 100%;
   }
 
+  .nav-actions {
+    grid-column: 2;
+  }
+
   .active-pair-pill {
     justify-content: flex-start;
     width: 100%;
   }
 
   .pair-selector-panel {
-    left: 0;
+    inset-inline-start: 0;
     min-width: 0;
-    right: 0;
+    inset-inline-end: 0;
     transform: none;
     width: 100%;
   }
 
   .feature-tabs {
-    padding: 0 16px;
+    padding-block: 0;
+    padding-inline: 16px;
     top: 68px;
   }
 
@@ -590,4 +626,29 @@ small {
     min-width: 116px;
     padding-inline: 8px;
   }
+
+  .ui-language-switcher span {
+    display: none;
+  }
+}
+
+[dir="rtl"] body {
+  text-align: right;
+}
+
+[dir="rtl"] .app-nav {
+  direction: rtl;
+}
+
+[dir="rtl"] .brand-mark {
+  justify-content: flex-start;
+}
+
+[dir="rtl"] .profile-button,
+[dir="rtl"] .nav-actions {
+  justify-self: start;
+}
+
+[dir="rtl"] .list-row {
+  text-align: right;
 }

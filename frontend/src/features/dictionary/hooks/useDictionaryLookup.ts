@@ -1,4 +1,5 @@
 import { FormEvent, useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../../../api/client";
 import type {
   DictionaryLookupResultDto,
@@ -10,6 +11,7 @@ export function useDictionaryLookup(
   selectedPair: UserLanguagePairDto | null,
   run: AsyncRunner,
 ) {
+  const { t } = useTranslation();
   const [lookupText, setLookupText] = useState("house");
   const [lookupResult, setLookupResult] =
     useState<DictionaryLookupResultDto | null>(null);
@@ -30,12 +32,12 @@ export function useDictionaryLookup(
             selectedPair.targetLanguage.code,
             lookupText,
           ),
-        "Dictionary lookup completed",
+        t("status.lookupCompleted"),
       );
 
       if (result) setLookupResult(result);
     },
-    [lookupText, run, selectedPair],
+    [lookupText, run, selectedPair, t],
   );
 
   return {

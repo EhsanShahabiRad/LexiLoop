@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import type { FeatureTab, LoadState } from "../../shared/appTypes";
 import { StatusMessage } from "../ui/StatusMessage";
 
@@ -15,13 +16,15 @@ export function AppShell({
   message,
   children,
 }: AppShellProps) {
+  const { t } = useTranslation();
+
   return (
     <main className="app-shell">
       <header className="app-intro">
         <div>
-          <p className="eyebrow">Learning workspace</p>
-          <h1>{tabHeading(activeTab)}</h1>
-          <p>{tabDescription(activeTab)}</p>
+          <p className="eyebrow">{t("shell.eyebrow")}</p>
+          <h1>{tabHeading(activeTab, t)}</h1>
+          <p>{tabDescription(activeTab, t)}</p>
         </div>
         <StatusMessage status={status} message={message} />
       </header>
@@ -31,20 +34,20 @@ export function AppShell({
   );
 }
 
-function tabHeading(tab: FeatureTab): string {
-  if (tab === "saved") return "Your saved vocabulary";
-  if (tab === "collections") return "Organize your word lists";
-  return "Look up and save words";
+function tabHeading(tab: FeatureTab, t: (key: string) => string): string {
+  if (tab === "saved") return t("shell.savedHeading");
+  if (tab === "collections") return t("shell.collectionsHeading");
+  return t("shell.dictionaryHeading");
 }
 
-function tabDescription(tab: FeatureTab): string {
+function tabDescription(tab: FeatureTab, t: (key: string) => string): string {
   if (tab === "saved") {
-    return "Review the meanings you have saved for the active language pair.";
+    return t("shell.savedDescription");
   }
 
   if (tab === "collections") {
-    return "Group saved meanings into reusable lists for future review and export.";
+    return t("shell.collectionsDescription");
   }
 
-  return "Search in the active language direction, then save useful meanings to your vocabulary.";
+  return t("shell.dictionaryDescription");
 }

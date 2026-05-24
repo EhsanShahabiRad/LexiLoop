@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   CollectionDto,
   CollectionItemDto,
@@ -47,33 +48,35 @@ export function CollectionsTab({
   onAddToCollection,
   onRemoveFromCollection,
 }: CollectionsTabProps) {
+  const { t } = useTranslation();
+
   return (
     <section className="tab-panel collections-view">
       <div className="panel collection-manager">
         <div className="panel-title">
-          <h2>Collections</h2>
-          <span>{collections.length} total</span>
+          <h2>{t("collections.title")}</h2>
+          <span>{t("collections.count", { count: collections.length })}</span>
         </div>
         <form
           className="stack-form"
           onSubmit={(event) => void onCreateCollection(event)}
         >
           <label>
-            Name
+            {t("collections.fields.name")}
             <input
               value={newCollectionName}
               onChange={(event) => onNewCollectionNameChange(event.target.value)}
             />
           </label>
           <label>
-            Tags
+            {t("collections.fields.tags")}
             <input
               value={newCollectionTags}
               onChange={(event) => onNewCollectionTagsChange(event.target.value)}
             />
           </label>
           <button type="submit" disabled={!selectedPairId}>
-            Create Collection
+            {t("collections.actions.create")}
           </button>
         </form>
         <div className="list">
@@ -90,7 +93,7 @@ export function CollectionsTab({
             >
               <span>
                 {collection.name}
-                {collection.isSystem ? " | system" : ""}
+                {collection.isSystem ? ` | ${t("common.states.system")}` : ""}
               </span>
               <small>{collection.tags.join(", ") || collection.kind}</small>
             </button>
@@ -101,18 +104,21 @@ export function CollectionsTab({
           onSubmit={(event) => void onRenameCollection(event)}
         >
           <label>
-            Rename
+            {t("collections.forms.rename")}
             <input
               value={renameCollectionName}
               onChange={(event) => onRenameCollectionNameChange(event.target.value)}
-              placeholder={selectedCollection?.name ?? "Select a collection"}
+              placeholder={
+                selectedCollection?.name ??
+                t("collections.placeholders.selectCollection")
+              }
             />
           </label>
           <button
             type="submit"
             disabled={!selectedCollection || selectedCollection.isSystem}
           >
-            Rename
+            {t("common.buttons.rename")}
           </button>
         </form>
         <button
@@ -123,14 +129,16 @@ export function CollectionsTab({
             selectedCollection && void onDeleteCollection(selectedCollection.id)
           }
         >
-          Delete Selected Collection
+          {t("collections.actions.deleteSelected")}
         </button>
       </div>
 
       <div className="panel collection-items-panel">
         <div className="panel-title">
-          <h2>Collection Items</h2>
-          <span>{selectedCollection?.name ?? "No collection selected"}</span>
+          <h2>{t("collections.sections.items")}</h2>
+          <span>
+            {selectedCollection?.name ?? t("collections.states.noSelection")}
+          </span>
         </div>
         <div className="table-list compact">
           {collectionItems.map((item) => (
@@ -144,14 +152,14 @@ export function CollectionsTab({
                 type="button"
                 onClick={() => void onRemoveFromCollection(item.userMeaningId)}
               >
-                Remove from Collection
+                {t("collections.actions.removeFromCollection")}
               </button>
             </div>
           ))}
           {collectionItems.length === 0 && (
             <EmptyState
-              title="No items here yet."
-              description="Add saved vocabulary to this collection."
+              title={t("collections.empty.itemsTitle")}
+              description={t("collections.empty.itemsDescription")}
             />
           )}
         </div>
@@ -159,8 +167,11 @@ export function CollectionsTab({
 
       <div className="panel add-to-collection-panel">
         <div className="panel-title">
-          <h2>Add Saved Meanings</h2>
-          <span>{selectedCollection?.name ?? "Select a collection"}</span>
+          <h2>{t("collections.sections.addSaved")}</h2>
+          <span>
+            {selectedCollection?.name ??
+              t("collections.placeholders.selectCollection")}
+          </span>
         </div>
         <div className="table-list compact">
           {vocabulary.map((item) => (
@@ -174,14 +185,14 @@ export function CollectionsTab({
                 disabled={!selectedCollectionId}
                 onClick={() => void onAddToCollection(item.id)}
               >
-                Add
+                {t("common.buttons.add")}
               </button>
             </div>
           ))}
           {vocabulary.length === 0 && (
             <EmptyState
-              title="No saved vocabulary yet."
-              description="Save words from Dictionary before organizing them."
+              title={t("collections.empty.savedTitle")}
+              description={t("collections.empty.savedDescription")}
             />
           )}
         </div>
