@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { FeatureTab } from "../../shared/appTypes";
 
 type FeatureTabsProps = {
@@ -6,8 +7,10 @@ type FeatureTabsProps = {
 };
 
 export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="feature-tabs" role="tablist" aria-label="LexiLoop features">
+    <div className="feature-tabs" role="tablist" aria-label={t("tabs.label")}>
       <button
         type="button"
         className={activeTab === "dictionary" ? "feature-tab active" : "feature-tab"}
@@ -15,7 +18,7 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
         aria-selected={activeTab === "dictionary"}
         onClick={() => onChange("dictionary")}
       >
-        Dictionary
+        {t("tabs.dictionary")}
       </button>
       <button
         type="button"
@@ -24,7 +27,7 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
         aria-selected={activeTab === "saved"}
         onClick={() => onChange("saved")}
       >
-        Saved
+        {t("tabs.saved")}
       </button>
       <button
         type="button"
@@ -33,13 +36,13 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
         aria-selected={activeTab === "collections"}
         onClick={() => onChange("collections")}
       >
-        Collections
+        {t("tabs.collections")}
       </button>
       <button type="button" className="feature-tab disabled" disabled>
-        Review <span>soon</span>
+        {t("tabs.review")} <span>{t("common.states.soon")}</span>
       </button>
       <button type="button" className="feature-tab disabled" disabled>
-        Audio <span>soon</span>
+        {t("tabs.audio")} <span>{t("common.states.soon")}</span>
       </button>
     </div>
   );

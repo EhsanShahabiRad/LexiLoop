@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { LoadState } from "./appTypes";
 
 export type AsyncRunner = <T>(
@@ -6,9 +7,10 @@ export type AsyncRunner = <T>(
   successMessage: string,
 ) => Promise<T | null>;
 
-export function useAsyncStatus(initialMessage = "Ready") {
+export function useAsyncStatus(initialMessage?: string) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState<LoadState>("idle");
-  const [message, setMessage] = useState(initialMessage);
+  const [message, setMessage] = useState(initialMessage ?? t("status.ready"));
 
   const run = useCallback<AsyncRunner>(async (action, successMessage) => {
     try {
@@ -19,10 +21,10 @@ export function useAsyncStatus(initialMessage = "Ready") {
       return result;
     } catch (error) {
       setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Unexpected error");
+      setMessage(error instanceof Error ? error.message : t("status.unexpectedError"));
       return null;
     }
-  }, []);
+  }, [t]);
 
   return {
     status,

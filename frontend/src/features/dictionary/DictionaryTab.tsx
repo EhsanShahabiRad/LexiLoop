@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type {
   DictionaryLookupResultDto,
   MeaningDto,
@@ -23,15 +24,17 @@ export function DictionaryTab({
   onLookup,
   onSaveMeaning,
 }: DictionaryTabProps) {
+  const { t } = useTranslation();
+
   return (
     <section className="tab-panel dictionary-view">
       <div className="panel lookup-panel primary-panel">
         <div className="panel-title">
-          <h2>Dictionary Lookup</h2>
+          <h2>{t("dictionary.search.title")}</h2>
           <span>
             {selectedPair
               ? `${selectedPair.sourceLanguage.code} -> ${selectedPair.targetLanguage.code}`
-              : "Choose a language pair"}
+              : t("dictionary.search.choosePair")}
           </span>
         </div>
         <form
@@ -39,15 +42,15 @@ export function DictionaryTab({
           onSubmit={(event) => void onLookup(event)}
         >
           <label>
-            Text
+            {t("dictionary.search.textLabel")}
             <input
               value={lookupText}
               onChange={(event) => onLookupTextChange(event.target.value)}
-              placeholder="Search a word or phrase"
+              placeholder={t("dictionary.search.placeholder")}
             />
           </label>
           <button type="submit" disabled={!selectedPair}>
-            Lookup
+            {t("dictionary.search.action")}
           </button>
         </form>
         {lookupResult ? (
@@ -55,10 +58,14 @@ export function DictionaryTab({
             <div className="muted-line">
               {lookupResult.sourceLanguage} <span aria-hidden="true">&rarr;</span>{" "}
               {lookupResult.targetLanguage}
-              {lookupResult.isCached ? " cached" : " new"}
+              {lookupResult.isCached
+                ? ` ${t("dictionary.result.cached")}`
+                : ` ${t("dictionary.result.new")}`}
             </div>
             <h3>{lookupResult.text}</h3>
-            {lookupResult.meanings.length === 0 && <p>No meanings returned.</p>}
+            {lookupResult.meanings.length === 0 && (
+              <p>{t("dictionary.result.noMeanings")}</p>
+            )}
             {lookupResult.meanings.map((meaning) => (
               <div className="meaning-row" key={meaning.id}>
                 <div>
@@ -66,15 +73,15 @@ export function DictionaryTab({
                   <small>{meaning.partOfSpeechName}</small>
                 </div>
                 <button type="button" onClick={() => void onSaveMeaning(meaning)}>
-                  Save
+                  {t("common.buttons.save")}
                 </button>
               </div>
             ))}
           </div>
         ) : (
           <EmptyState
-            title="Start with a word."
-            description="Your lookup results will appear here."
+            title={t("dictionary.empty.title")}
+            description={t("dictionary.empty.description")}
           />
         )}
       </div>

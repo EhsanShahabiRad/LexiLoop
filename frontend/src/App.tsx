@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppShell } from "./components/layout/AppShell";
 import { FeatureTabs } from "./components/navigation/FeatureTabs";
 import { TopNavbar } from "./components/navigation/TopNavbar";
@@ -14,8 +15,9 @@ import type { FeatureTab } from "./shared/appTypes";
 import { useAsyncStatus } from "./shared/useAsyncStatus";
 
 function App() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<FeatureTab>("dictionary");
-  const asyncStatus = useAsyncStatus("Ready");
+  const asyncStatus = useAsyncStatus(t("status.ready"));
 
   const languagePairs = useLanguagePairs({
     run: asyncStatus.run,
@@ -35,7 +37,7 @@ function App() {
   );
 
   const profileActionLabel =
-    "Profile placeholder - authentication is not implemented yet.";
+    t("app.profilePlaceholder");
 
   useEffect(() => {
     void languagePairs.bootstrap();

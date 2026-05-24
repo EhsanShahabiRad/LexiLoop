@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { LanguageDto, UserLanguagePairDto } from "../../api/types";
 
 type LanguagePairSelectorProps = {
@@ -30,6 +31,8 @@ export function LanguagePairSelector({
   onTargetChange,
   onClose,
 }: LanguagePairSelectorProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="pair-selector">
       <button
@@ -46,7 +49,7 @@ export function LanguagePairSelector({
             <span>{selectedPair.targetLanguage.name}</span>
           </>
         ) : (
-          <span>Select a language pair</span>
+          <span>{t("languagePair.selectPair")}</span>
         )}
         <span aria-hidden="true" className="pair-caret">
           {isOpen ? "^" : "v"}
@@ -59,13 +62,13 @@ export function LanguagePairSelector({
           onSubmit={(event) => void onSubmit(event)}
         >
           <label>
-            Source
+            {t("languagePair.source")}
             <select
               value={draftSourceLanguageId}
               onChange={(event) => onSourceChange(event.target.value)}
             >
               <option value="" disabled>
-                Choose source
+                {t("languagePair.chooseSource")}
               </option>
               {languages.map((language) => (
                 <option key={language.id} value={language.id}>
@@ -75,13 +78,13 @@ export function LanguagePairSelector({
             </select>
           </label>
           <label>
-            Target
+            {t("languagePair.target")}
             <select
               value={draftTargetLanguageId}
               onChange={(event) => onTargetChange(event.target.value)}
             >
               <option value="" disabled>
-                Choose target
+                {t("languagePair.chooseTarget")}
               </option>
               {languages.map((language) => (
                 <option
@@ -97,10 +100,10 @@ export function LanguagePairSelector({
           {message && <small className="selector-validation">{message}</small>}
           <div className="pair-selector-actions">
             <button disabled={isInvalid} type="submit">
-              Use Pair
+              {t("languagePair.usePair")}
             </button>
             <button type="button" className="secondary-button" onClick={onClose}>
-              Cancel
+              {t("common.buttons.cancel")}
             </button>
           </div>
         </form>

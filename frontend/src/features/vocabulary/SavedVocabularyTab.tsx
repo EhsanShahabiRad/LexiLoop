@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { UserMeaningDto } from "../../api/types";
 import { EmptyState } from "../../components/ui/EmptyState";
 
@@ -14,12 +15,14 @@ export function SavedVocabularyTab({
   onAddToCollection,
   onRemoveSavedMeaning,
 }: SavedVocabularyTabProps) {
+  const { t } = useTranslation();
+
   return (
     <section className="tab-panel saved-view">
       <div className="panel primary-panel">
         <div className="panel-title">
-          <h2>Saved Vocabulary</h2>
-          <span>{vocabulary.length} saved</span>
+          <h2>{t("saved.title")}</h2>
+          <span>{t("saved.count", { count: vocabulary.length })}</span>
         </div>
         <div className="table-list">
           {vocabulary.map((item) => (
@@ -38,22 +41,22 @@ export function SavedVocabularyTab({
                   disabled={!selectedCollectionId}
                   onClick={() => void onAddToCollection(item.id)}
                 >
-                  Add
+                  {t("common.buttons.add")}
                 </button>
                 <button
                   type="button"
                   className="danger"
                   onClick={() => void onRemoveSavedMeaning(item.id)}
                 >
-                  Remove
+                  {t("common.buttons.remove")}
                 </button>
               </div>
             </div>
           ))}
           {vocabulary.length === 0 && (
             <EmptyState
-              title="No saved words yet."
-              description="Look up a word in Dictionary and save a meaning."
+              title={t("saved.empty.title")}
+              description={t("saved.empty.description")}
             />
           )}
         </div>

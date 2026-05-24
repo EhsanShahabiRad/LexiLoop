@@ -1,9 +1,11 @@
 import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../../../api/client";
 import type { MeaningDto, UserMeaningDto } from "../../../api/types";
 import type { AsyncRunner } from "../../../shared/useAsyncStatus";
 
 export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
+  const { t } = useTranslation();
   const [vocabulary, setVocabulary] = useState<UserMeaningDto[]>([]);
 
   const clearVocabulary = useCallback(() => {
@@ -19,13 +21,13 @@ export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
 
       const loadedVocabulary = await run(
         () => api.getVocabulary(languagePairId),
-        "Loaded vocabulary",
+        t("status.loadedVocabulary"),
       );
 
       if (loadedVocabulary) setVocabulary(loadedVocabulary);
       return loadedVocabulary;
     },
-    [run, selectedPairId],
+    [run, selectedPairId, t],
   );
 
   const saveMeaning = useCallback(
@@ -38,7 +40,7 @@ export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
             languagePairId: selectedPairId,
             meaningId: meaning.id,
           }),
-        "Meaning saved",
+        t("status.meaningSaved"),
       );
 
       if (!saved) return false;
@@ -46,7 +48,7 @@ export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
       await loadVocabulary(selectedPairId);
       return true;
     },
-    [loadVocabulary, run, selectedPairId],
+    [loadVocabulary, run, selectedPairId, t],
   );
 
   const removeSavedMeaning = useCallback(
@@ -57,7 +59,7 @@ export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
         await api.removeUserMeaning(userMeaningId);
         return true;
       },
-        "Saved meaning removed",
+        t("status.savedMeaningRemoved"),
       );
 
       if (!removed) return false;
@@ -65,7 +67,7 @@ export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
       await loadVocabulary(selectedPairId);
       return true;
     },
-    [loadVocabulary, run, selectedPairId],
+    [loadVocabulary, run, selectedPairId, t],
   );
 
   return {

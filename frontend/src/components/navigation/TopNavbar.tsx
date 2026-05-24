@@ -1,6 +1,8 @@
 import type { FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 import type { LanguageDto, UserLanguagePairDto } from "../../api/types";
 import { LanguagePairSelector } from "../../features/languagePairs/LanguagePairSelector";
+import { UiLanguageSwitcher } from "./UiLanguageSwitcher";
 
 type TopNavbarProps = {
   languages: LanguageDto[];
@@ -35,9 +37,11 @@ export function TopNavbar({
   onClosePairSelector,
   onProfileClick,
 }: TopNavbarProps) {
+  const { t } = useTranslation();
+
   return (
-    <nav className="app-nav" aria-label="LexiLoop navigation">
-      <div className="brand-mark" aria-label="LexiLoop home">
+    <nav className="app-nav" aria-label={t("nav.ariaLabel")}>
+      <div className="brand-mark" aria-label={t("nav.homeLabel")}>
         <img
           className="brand-logo"
           src="/brand/lexiloop-logo.png"
@@ -60,15 +64,18 @@ export function TopNavbar({
         onClose={onClosePairSelector}
       />
 
-      <button
-        type="button"
-        className="profile-button"
-        aria-label="Profile"
-        title={profileActionLabel}
-        onClick={onProfileClick}
-      >
-        <span aria-hidden="true">P</span>
-      </button>
+      <div className="nav-actions">
+        <UiLanguageSwitcher />
+        <button
+          type="button"
+          className="profile-button"
+          aria-label={t("nav.profile")}
+          title={profileActionLabel}
+          onClick={onProfileClick}
+        >
+          <span aria-hidden="true">P</span>
+        </button>
+      </div>
     </nav>
   );
 }

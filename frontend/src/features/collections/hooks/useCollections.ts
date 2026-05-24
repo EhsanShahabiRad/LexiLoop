@@ -1,9 +1,11 @@
 import { FormEvent, useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { api } from "../../../api/client";
 import type { CollectionDto, CollectionItemDto } from "../../../api/types";
 import type { AsyncRunner } from "../../../shared/useAsyncStatus";
 
 export function useCollections(selectedPairId: string, run: AsyncRunner) {
+  const { t } = useTranslation();
   const [collections, setCollections] = useState<CollectionDto[]>([]);
   const [selectedCollectionId, setSelectedCollectionId] = useState("");
   const [collectionItems, setCollectionItems] = useState<CollectionItemDto[]>(
@@ -37,7 +39,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
 
       const loadedCollections = await run(
         () => api.getCollections(languagePairId),
-        "Loaded collections",
+        t("status.loadedCollections"),
       );
 
       if (!loadedCollections) return null;
@@ -55,7 +57,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
 
       return loadedCollections;
     },
-    [resetPairScopedCollectionState, run, selectedPairId],
+    [resetPairScopedCollectionState, run, selectedPairId, t],
   );
 
   const refreshCollectionItems = useCallback(
@@ -67,13 +69,13 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
 
       const items = await run(
         () => api.getCollectionItems(collectionId),
-        "Collection items refreshed",
+        t("status.collectionItemsRefreshed"),
       );
 
       if (items) setCollectionItems(items);
       return items;
     },
-    [run, selectedCollectionId],
+    [run, selectedCollectionId, t],
   );
 
   const selectCollection = useCallback((collection: CollectionDto) => {
@@ -93,7 +95,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
             name: newCollectionName,
             tags: splitTags(newCollectionTags),
           }),
-        "Collection created",
+        t("status.collectionCreated"),
       );
 
       if (!created) return null;
@@ -109,6 +111,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
       newCollectionTags,
       run,
       selectedPairId,
+      t,
     ],
   );
 
@@ -122,7 +125,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
           api.renameCollection(selectedCollectionId, {
             name: renameCollectionName,
           }),
-        "Collection renamed",
+        t("status.collectionRenamed"),
       );
 
       if (!renamed) return null;
@@ -136,6 +139,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
       run,
       selectedCollectionId,
       selectedPairId,
+      t,
     ],
   );
 
@@ -146,14 +150,14 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
       const deleted = await run(async () => {
         await api.deleteCollection(collectionId);
         return true;
-      }, "Collection deleted");
+      }, t("status.collectionDeleted"));
 
       if (!deleted) return false;
 
       await loadCollections(selectedPairId);
       return true;
     },
-    [loadCollections, run, selectedPairId],
+    [loadCollections, run, selectedPairId, t],
   );
 
   const addItemToCollection = useCallback(
@@ -162,7 +166,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
 
       const added = await run(
         () => api.addCollectionItem(selectedCollectionId, userMeaningId),
-        "Saved meaning added to collection",
+        t("status.meaningAddedToCollection"),
       );
 
       if (!added) return false;
@@ -170,7 +174,7 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
       await refreshCollectionItems(selectedCollectionId);
       return true;
     },
-    [refreshCollectionItems, run, selectedCollectionId],
+    [refreshCollectionItems, run, selectedCollectionId, t],
   );
 
   const removeItemFromCollection = useCallback(
@@ -180,14 +184,14 @@ export function useCollections(selectedPairId: string, run: AsyncRunner) {
       const removed = await run(async () => {
         await api.removeCollectionItem(selectedCollectionId, userMeaningId);
         return true;
-      }, "Saved meaning removed from collection");
+      }, t("status.meaningRemovedFromCollection"));
 
       if (!removed) return false;
 
       await refreshCollectionItems(selectedCollectionId);
       return true;
     },
-    [refreshCollectionItems, run, selectedCollectionId],
+    [refreshCollectionItems, run, selectedCollectionId, t],
   );
 
   return {
