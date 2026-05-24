@@ -4,8 +4,8 @@ import { EmptyState } from "../../components/ui/EmptyState";
 type SavedVocabularyTabProps = {
   vocabulary: UserMeaningDto[];
   selectedCollectionId: string;
-  onAddToCollection: (userMeaningId: string) => void | Promise<void>;
-  onRemoveSavedMeaning: (userMeaningId: string) => void | Promise<void>;
+  onAddToCollection: (userMeaningId: string) => void | Promise<unknown>;
+  onRemoveSavedMeaning: (userMeaningId: string) => void | Promise<unknown>;
 };
 
 export function SavedVocabularyTab({

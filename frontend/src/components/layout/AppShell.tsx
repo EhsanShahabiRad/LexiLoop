@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { FeatureTab, LoadState } from "../../shared/appTypes";
+import { StatusMessage } from "../ui/StatusMessage";
 
 type AppShellProps = {
   activeTab: FeatureTab;
@@ -22,7 +23,7 @@ export function AppShell({
           <h1>{tabHeading(activeTab)}</h1>
           <p>{tabDescription(activeTab)}</p>
         </div>
-        <div className={`status ${status}`}>{message}</div>
+        <StatusMessage status={status} message={message} />
       </header>
 
       {children}

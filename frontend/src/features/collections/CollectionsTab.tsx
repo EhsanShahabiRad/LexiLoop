@@ -20,11 +20,11 @@ type CollectionsTabProps = {
   onNewCollectionTagsChange: (value: string) => void;
   onRenameCollectionNameChange: (value: string) => void;
   onSelectCollection: (collection: CollectionDto) => void;
-  onCreateCollection: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
-  onRenameCollection: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
-  onDeleteCollection: (collectionId: string) => void | Promise<void>;
-  onAddToCollection: (userMeaningId: string) => void | Promise<void>;
-  onRemoveFromCollection: (userMeaningId: string) => void | Promise<void>;
+  onCreateCollection: (event: FormEvent<HTMLFormElement>) => void | Promise<unknown>;
+  onRenameCollection: (event: FormEvent<HTMLFormElement>) => void | Promise<unknown>;
+  onDeleteCollection: (collectionId: string) => void | Promise<unknown>;
+  onAddToCollection: (userMeaningId: string) => void | Promise<unknown>;
+  onRemoveFromCollection: (userMeaningId: string) => void | Promise<unknown>;
 };
 
 export function CollectionsTab({
