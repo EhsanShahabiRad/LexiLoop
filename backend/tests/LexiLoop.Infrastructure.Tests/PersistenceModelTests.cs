@@ -75,6 +75,7 @@ public sealed class PersistenceModelTests
         AssertColumn<WordForm>(dbContext, nameof(WordForm.FormType), "form_type");
         AssertColumn<WordForm>(dbContext, nameof(WordForm.NormalizedForm), "normalized_form");
         AssertColumn<WordGrammarProfile>(dbContext, nameof(WordGrammarProfile.GrammarNote), "grammar_note");
+        AssertColumn<Meaning>(dbContext, nameof(Meaning.SourceLanguageId), "source_language_id");
         AssertColumn<ExampleSentence>(dbContext, nameof(ExampleSentence.SourceSentence), "source_sentence");
         AssertColumn<ExampleSentence>(dbContext, nameof(ExampleSentence.TranslatedSentence), "translated_sentence");
     }
