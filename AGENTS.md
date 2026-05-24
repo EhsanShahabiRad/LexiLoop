@@ -75,6 +75,122 @@ Rules:
 
 ---
 
+## Mandatory Task Report
+
+After every meaningful implementation task, create a detailed report file under:
+
+```txt
+Documents/Reports/
+```
+
+Recommended naming:
+
+```txt
+YYYY-MM-DD_TASK_NAME_Report.md
+```
+
+The report is mandatory for all non-trivial tasks.
+
+The report must be detailed enough that the user can send it to ChatGPT for architecture/code review without re-sending the whole project.
+
+### Required Report Structure
+
+#### 1. Task Summary
+
+- what was requested
+- what was completed
+- what was intentionally not changed
+- risk level:
+  - low
+  - medium
+  - high
+- affected layers:
+  - Domain
+  - Infrastructure
+  - API
+  - Frontend
+  - Database
+  - Documentation
+  - Workflow
+  - DevOps
+
+#### 2. Files Changed
+
+For every changed file include:
+
+- file path
+- change type:
+  - created
+  - modified
+  - renamed
+  - deleted
+- reason for the change
+- detailed explanation of the change
+
+For modified files:
+- include important before/after code snippets
+- explain exactly what changed
+- explain why the change was made
+
+For newly created files:
+- small files: include the full file content in the report
+- large files: include important sections/snippets and summarize the rest
+
+For deleted files:
+- explain why the file was removed
+
+#### 3. Architecture Notes
+
+- architectural decisions
+- preserved boundaries
+- invariants or domain rules affected
+- risks/tradeoffs/assumptions
+
+#### 4. Important Invariants Preserved
+
+- domain and business rules that remain unchanged
+- cross-layer boundaries that remain intact
+- state ownership rules that remain intact
+
+Examples:
+- `UserMeaning` still owns learning state
+- shared dictionary data remains reusable
+- `Meaning.SourceLanguageId` invariant preserved
+- language pair isolation preserved
+
+#### 5. Architectural Impact
+
+- reduced coupling
+- improved component boundaries
+- improved scalability
+- reduced technical debt
+- improved state ownership
+- any negative or neutral impact worth noting
+
+#### 6. Verification
+
+- commands run
+- build results
+- test results
+- frontend verification if relevant
+- manual verification notes
+
+#### 7. Follow-up Recommendations
+
+- anything that should be reviewed
+- technical debt
+- recommended next steps
+
+### Important Rules
+
+- Never include secrets or `.env` values.
+- Never include generated `node_modules`, `bin`, `obj`, `dist`, or build artifacts.
+- Avoid dumping huge generated files unless directly relevant.
+- Keep reports readable and review-oriented.
+- Reports should focus on important implementation details and architecture reasoning, not only raw diffs.
+
+---
+
 ## Domain Rules
 
 Important product/domain rules:

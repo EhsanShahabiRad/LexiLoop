@@ -9,9 +9,13 @@ import type {
   UserLanguagePairDto,
   UserMeaningDto,
 } from "./api/types";
-
-type LoadState = "idle" | "loading" | "ready" | "error";
-type FeatureTab = "dictionary" | "saved" | "collections";
+import { AppShell } from "./components/layout/AppShell";
+import { FeatureTabs } from "./components/navigation/FeatureTabs";
+import { TopNavbar } from "./components/navigation/TopNavbar";
+import { CollectionsTab } from "./features/collections/CollectionsTab";
+import { DictionaryTab } from "./features/dictionary/DictionaryTab";
+import { SavedVocabularyTab } from "./features/vocabulary/SavedVocabularyTab";
+import type { FeatureTab, LoadState } from "./shared/appTypes";
 
 function App() {
   const [languages, setLanguages] = useState<LanguageDto[]>([]);
@@ -174,7 +178,20 @@ function App() {
     if (items) setCollectionItems(items);
   }
 
-  async function confirmNavbarLanguagePair(event: FormEvent) {
+  function changeDraftSourceLanguage(languageId: string) {
+    setDraftSourceLanguageId(languageId);
+    if (languageId === draftTargetLanguageId) {
+      setDraftTargetLanguageId("");
+    }
+    setPairSelectorMessage("");
+  }
+
+  function changeDraftTargetLanguage(languageId: string) {
+    setDraftTargetLanguageId(languageId);
+    setPairSelectorMessage("");
+  }
+
+  async function confirmNavbarLanguagePair(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPairSelectorMessage("");
 
@@ -221,7 +238,7 @@ function App() {
     setPairSelectorOpen(false);
   }
 
-  async function lookupDictionary(event: FormEvent) {
+  async function lookupDictionary(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedPair) return;
 
@@ -263,7 +280,7 @@ function App() {
     await refreshPairData(selectedPairId);
   }
 
-  async function createCollection(event: FormEvent) {
+  async function createCollection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedPairId) return;
 
@@ -283,7 +300,7 @@ function App() {
     }
   }
 
-  async function renameCollection(event: FormEvent) {
+  async function renameCollection(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedCollectionId) return;
 
@@ -324,450 +341,80 @@ function App() {
     await refreshCollectionItems(selectedCollectionId);
   }
 
+  function selectCollection(collection: CollectionDto) {
+    setSelectedCollectionId(collection.id);
+    setRenameCollectionName(collection.name);
+  }
+
   return (
     <div className="app-frame">
-      <nav className="app-nav" aria-label="LexiLoop navigation">
-        <div className="brand-mark" aria-label="LexiLoop home">
-          <img
-            className="brand-logo"
-            src="/brand/lexiloop-logo.png"
-            alt="LexiLoop"
-          />
-        </div>
+      <TopNavbar
+        languages={languages}
+        selectedPair={selectedPair}
+        pairSelectorOpen={pairSelectorOpen}
+        draftSourceLanguageId={draftSourceLanguageId}
+        draftTargetLanguageId={draftTargetLanguageId}
+        pairSelectorMessage={visiblePairSelectorMessage}
+        isPairSelectorInvalid={isPairSelectorInvalid}
+        profileActionLabel={profileActionLabel}
+        onTogglePairSelector={() =>
+          setPairSelectorOpen((current) => !current)
+        }
+        onSubmitPairSelector={confirmNavbarLanguagePair}
+        onDraftSourceChange={changeDraftSourceLanguage}
+        onDraftTargetChange={changeDraftTargetLanguage}
+        onClosePairSelector={() => setPairSelectorOpen(false)}
+        onProfileClick={() => setMessage(profileActionLabel)}
+      />
 
-        <div className="pair-selector">
-          <button
-            type="button"
-            className="active-pair-pill"
-            aria-expanded={pairSelectorOpen}
-            aria-haspopup="dialog"
-            onClick={() => setPairSelectorOpen((current) => !current)}
-          >
-            {selectedPair ? (
-              <>
-                <span>{selectedPair.sourceLanguage.name}</span>
-                <span aria-hidden="true">&rarr;</span>
-                <span>{selectedPair.targetLanguage.name}</span>
-              </>
-            ) : (
-              <span>Select a language pair</span>
-            )}
-            <span aria-hidden="true" className="pair-caret">
-              {pairSelectorOpen ? "^" : "v"}
-            </span>
-          </button>
+      <FeatureTabs activeTab={activeTab} onChange={setActiveTab} />
 
-          {pairSelectorOpen && (
-            <form
-              className="pair-selector-panel"
-              onSubmit={(event) => void confirmNavbarLanguagePair(event)}
-            >
-              <label>
-                Source
-                <select
-                  value={draftSourceLanguageId}
-                  onChange={(event) => {
-                    const nextSourceLanguageId = event.target.value;
-                    setDraftSourceLanguageId(nextSourceLanguageId);
-                    if (nextSourceLanguageId === draftTargetLanguageId) {
-                      setDraftTargetLanguageId("");
-                    }
-                    setPairSelectorMessage("");
-                  }}
-                >
-                  <option value="" disabled>
-                    Choose source
-                  </option>
-                  {languages.map((language) => (
-                    <option key={language.id} value={language.id}>
-                      {language.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Target
-                <select
-                  value={draftTargetLanguageId}
-                  onChange={(event) => {
-                    setDraftTargetLanguageId(event.target.value);
-                    setPairSelectorMessage("");
-                  }}
-                >
-                  <option value="" disabled>
-                    Choose target
-                  </option>
-                  {languages.map((language) => (
-                    <option
-                      disabled={language.id === draftSourceLanguageId}
-                      key={language.id}
-                      value={language.id}
-                    >
-                      {language.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {visiblePairSelectorMessage && (
-                <small className="selector-validation">
-                  {visiblePairSelectorMessage}
-                </small>
-              )}
-              <div className="pair-selector-actions">
-                <button disabled={isPairSelectorInvalid} type="submit">
-                  Use Pair
-                </button>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setPairSelectorOpen(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="profile-button"
-          aria-label="Profile"
-          title={profileActionLabel}
-          onClick={() => setMessage(profileActionLabel)}
-        >
-          <span aria-hidden="true">P</span>
-        </button>
-      </nav>
-
-      <div className="feature-tabs" role="tablist" aria-label="LexiLoop features">
-        <button
-          type="button"
-          className={activeTab === "dictionary" ? "feature-tab active" : "feature-tab"}
-          role="tab"
-          aria-selected={activeTab === "dictionary"}
-          onClick={() => setActiveTab("dictionary")}
-        >
-          Dictionary
-        </button>
-        <button
-          type="button"
-          className={activeTab === "saved" ? "feature-tab active" : "feature-tab"}
-          role="tab"
-          aria-selected={activeTab === "saved"}
-          onClick={() => setActiveTab("saved")}
-        >
-          Saved
-        </button>
-        <button
-          type="button"
-          className={activeTab === "collections" ? "feature-tab active" : "feature-tab"}
-          role="tab"
-          aria-selected={activeTab === "collections"}
-          onClick={() => setActiveTab("collections")}
-        >
-          Collections
-        </button>
-        <button type="button" className="feature-tab disabled" disabled>
-          Review <span>soon</span>
-        </button>
-        <button type="button" className="feature-tab disabled" disabled>
-          Audio <span>soon</span>
-        </button>
-      </div>
-
-      <main className="app-shell">
-        <header className="app-intro">
-          <div>
-            <p className="eyebrow">Learning workspace</p>
-            <h1>{tabHeading(activeTab)}</h1>
-            <p>{tabDescription(activeTab)}</p>
-          </div>
-          <div className={`status ${status}`}>{message}</div>
-        </header>
-
+      <AppShell activeTab={activeTab} status={status} message={message}>
         {activeTab === "dictionary" && (
-          <section className="tab-panel dictionary-view">
-            <div className="panel lookup-panel primary-panel">
-              <div className="panel-title">
-                <h2>Dictionary Lookup</h2>
-                <span>
-                  {selectedPair
-                    ? `${selectedPair.sourceLanguage.code} -> ${selectedPair.targetLanguage.code}`
-                    : "Choose a language pair"}
-                </span>
-              </div>
-              <form
-                className="inline-form lookup-form"
-                onSubmit={(event) => void lookupDictionary(event)}
-              >
-                <label>
-                  Text
-                  <input
-                    value={lookupText}
-                    onChange={(event) => setLookupText(event.target.value)}
-                    placeholder="Search a word or phrase"
-                  />
-                </label>
-                <button type="submit" disabled={!selectedPair}>
-                  Lookup
-                </button>
-              </form>
-              {lookupResult ? (
-                <div className="result-block word-card">
-                  <div className="muted-line">
-                    {lookupResult.sourceLanguage}{" "}
-                    <span aria-hidden="true">&rarr;</span>{" "}
-                    {lookupResult.targetLanguage}
-                    {lookupResult.isCached ? " cached" : " new"}
-                  </div>
-                  <h3>{lookupResult.text}</h3>
-                  {lookupResult.meanings.length === 0 && (
-                    <p>No meanings returned.</p>
-                  )}
-                  {lookupResult.meanings.map((meaning) => (
-                    <div className="meaning-row" key={meaning.id}>
-                      <div>
-                        <strong>{meaning.meaningText}</strong>
-                        <small>{meaning.partOfSpeechName}</small>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => void saveMeaning(meaning)}
-                      >
-                        Save
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty-state">
-                  <strong>Start with a word.</strong>
-                  <span>Your lookup results will appear here.</span>
-                </div>
-              )}
-            </div>
-          </section>
+          <DictionaryTab
+            selectedPair={selectedPair}
+            lookupText={lookupText}
+            lookupResult={lookupResult}
+            onLookupTextChange={setLookupText}
+            onLookup={lookupDictionary}
+            onSaveMeaning={saveMeaning}
+          />
         )}
 
         {activeTab === "saved" && (
-          <section className="tab-panel saved-view">
-            <div className="panel primary-panel">
-              <div className="panel-title">
-                <h2>Saved Vocabulary</h2>
-                <span>{vocabulary.length} saved</span>
-              </div>
-              <div className="table-list">
-                {vocabulary.map((item) => (
-                  <div className="data-row" key={item.id}>
-                    <div>
-                      <strong>{item.wordText}</strong>
-                      <span>{item.meaningText}</span>
-                      <small>
-                        {item.sourceLanguageCode}{" "}
-                        <span aria-hidden="true">&rarr;</span>{" "}
-                        {item.targetLanguageCode}
-                      </small>
-                    </div>
-                    <div className="row-actions">
-                      <button
-                        type="button"
-                        disabled={!selectedCollectionId}
-                        onClick={() => void addItemToCollection(item.id)}
-                      >
-                        Add
-                      </button>
-                      <button
-                        type="button"
-                        className="danger"
-                        onClick={() => void removeSavedMeaning(item.id)}
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                {vocabulary.length === 0 && (
-                  <div className="empty-state">
-                    <strong>No saved words yet.</strong>
-                    <span>Look up a word in Dictionary and save a meaning.</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+          <SavedVocabularyTab
+            vocabulary={vocabulary}
+            selectedCollectionId={selectedCollectionId}
+            onAddToCollection={addItemToCollection}
+            onRemoveSavedMeaning={removeSavedMeaning}
+          />
         )}
 
         {activeTab === "collections" && (
-          <section className="tab-panel collections-view">
-            <div className="panel collection-manager">
-              <div className="panel-title">
-                <h2>Collections</h2>
-                <span>{collections.length} total</span>
-              </div>
-              <form
-                className="stack-form"
-                onSubmit={(event) => void createCollection(event)}
-              >
-                <label>
-                  Name
-                  <input
-                    value={newCollectionName}
-                    onChange={(event) => setNewCollectionName(event.target.value)}
-                  />
-                </label>
-                <label>
-                  Tags
-                  <input
-                    value={newCollectionTags}
-                    onChange={(event) => setNewCollectionTags(event.target.value)}
-                  />
-                </label>
-                <button type="submit" disabled={!selectedPairId}>
-                  Create Collection
-                </button>
-              </form>
-              <div className="list">
-                {collections.map((collection) => (
-                  <button
-                    className={
-                      collection.id === selectedCollectionId
-                        ? "list-row selected"
-                        : "list-row"
-                    }
-                    key={collection.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCollectionId(collection.id);
-                      setRenameCollectionName(collection.name);
-                    }}
-                  >
-                    <span>
-                      {collection.name}
-                      {collection.isSystem ? " | system" : ""}
-                    </span>
-                    <small>{collection.tags.join(", ") || collection.kind}</small>
-                  </button>
-                ))}
-              </div>
-              <form
-                className="inline-form rename-form"
-                onSubmit={(event) => void renameCollection(event)}
-              >
-                <label>
-                  Rename
-                  <input
-                    value={renameCollectionName}
-                    onChange={(event) =>
-                      setRenameCollectionName(event.target.value)
-                    }
-                    placeholder={selectedCollection?.name ?? "Select a collection"}
-                  />
-                </label>
-                <button
-                  type="submit"
-                  disabled={!selectedCollection || selectedCollection.isSystem}
-                >
-                  Rename
-                </button>
-              </form>
-              <button
-                type="button"
-                className="danger full-width"
-                disabled={!selectedCollection || selectedCollection.isSystem}
-                onClick={() =>
-                  selectedCollection &&
-                  void deleteCollection(selectedCollection.id)
-                }
-              >
-                Delete Selected Collection
-              </button>
-            </div>
-
-            <div className="panel collection-items-panel">
-              <div className="panel-title">
-                <h2>Collection Items</h2>
-                <span>{selectedCollection?.name ?? "No collection selected"}</span>
-              </div>
-              <div className="table-list compact">
-                {collectionItems.map((item) => (
-                  <div className="data-row" key={item.id}>
-                    <div>
-                      <strong>{item.wordText}</strong>
-                      <span>{item.meaningText}</span>
-                      <small>{item.learningStatus}</small>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void removeItemFromCollection(item.userMeaningId)
-                      }
-                    >
-                      Remove from Collection
-                    </button>
-                  </div>
-                ))}
-                {collectionItems.length === 0 && (
-                  <div className="empty-state">
-                    <strong>No items here yet.</strong>
-                    <span>Add saved vocabulary to this collection.</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="panel add-to-collection-panel">
-              <div className="panel-title">
-                <h2>Add Saved Meanings</h2>
-                <span>{selectedCollection?.name ?? "Select a collection"}</span>
-              </div>
-              <div className="table-list compact">
-                {vocabulary.map((item) => (
-                  <div className="data-row" key={item.id}>
-                    <div>
-                      <strong>{item.wordText}</strong>
-                      <span>{item.meaningText}</span>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={!selectedCollectionId}
-                      onClick={() => void addItemToCollection(item.id)}
-                    >
-                      Add
-                    </button>
-                  </div>
-                ))}
-                {vocabulary.length === 0 && (
-                  <div className="empty-state">
-                    <strong>No saved vocabulary yet.</strong>
-                    <span>Save words from Dictionary before organizing them.</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </section>
+          <CollectionsTab
+            collections={collections}
+            selectedCollection={selectedCollection}
+            selectedCollectionId={selectedCollectionId}
+            selectedPairId={selectedPairId}
+            collectionItems={collectionItems}
+            vocabulary={vocabulary}
+            newCollectionName={newCollectionName}
+            newCollectionTags={newCollectionTags}
+            renameCollectionName={renameCollectionName}
+            onNewCollectionNameChange={setNewCollectionName}
+            onNewCollectionTagsChange={setNewCollectionTags}
+            onRenameCollectionNameChange={setRenameCollectionName}
+            onSelectCollection={selectCollection}
+            onCreateCollection={createCollection}
+            onRenameCollection={renameCollection}
+            onDeleteCollection={deleteCollection}
+            onAddToCollection={addItemToCollection}
+            onRemoveFromCollection={removeItemFromCollection}
+          />
         )}
-      </main>
+      </AppShell>
     </div>
   );
-}
-
-function tabHeading(tab: FeatureTab): string {
-  if (tab === "saved") return "Your saved vocabulary";
-  if (tab === "collections") return "Organize your word lists";
-  return "Look up and save words";
-}
-
-function tabDescription(tab: FeatureTab): string {
-  if (tab === "saved") {
-    return "Review the meanings you have saved for the active language pair.";
-  }
-
-  if (tab === "collections") {
-    return "Group saved meanings into reusable lists for future review and export.";
-  }
-
-  return "Search in the active language direction, then save useful meanings to your vocabulary.";
 }
 
 function splitTags(value: string): string[] {
