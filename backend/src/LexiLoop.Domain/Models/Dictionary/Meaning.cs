@@ -23,8 +23,7 @@ public class Meaning : AggregateRoot
     {
         ArgumentNullException.ThrowIfNull(word);
 
-        WordId = word.Id;
-        SourceLanguageId = word.LanguageId;
+        SetWord(word);
         PartOfSpeechId = DomainGuard.RequireId(partOfSpeechId, nameof(partOfSpeechId));
         MeaningText = DomainGuard.RequireText(meaningText, nameof(meaningText));
         NormalizedMeaning = Normalize(MeaningText);
@@ -40,6 +39,8 @@ public class Meaning : AggregateRoot
 
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
+
+        EnsureSourceLanguageMatches(word);
     }
 
     public Guid WordId { get; private set; }
@@ -65,6 +66,18 @@ public class Meaning : AggregateRoot
     public DateTime CreatedAtUtc { get; private set; }
 
     public DateTime UpdatedAtUtc { get; private set; }
+
+    public void EnsureSourceLanguageMatches(Word word)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+
+        if (WordId != word.Id)
+        {
+            throw new ArgumentException("Meaning must be validated against its related word.", nameof(word));
+        }
+
+        EnsureSourceLanguageMatches(word.LanguageId);
+    }
 
     public ExampleSentence AddExampleSentence(
         string sourceSentence,
@@ -99,6 +112,22 @@ public class Meaning : AggregateRoot
     private void Touch()
     {
         UpdatedAtUtc = DomainGuard.UtcNow();
+    }
+
+    private void SetWord(Word word)
+    {
+        WordId = DomainGuard.RequireId(word.Id, nameof(word));
+        SourceLanguageId = DomainGuard.RequireId(word.LanguageId, nameof(word.LanguageId));
+    }
+
+    private void EnsureSourceLanguageMatches(Guid wordLanguageId)
+    {
+        var requiredSourceLanguageId = DomainGuard.RequireId(wordLanguageId, nameof(wordLanguageId));
+
+        if (SourceLanguageId != requiredSourceLanguageId)
+        {
+            throw new InvalidOperationException("Meaning source language must match the related word language.");
+        }
     }
 
     private static string? NormalizeOptional(string? value)

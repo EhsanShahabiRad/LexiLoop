@@ -234,6 +234,10 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("provider_reference");
 
+                    b.Property<Guid>("SourceLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_language_id");
+
                     b.Property<string>("SourceProvider")
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
@@ -258,6 +262,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PartOfSpeechId");
+
+                    b.HasIndex("SourceLanguageId");
 
                     b.HasIndex("TargetLanguageId");
 
@@ -885,6 +891,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
                         .WithMany()
                         .HasForeignKey("PartOfSpeechId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("SourceLanguageId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 

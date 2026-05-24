@@ -23,8 +23,8 @@ public class ExampleSentence : BaseEntity
         ArgumentNullException.ThrowIfNull(meaning);
 
         MeaningId = meaning.Id;
-        SourceLanguageId = meaning.SourceLanguageId;
-        TargetLanguageId = meaning.TargetLanguageId;
+        SourceLanguageId = DomainGuard.RequireId(meaning.SourceLanguageId, nameof(meaning.SourceLanguageId));
+        TargetLanguageId = DomainGuard.RequireId(meaning.TargetLanguageId, nameof(meaning.TargetLanguageId));
         SourceSentence = DomainGuard.RequireText(sourceSentence, nameof(sourceSentence));
         TranslatedSentence = DomainGuard.RequireText(translatedSentence, nameof(translatedSentence));
         DifficultyLevel = NormalizeOptional(difficultyLevel);

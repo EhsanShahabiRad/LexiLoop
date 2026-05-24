@@ -21,8 +21,6 @@ function App() {
   const [draftSourceLanguageId, setDraftSourceLanguageId] = useState("");
   const [draftTargetLanguageId, setDraftTargetLanguageId] = useState("");
   const [pairSelectorMessage, setPairSelectorMessage] = useState("");
-  const [sourceLanguageId, setSourceLanguageId] = useState("");
-  const [targetLanguageId, setTargetLanguageId] = useState("");
   const [lookupText, setLookupText] = useState("house");
   const [lookupResult, setLookupResult] =
     useState<DictionaryLookupResultDto | null>(null);
@@ -73,8 +71,6 @@ function App() {
     if (selectedPair) {
       setDraftSourceLanguageId(selectedPair.sourceLanguage.id);
       setDraftTargetLanguageId(selectedPair.targetLanguage.id);
-      setSourceLanguageId(selectedPair.sourceLanguage.id);
-      setTargetLanguageId(selectedPair.targetLanguage.id);
       setPairSelectorMessage("");
       return;
     }
@@ -86,11 +82,14 @@ function App() {
   }, [languages, selectedPair]);
 
   useEffect(() => {
+    setLookupResult(null);
+    setSelectedCollectionId("");
+    setCollectionItems([]);
+    setRenameCollectionName("");
+
     if (!selectedPairId) {
       setVocabulary([]);
       setCollections([]);
-      setSelectedCollectionId("");
-      setCollectionItems([]);
       return;
     }
 
@@ -137,25 +136,8 @@ function App() {
     setLanguages(result.loadedLanguages);
     setLanguagePairs(result.loadedPairs);
 
-    if (result.loadedLanguages.length >= 2) {
-      setSourceLanguageId(result.loadedLanguages[0].id);
-      setTargetLanguageId(result.loadedLanguages[1].id);
-    }
-
     if (result.loadedPairs.length > 0) {
       setSelectedPairId(result.loadedPairs[0].id);
-    }
-  }
-
-  async function refreshLanguagePairs(selectId?: string) {
-    const pairs = await run(api.getLanguagePairs, "Language pairs refreshed");
-    if (!pairs) return;
-
-    setLanguagePairs(pairs);
-    if (selectId) {
-      setSelectedPairId(selectId);
-    } else if (!selectedPairId && pairs.length > 0) {
-      setSelectedPairId(pairs[0].id);
     }
   }
 
@@ -190,19 +172,6 @@ function App() {
       "Collection items refreshed",
     );
     if (items) setCollectionItems(items);
-  }
-
-  async function createLanguagePair(event: FormEvent) {
-    event.preventDefault();
-    const created = await run(
-      () =>
-        api.createLanguagePair({
-          sourceLanguageId,
-          targetLanguageId,
-        }),
-      "Language pair created",
-    );
-    if (created) await refreshLanguagePairs(created.id);
   }
 
   async function confirmNavbarLanguagePair(event: FormEvent) {
@@ -578,76 +547,6 @@ function App() {
                 </div>
               )}
             </div>
-
-            <aside className="panel setup-panel">
-              <div className="panel-title">
-                <h2>Learning Setup</h2>
-                <button type="button" onClick={() => void bootstrap()}>
-                  Refresh
-                </button>
-              </div>
-              <div className="mini-language-grid">
-                {languages.map((language) => (
-                  <div className="language-chip" key={language.id}>
-                    <strong>{language.code}</strong>
-                    <span>{language.name}</span>
-                  </div>
-                ))}
-              </div>
-              <form
-                className="stack-form"
-                onSubmit={(event) => void createLanguagePair(event)}
-              >
-                <label>
-                  Source
-                  <select
-                    value={sourceLanguageId}
-                    onChange={(event) => setSourceLanguageId(event.target.value)}
-                  >
-                    {languages.map((language) => (
-                      <option key={language.id} value={language.id}>
-                        {language.code} - {language.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Target
-                  <select
-                    value={targetLanguageId}
-                    onChange={(event) => setTargetLanguageId(event.target.value)}
-                  >
-                    {languages.map((language) => (
-                      <option key={language.id} value={language.id}>
-                        {language.code} - {language.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button type="submit">Create Pair</button>
-              </form>
-              <div className="list compact-list">
-                {languagePairs.map((pair) => (
-                  <button
-                    className={
-                      pair.id === selectedPairId
-                        ? "list-row selected"
-                        : "list-row"
-                    }
-                    key={pair.id}
-                    type="button"
-                    onClick={() => setSelectedPairId(pair.id)}
-                  >
-                    <span>
-                      {pair.sourceLanguage.code}{" "}
-                      <span aria-hidden="true">&rarr;</span>{" "}
-                      {pair.targetLanguage.code}
-                    </span>
-                    <small>{shortId(pair.id)}</small>
-                  </button>
-                ))}
-              </div>
-            </aside>
           </section>
         )}
 
@@ -876,10 +775,6 @@ function splitTags(value: string): string[] {
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean);
-}
-
-function shortId(value: string): string {
-  return value.slice(0, 8);
 }
 
 export default App;

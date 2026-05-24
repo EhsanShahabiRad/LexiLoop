@@ -23,7 +23,10 @@ public sealed class MeaningConfiguration : IEntityTypeConfiguration<Meaning>
             .HasColumnType(EntityConfigurationConstants.Uuid)
             .IsRequired();
 
-        builder.Ignore(meaning => meaning.SourceLanguageId);
+        builder.Property(meaning => meaning.SourceLanguageId)
+            .HasColumnName("source_language_id")
+            .HasColumnType(EntityConfigurationConstants.Uuid)
+            .IsRequired();
 
         builder.Property(meaning => meaning.PartOfSpeechId)
             .HasColumnName("part_of_speech_id")
@@ -84,6 +87,11 @@ public sealed class MeaningConfiguration : IEntityTypeConfiguration<Meaning>
         builder.HasOne<Word>()
             .WithMany()
             .HasForeignKey(meaning => meaning.WordId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<Language>()
+            .WithMany()
+            .HasForeignKey(meaning => meaning.SourceLanguageId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<Language>()

@@ -111,6 +111,34 @@ public sealed class DomainFoundationTests
     }
 
     [Fact]
+    public void Meaning_SourceLanguageMatchesWordLanguageOnCreation()
+    {
+        var sourceLanguage = new Language("de", "German", "Deutsch");
+        var targetLanguage = new Language("en", "English", "English");
+        var word = new Word("gehen", sourceLanguage.Id);
+        var partOfSpeech = new PartOfSpeech("Verb", "verb");
+
+        var meaning = new Meaning(word, partOfSpeech.Id, "to go", targetLanguage.Id);
+
+        Assert.Equal(word.LanguageId, meaning.SourceLanguageId);
+        meaning.EnsureSourceLanguageMatches(word);
+    }
+
+    [Fact]
+    public void Meaning_RejectsMismatchedSourceLanguageInvariant()
+    {
+        var sourceLanguage = new Language("de", "German", "Deutsch");
+        var targetLanguage = new Language("fa", "Persian", "Persian");
+        var word = new Word("gehen", sourceLanguage.Id);
+        var unrelatedWord = new Word("go", targetLanguage.Id);
+        var partOfSpeech = new PartOfSpeech("Verb", "verb");
+        var meaning = new Meaning(word, partOfSpeech.Id, "to go", targetLanguage.Id);
+
+        Assert.Throws<ArgumentException>(
+            () => meaning.EnsureSourceLanguageMatches(unrelatedWord));
+    }
+
+    [Fact]
     public void Meaning_CanHaveExampleSentences()
     {
         var context = CreateVocabularyContext();
