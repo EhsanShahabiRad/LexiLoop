@@ -1,0 +1,32 @@
+export const baseThemeTokens = {
+  "--space-1": "4px",
+  "--space-2": "8px",
+  "--space-3": "12px",
+  "--space-4": "16px",
+  "--space-5": "20px",
+  "--space-6": "24px",
+  "--space-8": "32px",
+  "--radius-sm": "6px",
+  "--radius-md": "8px",
+  "--radius-pill": "999px",
+  "--shadow-sm": "0 1px 2px rgba(20, 28, 24, 0.08)",
+  "--shadow-md": "0 8px 22px rgba(20, 28, 24, 0.12)",
+  "--shadow-lg": "0 14px 34px rgba(20, 28, 24, 0.14)",
+  "--shadow-overlay": "0 18px 48px rgba(20, 28, 24, 0.18)",
+  "--transition-fast": "160ms ease",
+  "--font-family-base":
+    'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  "--text-display": "30px",
+  "--text-headline": "25px",
+  "--text-title": "18px",
+  "--text-body": "14px",
+  "--text-body-sm": "13px",
+  "--text-caption": "12px",
+  "--text-label": "13px",
+  "--line-display": "1.12",
+  "--line-heading": "1.2",
+  "--line-body": "1.45",
+  "--line-caption": "1.3",
+} as const;
+
+export type BaseThemeTokenName = keyof typeof baseThemeTokens;

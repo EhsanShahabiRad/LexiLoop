@@ -3,6 +3,99 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (() => {
+        try {
+          const palettes = ["indigo", "emerald", "amber"];
+          const modes = ["light", "dark", "system"];
+          const paletteKey = "lexiloop.theme.palette";
+          const modeKey = "lexiloop.theme.mode";
+          const storedPalette = localStorage.getItem(paletteKey);
+          const storedMode = localStorage.getItem(modeKey);
+          const palette = palettes.includes(storedPalette) ? storedPalette : "indigo";
+          const appearanceMode = modes.includes(storedMode) ? storedMode : "system";
+          const systemPrefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
+          const resolvedMode =
+            appearanceMode === "system"
+              ? systemPrefersDark
+                ? "dark"
+                : "light"
+              : appearanceMode;
+          const earlyTokens = {
+            indigo: {
+              light: {
+                bg: "#f7f5ee",
+                text: "#24312b",
+                surface: "#fffdf7",
+                elevated: "#ffffff",
+                nav: "rgba(255, 253, 247, 0.94)",
+                primary: "#4f5fbd",
+              },
+              dark: {
+                bg: "#11141d",
+                text: "#edf0f8",
+                surface: "#181c28",
+                elevated: "#202636",
+                nav: "rgba(24, 28, 40, 0.94)",
+                primary: "#9aa8ff",
+              },
+            },
+            emerald: {
+              light: {
+                bg: "#f4f7f0",
+                text: "#24312b",
+                surface: "#fffdf7",
+                elevated: "#ffffff",
+                nav: "rgba(255, 253, 247, 0.94)",
+                primary: "#2f6f5f",
+              },
+              dark: {
+                bg: "#101815",
+                text: "#edf6f2",
+                surface: "#17211d",
+                elevated: "#1e2a25",
+                nav: "rgba(23, 33, 29, 0.94)",
+                primary: "#7ed9b7",
+              },
+            },
+            amber: {
+              light: {
+                bg: "#f8f3ea",
+                text: "#2f2a24",
+                surface: "#fffdf7",
+                elevated: "#ffffff",
+                nav: "rgba(255, 253, 247, 0.94)",
+                primary: "#b86f18",
+              },
+              dark: {
+                bg: "#19130d",
+                text: "#f8efe3",
+                surface: "#231b13",
+                elevated: "#2d2419",
+                nav: "rgba(35, 27, 19, 0.94)",
+                primary: "#f2bb63",
+              },
+            },
+          };
+          const tokens = earlyTokens[palette][resolvedMode];
+
+          document.documentElement.dataset.theme = palette;
+          document.documentElement.dataset.mode = resolvedMode;
+          document.documentElement.dataset.appearanceMode = appearanceMode;
+          document.documentElement.style.colorScheme = resolvedMode;
+          document.documentElement.style.setProperty("--color-bg", tokens.bg);
+          document.documentElement.style.setProperty("--color-text", tokens.text);
+          document.documentElement.style.setProperty("--color-surface", tokens.surface);
+          document.documentElement.style.setProperty("--color-surface-elevated", tokens.elevated);
+          document.documentElement.style.setProperty("--color-nav-bg", tokens.nav);
+          document.documentElement.style.setProperty("--color-primary", tokens.primary);
+        } catch {
+          document.documentElement.dataset.theme = "indigo";
+          document.documentElement.dataset.mode = "light";
+          document.documentElement.dataset.appearanceMode = "system";
+        }
+      })();
+    </script>
     <title>LexiLoop MVP</title>
   </head>
   <body>
