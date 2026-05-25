@@ -2,6 +2,7 @@ import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageDto, UserLanguagePairDto } from "../../api/types";
 import { LanguagePairSelector } from "../../features/languagePairs/LanguagePairSelector";
+import { ThemeControls } from "./ThemeControls";
 import { UiLanguageSwitcher } from "./UiLanguageSwitcher";
 
 type TopNavbarProps = {
@@ -66,6 +67,7 @@ export function TopNavbar({
 
       <div className="nav-actions">
         <UiLanguageSwitcher />
+        <ThemeControls />
         <button
           type="button"
           className="profile-button"
