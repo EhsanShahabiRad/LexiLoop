@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AppShell } from "./components/layout/AppShell";
 import { FeatureTabs } from "./components/navigation/FeatureTabs";
@@ -17,6 +17,7 @@ import { useAsyncStatus } from "./shared/useAsyncStatus";
 function App() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<FeatureTab>("dictionary");
+  const hasBootstrapped = useRef(false);
   const asyncStatus = useAsyncStatus(t("status.ready"));
 
   const languagePairs = useLanguagePairs({
@@ -40,6 +41,9 @@ function App() {
     t("app.profilePlaceholder");
 
   useEffect(() => {
+    if (hasBootstrapped.current) return;
+
+    hasBootstrapped.current = true;
     void languagePairs.bootstrap();
   }, [languagePairs.bootstrap]);
 
@@ -111,8 +115,13 @@ function App() {
             selectedPair={languagePairs.selectedPair}
             lookupText={dictionary.lookupText}
             lookupResult={dictionary.lookupResult}
+            hasLookupAttempted={dictionary.hasLookupAttempted}
+            recentSearches={dictionary.recentSearches}
+            status={asyncStatus.status}
+            message={asyncStatus.message}
             onLookupTextChange={dictionary.setLookupText}
             onLookup={dictionary.lookupDictionary}
+            onRecentSearch={dictionary.lookupRecentSearch}
             onSaveMeaning={saveMeaning}
           />
         )}

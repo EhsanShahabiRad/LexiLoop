@@ -20,14 +20,16 @@ export function AppShell({
 
   return (
     <main className="app-shell">
-      <header className="app-intro">
-        <div>
-          <p className="eyebrow">{t("shell.eyebrow")}</p>
-          <h1>{tabHeading(activeTab, t)}</h1>
-          <p>{tabDescription(activeTab, t)}</p>
-        </div>
-        <StatusMessage status={status} message={message} />
-      </header>
+      {activeTab !== "dictionary" && (
+        <header className="app-intro">
+          <div>
+            <p className="eyebrow">{t("shell.eyebrow")}</p>
+            <h1>{tabHeading(activeTab, t)}</h1>
+            <p>{tabDescription(activeTab, t)}</p>
+          </div>
+          <StatusMessage status={status} message={message} />
+        </header>
+      )}
 
       {children}
     </main>
