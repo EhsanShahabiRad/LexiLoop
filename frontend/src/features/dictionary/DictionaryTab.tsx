@@ -5,14 +5,21 @@ import type {
   MeaningDto,
   UserLanguagePairDto,
 } from "../../api/types";
-import { EmptyState } from "../../components/ui/EmptyState";
+import { StatusMessage } from "../../components/ui/StatusMessage";
+import type { LoadState } from "../../shared/appTypes";
+import type { RecentDictionarySearch } from "./hooks/useDictionaryLookup";
 
 type DictionaryTabProps = {
   selectedPair: UserLanguagePairDto | null;
   lookupText: string;
   lookupResult: DictionaryLookupResultDto | null;
+  hasLookupAttempted: boolean;
+  recentSearches: RecentDictionarySearch[];
+  status: LoadState;
+  message: string;
   onLookupTextChange: (value: string) => void;
   onLookup: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+  onRecentSearch: (text: string) => void | Promise<void>;
   onSaveMeaning: (meaning: MeaningDto) => void | Promise<void>;
 };
 
@@ -20,70 +27,130 @@ export function DictionaryTab({
   selectedPair,
   lookupText,
   lookupResult,
+  hasLookupAttempted,
+  recentSearches,
+  status,
+  message,
   onLookupTextChange,
   onLookup,
+  onRecentSearch,
   onSaveMeaning,
 }: DictionaryTabProps) {
   const { t } = useTranslation();
 
   return (
     <section className="tab-panel dictionary-view">
-      <div className="panel lookup-panel primary-panel">
-        <div className="panel-title">
-          <h2>{t("dictionary.search.title")}</h2>
-          <span>
-            {selectedPair
-              ? `${selectedPair.sourceLanguage.code} -> ${selectedPair.targetLanguage.code}`
-              : t("dictionary.search.choosePair")}
-          </span>
-        </div>
-        <form
-          className="inline-form lookup-form"
-          onSubmit={(event) => void onLookup(event)}
-        >
-          <label>
-            {t("dictionary.search.textLabel")}
-            <input
-              value={lookupText}
-              onChange={(event) => onLookupTextChange(event.target.value)}
-              placeholder={t("dictionary.search.placeholder")}
-            />
-          </label>
-          <button type="submit" disabled={!selectedPair}>
-            {t("dictionary.search.action")}
-          </button>
-        </form>
-        {lookupResult ? (
-          <div className="result-block word-card">
-            <div className="muted-line">
-              {lookupResult.sourceLanguage} <span aria-hidden="true">&rarr;</span>{" "}
-              {lookupResult.targetLanguage}
-              {lookupResult.isCached
-                ? ` ${t("dictionary.result.cached")}`
-                : ` ${t("dictionary.result.new")}`}
-            </div>
-            <h3>{lookupResult.text}</h3>
-            {lookupResult.meanings.length === 0 && (
-              <p>{t("dictionary.result.noMeanings")}</p>
-            )}
-            {lookupResult.meanings.map((meaning) => (
-              <div className="meaning-row" key={meaning.id}>
-                <div>
-                  <strong>{meaning.meaningText}</strong>
-                  <small>{meaning.partOfSpeechName}</small>
-                </div>
-                <button type="button" onClick={() => void onSaveMeaning(meaning)}>
-                  {t("common.buttons.save")}
-                </button>
-              </div>
+      <div className="dictionary-workspace">
+        <header className="dictionary-hero">
+          <h1>{t("dictionary.search.headline")}</h1>
+          <form
+            className="dictionary-search-form"
+            onSubmit={(event) => void onLookup(event)}
+          >
+            <label className="dictionary-search-field">
+              <span className="visually-hidden">{t("dictionary.search.textLabel")}</span>
+              <input
+                value={lookupText}
+                onChange={(event) => onLookupTextChange(event.target.value)}
+                placeholder={t("dictionary.search.placeholder")}
+                disabled={!selectedPair}
+              />
+              <button
+                className="dictionary-search-action"
+                type="submit"
+                disabled={!selectedPair || lookupText.trim().length === 0}
+              >
+                {t("dictionary.search.action")}
+              </button>
+            </label>
+          </form>
+        </header>
+
+        <section className="dictionary-recents" aria-label={t("dictionary.recent.title")}>
+          <h2>{t("dictionary.recent.title")}</h2>
+          <div className="recent-search-chips">
+            {recentSearches.map((search) => (
+              <button
+                className="recent-search-chip"
+                key={`${search.sourceLanguageCode}:${search.targetLanguageCode}:${search.text}`}
+                type="button"
+                onClick={() => void onRecentSearch(search.text)}
+              >
+                <bdi>{search.text}</bdi>
+              </button>
             ))}
           </div>
-        ) : (
-          <EmptyState
-            title={t("dictionary.empty.title")}
-            description={t("dictionary.empty.description")}
-          />
+        </section>
+
+        {hasLookupAttempted && status === "error" && (
+          <StatusMessage status={status} message={message} compact />
         )}
+
+        {lookupResult ? (
+          <article className="dictionary-result-card">
+            <header className="dictionary-result-header">
+              <div>
+                <p className="dictionary-result-direction">
+                  <bdi>{lookupResult.sourceLanguage}</bdi>
+                  <span aria-hidden="true">&rarr;</span>
+                  <bdi>{lookupResult.targetLanguage}</bdi>
+                </p>
+                <h2 className="dictionary-word">{lookupResult.text}</h2>
+                <p className="dictionary-normalized">
+                  {t("dictionary.result.normalized", {
+                    text: lookupResult.normalizedText,
+                  })}
+                </p>
+              </div>
+              <span
+                className={
+                  lookupResult.isCached
+                    ? "result-badge is-cached"
+                    : "result-badge is-new"
+                }
+              >
+                {lookupResult.isCached
+                  ? t("dictionary.result.cached")
+                  : t("dictionary.result.new")}
+              </span>
+            </header>
+
+            <section className="dictionary-meanings">
+              <h3>{t("dictionary.result.meaningsTitle")}</h3>
+              {lookupResult.meanings.length === 0 && (
+                <p className="dictionary-no-meanings">
+                  {t("dictionary.result.noMeanings")}
+                </p>
+              )}
+              {lookupResult.meanings.map((meaning) => (
+                <div className="dictionary-meaning-card" key={meaning.id}>
+                  <div className="dictionary-meaning-content">
+                    <div className="dictionary-meaning-title">
+                      <strong>{meaning.meaningText}</strong>
+                      <span>{meaning.partOfSpeechName}</span>
+                    </div>
+                    {meaning.usageNote && <p>{meaning.usageNote}</p>}
+                    {meaning.sourceProvider && (
+                      <small>
+                        {t("dictionary.result.provider", {
+                          provider: meaning.sourceProvider,
+                        })}
+                      </small>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="dictionary-save-action"
+                    onClick={() => void onSaveMeaning(meaning)}
+                  >
+                    {t("common.buttons.save")}
+                  </button>
+                </div>
+              ))}
+            </section>
+
+          </article>
+        ) : null}
       </div>
     </section>
   );
