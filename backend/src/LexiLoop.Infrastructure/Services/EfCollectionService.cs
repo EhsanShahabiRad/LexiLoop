@@ -6,6 +6,7 @@ using LexiLoop.Domain.Models.Languages;
 using LexiLoop.Domain.Models.Learning;
 using LexiLoop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace LexiLoop.Infrastructure.Services;
 
@@ -154,9 +155,9 @@ public sealed class EfCollectionService(
     {
         await GetCurrentUserCollectionAsync(collectionId, cancellationToken);
 
-        return await CreateCollectionItemDtoQuery()
-            .Where(item => item.CollectionId == collectionId)
-            .OrderBy(item => item.AddedAtUtc)
+        return await CreateCollectionItemDtoQuery(
+                collectionItem => collectionItem.CollectionId == collectionId,
+                orderByAddedAt: true)
             .ToListAsync(cancellationToken);
     }
 
@@ -233,13 +234,23 @@ public sealed class EfCollectionService(
         Guid collectionItemId,
         CancellationToken cancellationToken)
     {
-        return await CreateCollectionItemDtoQuery()
-            .SingleAsync(item => item.Id == collectionItemId, cancellationToken);
+        return await CreateCollectionItemDtoQuery(
+                collectionItem => collectionItem.Id == collectionItemId)
+            .SingleAsync(cancellationToken);
     }
 
-    private IQueryable<CollectionItemDto> CreateCollectionItemDtoQuery()
+    private IQueryable<CollectionItemDto> CreateCollectionItemDtoQuery(
+        Expression<Func<CollectionItem, bool>> collectionItemFilter,
+        bool orderByAddedAt = false)
     {
-        return from collectionItem in dbContext.CollectionItems.AsNoTracking()
+        var collectionItems = dbContext.CollectionItems.AsNoTracking().Where(collectionItemFilter);
+
+        if (orderByAddedAt)
+        {
+            collectionItems = collectionItems.OrderBy(collectionItem => collectionItem.AddedAtUtc);
+        }
+
+        return from collectionItem in collectionItems
             join collection in dbContext.Collections.AsNoTracking()
                 on collectionItem.CollectionId equals collection.Id
             join languagePair in dbContext.UserLanguagePairs.AsNoTracking()
