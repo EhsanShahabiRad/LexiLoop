@@ -76,7 +76,15 @@ public class Meaning : AggregateRoot
             throw new ArgumentException("Meaning must be validated against its related word.", nameof(word));
         }
 
-        EnsureSourceLanguageMatches(word.LanguageId);
+        var wordLanguageId = DomainGuard.RequireId(word.LanguageId, nameof(word.LanguageId));
+
+        // Source language is derived from Word and restored after persistence materialization.
+        if (SourceLanguageId == Guid.Empty)
+        {
+            SourceLanguageId = wordLanguageId;
+        }
+
+        EnsureSourceLanguageMatches(wordLanguageId);
     }
 
     public ExampleSentence AddExampleSentence(

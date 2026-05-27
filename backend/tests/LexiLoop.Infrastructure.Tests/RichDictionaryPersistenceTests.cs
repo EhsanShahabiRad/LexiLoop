@@ -38,6 +38,8 @@ public sealed class RichDictionaryPersistenceTests
             .Include(existingMeaning => existingMeaning.ExampleSentences)
             .SingleAsync(existingMeaning => existingMeaning.Id == meaning.Id);
 
+        loadedMeaning.EnsureSourceLanguageMatches(loadedWord);
+
         Assert.Single(loadedWord.Forms);
         Assert.NotNull(loadedWord.GrammarProfile);
         Assert.Single(loadedMeaning.ExampleSentences);
@@ -69,11 +71,11 @@ public sealed class RichDictionaryPersistenceTests
         var loadedWord = await dbContext.Words
             .SingleAsync(existingWord => existingWord.Id == word.Id);
 
+        loadedMeaning.EnsureSourceLanguageMatches(loadedWord);
         var example = loadedMeaning.AddExampleSentence(
             "Ich gehe nach Hause.",
             "I am going home.");
 
-        loadedMeaning.EnsureSourceLanguageMatches(loadedWord);
         Assert.Equal(sourceLanguage.Id, loadedMeaning.SourceLanguageId);
         Assert.Equal(sourceLanguage.Id, example.SourceLanguageId);
         Assert.Equal(targetLanguage.Id, example.TargetLanguageId);

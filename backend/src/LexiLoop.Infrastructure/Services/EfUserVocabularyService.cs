@@ -6,6 +6,7 @@ using LexiLoop.Domain.Models.Languages;
 using LexiLoop.Domain.Models.Learning;
 using LexiLoop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace LexiLoop.Infrastructure.Services;
 
@@ -56,9 +57,9 @@ public sealed class EfUserVocabularyService(
     {
         await GetCurrentUserLanguagePairAsync(languagePairId, cancellationToken);
 
-        return await CreateUserMeaningDtoQuery()
-            .Where(item => item.LanguagePairId == languagePairId)
-            .OrderBy(item => item.AddedAtUtc)
+        return await CreateUserMeaningDtoQuery(
+                userMeaning => userMeaning.LanguagePairId == languagePairId,
+                orderByAddedAt: true)
             .ToListAsync(cancellationToken);
     }
 
@@ -122,18 +123,26 @@ public sealed class EfUserVocabularyService(
         Guid userMeaningId,
         CancellationToken cancellationToken)
     {
-        var userMeaning = await CreateUserMeaningDtoQuery()
-            .Where(item => item.Id == userMeaningId)
+        var userMeaning = await CreateUserMeaningDtoQuery(
+                userMeaning => userMeaning.Id == userMeaningId)
             .SingleAsync(cancellationToken);
 
         return userMeaning;
     }
 
-    private IQueryable<UserMeaningDto> CreateUserMeaningDtoQuery()
+    private IQueryable<UserMeaningDto> CreateUserMeaningDtoQuery(
+        Expression<Func<UserMeaning, bool>> userMeaningFilter,
+        bool orderByAddedAt = false)
     {
         var userId = currentUserService.UserId;
+        var userMeanings = dbContext.UserMeanings.AsNoTracking().Where(userMeaningFilter);
 
-        return from userMeaning in dbContext.UserMeanings.AsNoTracking()
+        if (orderByAddedAt)
+        {
+            userMeanings = userMeanings.OrderBy(userMeaning => userMeaning.AddedAtUtc);
+        }
+
+        return from userMeaning in userMeanings
             join languagePair in dbContext.UserLanguagePairs.AsNoTracking()
                 on userMeaning.LanguagePairId equals languagePair.Id
             join meaning in dbContext.Meanings.AsNoTracking()
