@@ -50,8 +50,14 @@ function normalizeBaseUrl(value: string | undefined): string {
   return (value || "https://localhost:7049").replace(/\/+$/, "");
 }
 
-function query(params: Record<string, string>): string {
-  return new URLSearchParams(params).toString();
+function query(params: Record<string, string | undefined>): string {
+  const queryParams = new URLSearchParams();
+
+  Object.entries(params).forEach(([key, value]) => {
+    if (value) queryParams.set(key, value);
+  });
+
+  return queryParams.toString();
 }
 
 export const api = {
@@ -65,9 +71,19 @@ export const api = {
       body: JSON.stringify(body)
     }),
 
-  lookupDictionary: (sourceLanguage: string, targetLanguage: string, text: string) =>
+  lookupDictionary: (
+    sourceLanguage: string,
+    targetLanguage: string,
+    text: string,
+    languagePairId?: string,
+  ) =>
     request<DictionaryLookupResultDto>(
-      `/api/dictionary/lookup?${query({ sourceLanguage, targetLanguage, text })}`
+      `/api/dictionary/lookup?${query({
+        sourceLanguage,
+        targetLanguage,
+        text,
+        languagePairId,
+      })}`
     ),
 
   saveMeaning: (body: SaveUserMeaningRequest) =>

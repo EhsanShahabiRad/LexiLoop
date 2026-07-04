@@ -2,15 +2,18 @@ namespace LexiLoop.Application.Dictionary;
 
 public sealed record WordFormDto(
     Guid Id,
+    Guid? SenseId,
     string FormType,
     string FormText,
-    string NormalizedForm,
+    string NormalizedFormText,
     Guid? PartOfSpeechId,
     string? Tense,
     string? Mood,
     string? GrammaticalPerson,
     string? GrammaticalNumber,
+    string? GrammaticalGender,
     string? GrammaticalCase,
-    string? Gender,
-    string? Note,
-    int SortOrder);
+    string? Degree,
+    string? GrammarNote,
+    string? FeaturesJson,
+    int DisplayOrder);

@@ -49,6 +49,40 @@ public sealed class CollectionServiceTests
     }
 
     [Fact]
+    public async Task CreateCollection_RejectsDuplicateNormalizedName()
+    {
+        await using var dbContext = CreateDbContext();
+        var context = await SeedContextAsync(dbContext);
+        var service = CreateService(dbContext);
+
+        await service.CreateCollectionAsync(
+            new CreateCollectionRequest(context.LanguagePair.Id, "Travel"));
+
+        await Assert.ThrowsAsync<ConflictException>(
+            () => service.CreateCollectionAsync(
+                new CreateCollectionRequest(context.LanguagePair.Id, "  travel  ")));
+    }
+
+    [Fact]
+    public async Task CreateCollection_NormalizesDuplicateTags()
+    {
+        await using var dbContext = CreateDbContext();
+        var context = await SeedContextAsync(dbContext);
+        var service = CreateService(dbContext);
+
+        var collection = await service.CreateCollectionAsync(
+            new CreateCollectionRequest(context.LanguagePair.Id, "Travel", Tags: ["A1", " a1 ", "Verbs"]));
+
+        Assert.Equal(["A1", "Verbs"], collection.Tags);
+
+        var persisted = await dbContext.Collections
+            .Include(existingCollection => existingCollection.CollectionTags)
+            .SingleAsync(existingCollection => existingCollection.Id == collection.Id);
+
+        Assert.Equal(2, persisted.CollectionTags.Count);
+    }
+
+    [Fact]
     public async Task DeleteCollection_DeletesCustomCollection()
     {
         await using var dbContext = CreateDbContext();
@@ -144,7 +178,7 @@ public sealed class CollectionServiceTests
 
         Assert.True(await dbContext.UserMeanings.AnyAsync(existing => existing.Id == context.UserMeaning.Id));
         Assert.True(await dbContext.Words.AnyAsync(existing => existing.Id == context.Word.Id));
-        Assert.True(await dbContext.Meanings.AnyAsync(existing => existing.Id == context.Meaning.Id));
+        Assert.True(await dbContext.SenseTranslations.AnyAsync(existing => existing.Id == context.SenseTranslation.Id));
     }
 
     private static LexiLoopDbContext CreateDbContext()
@@ -170,15 +204,17 @@ public sealed class CollectionServiceTests
         var secondLanguagePair = new UserLanguagePair(UserId, german.Id, english.Id);
         var leitnerCollection = Collection.CreateLeitner(languagePair);
         var word = new Word("house", english.Id);
-        var meaning = new Meaning(word, noun.Id, "Haus", german.Id);
-        var userMeaning = new UserMeaning(languagePair, meaning);
+        var wordSense = new WordSense(word, noun.Id);
+        var senseTranslation = new SenseTranslation(wordSense, german.Id, "Haus");
+        var userMeaning = new UserMeaning(languagePair, senseTranslation, wordSense, word);
 
         dbContext.Languages.AddRange(english, german);
         dbContext.PartsOfSpeech.Add(noun);
         dbContext.UserLanguagePairs.AddRange(languagePair, secondLanguagePair);
         dbContext.Collections.Add(leitnerCollection);
         dbContext.Words.Add(word);
-        dbContext.Meanings.Add(meaning);
+        dbContext.WordSenses.Add(wordSense);
+        dbContext.SenseTranslations.Add(senseTranslation);
         dbContext.UserMeanings.Add(userMeaning);
         await dbContext.SaveChangesAsync();
 
@@ -187,7 +223,7 @@ public sealed class CollectionServiceTests
             secondLanguagePair,
             leitnerCollection,
             word,
-            meaning,
+            senseTranslation,
             userMeaning);
     }
 
@@ -196,7 +232,7 @@ public sealed class CollectionServiceTests
         UserLanguagePair SecondLanguagePair,
         Collection LeitnerCollection,
         Word Word,
-        Meaning Meaning,
+        SenseTranslation SenseTranslation,
         UserMeaning UserMeaning);
 
     private sealed class TestCurrentUserService(Guid userId) : ICurrentUserService

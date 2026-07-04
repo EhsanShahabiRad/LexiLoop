@@ -10,7 +10,7 @@ import { DictionaryTab } from "./features/dictionary/DictionaryTab";
 import { useLanguagePairs } from "./features/languagePairs/hooks/useLanguagePairs";
 import { useVocabulary } from "./features/vocabulary/hooks/useVocabulary";
 import { SavedVocabularyTab } from "./features/vocabulary/SavedVocabularyTab";
-import type { MeaningDto } from "./api/types";
+import type { SenseTranslationDto } from "./api/types";
 import type { FeatureTab } from "./shared/appTypes";
 import { useAsyncStatus } from "./shared/useAsyncStatus";
 
@@ -69,8 +69,8 @@ function App() {
     void collections.refreshCollectionItems();
   }, [collections.refreshCollectionItems, collections.selectedCollectionId]);
 
-  async function saveMeaning(meaning: MeaningDto) {
-    const saved = await vocabulary.saveMeaning(meaning);
+  async function saveMeaning(translation: SenseTranslationDto) {
+    const saved = await vocabulary.saveMeaning(translation);
     if (saved) await collections.loadCollections(languagePairs.selectedPairId);
   }
 

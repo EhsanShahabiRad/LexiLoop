@@ -1,6 +1,5 @@
 using LexiLoop.Infrastructure.Persistence;
 using LexiLoop.Infrastructure.Services;
-using LexiLoop.Infrastructure.Translation;
 using LexiLoop.Application.Collections;
 using LexiLoop.Application.Common.Interfaces;
 using LexiLoop.Application.Dictionary;
@@ -33,8 +32,6 @@ public static class DependencyInjection
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddScoped<ILanguageQueryService, EfLanguageQueryService>();
         services.AddScoped<IUserLanguagePairService, EfUserLanguagePairService>();
-        services.AddSingleton<ITranslationProvider>(serviceProvider =>
-            new GoogleTranslateProvider(new HttpClient(), serviceProvider.GetRequiredService<IConfiguration>()));
         services.AddScoped<IDictionaryLookupService, EfDictionaryLookupService>();
         services.AddScoped<IUserVocabularyService, EfUserVocabularyService>();
         services.AddScoped<ICollectionService, EfCollectionService>();

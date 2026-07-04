@@ -1,6 +1,6 @@
-using LexiLoop.Domain.Models.Dictionary;
 using LexiLoop.Domain.Models.Languages;
 using LexiLoop.Domain.Models.Learning;
+using LexiLoop.Domain.Models.Dictionary;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,8 +24,8 @@ public sealed class UserMeaningConfiguration : IEntityTypeConfiguration<UserMean
             .HasColumnType(EntityConfigurationConstants.Uuid)
             .IsRequired();
 
-        builder.Property(userMeaning => userMeaning.MeaningId)
-            .HasColumnName("meaning_id")
+        builder.Property(userMeaning => userMeaning.SenseTranslationId)
+            .HasColumnName("sense_translation_id")
             .HasColumnType(EntityConfigurationConstants.Uuid)
             .IsRequired();
 
@@ -69,7 +69,7 @@ public sealed class UserMeaningConfiguration : IEntityTypeConfiguration<UserMean
             .HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone)
             .IsRequired();
 
-        builder.HasIndex(userMeaning => new { userMeaning.LanguagePairId, userMeaning.MeaningId })
+        builder.HasIndex(userMeaning => new { userMeaning.LanguagePairId, userMeaning.SenseTranslationId })
             .IsUnique();
 
         builder.HasOne<UserLanguagePair>()
@@ -77,9 +77,9 @@ public sealed class UserMeaningConfiguration : IEntityTypeConfiguration<UserMean
             .HasForeignKey(userMeaning => userMeaning.LanguagePairId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasOne<Meaning>()
+        builder.HasOne<SenseTranslation>()
             .WithMany()
-            .HasForeignKey(userMeaning => userMeaning.MeaningId)
+            .HasForeignKey(userMeaning => userMeaning.SenseTranslationId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

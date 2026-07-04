@@ -22,14 +22,14 @@ public sealed class UserVocabularyServiceTests
         var service = CreateService(dbContext);
 
         var saved = await service.SaveMeaningAsync(
-            new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseMeaning.Id));
+            new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseTranslation.Id));
 
         Assert.Equal(context.LanguagePair.Id, saved.LanguagePairId);
-        Assert.Equal(context.HouseMeaning.Id, saved.MeaningId);
+        Assert.Equal(context.HouseTranslation.Id, saved.SenseTranslationId);
         Assert.Equal(LearningStatus.New, saved.LearningStatus);
         Assert.Equal(0, saved.ReviewCount);
         Assert.Equal("house", saved.WordText);
-        Assert.Equal("Haus", saved.MeaningText);
+        Assert.Equal("Haus", saved.TranslationText);
         Assert.Equal(1, await dbContext.UserMeanings.CountAsync());
     }
 
@@ -39,7 +39,7 @@ public sealed class UserVocabularyServiceTests
         await using var dbContext = CreateDbContext();
         var context = await SeedVocabularyContextAsync(dbContext);
         var service = CreateService(dbContext);
-        var request = new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseMeaning.Id);
+        var request = new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseTranslation.Id);
 
         var first = await service.SaveMeaningAsync(request);
         var second = await service.SaveMeaningAsync(request);
@@ -55,14 +55,14 @@ public sealed class UserVocabularyServiceTests
         var context = await SeedVocabularyContextAsync(dbContext);
         var service = CreateService(dbContext);
 
-        await service.SaveMeaningAsync(new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseMeaning.Id));
-        await service.SaveMeaningAsync(new SaveUserMeaningRequest(context.LanguagePair.Id, context.BookMeaning.Id));
+        await service.SaveMeaningAsync(new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseTranslation.Id));
+        await service.SaveMeaningAsync(new SaveUserMeaningRequest(context.LanguagePair.Id, context.BookTranslation.Id));
 
         var savedMeanings = await service.GetSavedMeaningsAsync(context.LanguagePair.Id);
 
         Assert.Equal(2, savedMeanings.Count);
-        Assert.Contains(savedMeanings, item => item.MeaningId == context.HouseMeaning.Id);
-        Assert.Contains(savedMeanings, item => item.MeaningId == context.BookMeaning.Id);
+        Assert.Contains(savedMeanings, item => item.SenseTranslationId == context.HouseTranslation.Id);
+        Assert.Contains(savedMeanings, item => item.SenseTranslationId == context.BookTranslation.Id);
     }
 
     [Fact]
@@ -72,15 +72,15 @@ public sealed class UserVocabularyServiceTests
         var context = await SeedVocabularyContextAsync(dbContext);
         var service = CreateService(dbContext);
         var wordCountBeforeRemove = await dbContext.Words.CountAsync();
-        var meaningCountBeforeRemove = await dbContext.Meanings.CountAsync();
+        var translationCountBeforeRemove = await dbContext.SenseTranslations.CountAsync();
         var saved = await service.SaveMeaningAsync(
-            new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseMeaning.Id));
+            new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseTranslation.Id));
 
         await service.RemoveMeaningAsync(saved.Id);
 
         Assert.Equal(0, await dbContext.UserMeanings.CountAsync());
         Assert.Equal(wordCountBeforeRemove, await dbContext.Words.CountAsync());
-        Assert.Equal(meaningCountBeforeRemove, await dbContext.Meanings.CountAsync());
+        Assert.Equal(translationCountBeforeRemove, await dbContext.SenseTranslations.CountAsync());
     }
 
     [Fact]
@@ -104,12 +104,12 @@ public sealed class UserVocabularyServiceTests
         var context = await SeedVocabularyContextAsync(dbContext);
         var service = CreateService(dbContext);
         var saved = await service.SaveMeaningAsync(
-            new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseMeaning.Id));
+            new SaveUserMeaningRequest(context.LanguagePair.Id, context.HouseTranslation.Id));
 
         await service.RemoveMeaningAsync(saved.Id);
 
         Assert.True(await dbContext.Words.AnyAsync(word => word.Id == context.HouseWord.Id));
-        Assert.True(await dbContext.Meanings.AnyAsync(meaning => meaning.Id == context.HouseMeaning.Id));
+        Assert.True(await dbContext.SenseTranslations.AnyAsync(translation => translation.Id == context.HouseTranslation.Id));
         Assert.Empty(await dbContext.CollectionItems.ToListAsync());
     }
 
@@ -135,33 +135,37 @@ public sealed class UserVocabularyServiceTests
         var languagePair = new UserLanguagePair(UserId, english.Id, german.Id);
 
         var houseWord = new Word("house", english.Id);
-        var houseMeaning = new Meaning(houseWord, noun.Id, "Haus", german.Id);
+        var houseSense = new WordSense(houseWord, noun.Id);
+        var houseTranslation = new SenseTranslation(houseSense, german.Id, "Haus");
         var bookWord = new Word("book", english.Id);
-        var bookMeaning = new Meaning(bookWord, noun.Id, "Buch", german.Id);
+        var bookSense = new WordSense(bookWord, noun.Id);
+        var bookTranslation = new SenseTranslation(bookSense, german.Id, "Buch");
         var reverseWord = new Word("Haus", german.Id);
-        var reverseMeaning = new Meaning(reverseWord, noun.Id, "house", english.Id);
+        var reverseSense = new WordSense(reverseWord, noun.Id);
+        var reverseTranslation = new SenseTranslation(reverseSense, english.Id, "house");
 
         dbContext.Languages.AddRange(english, german);
         dbContext.PartsOfSpeech.Add(noun);
         dbContext.UserLanguagePairs.Add(languagePair);
         dbContext.Words.AddRange(houseWord, bookWord, reverseWord);
-        dbContext.Meanings.AddRange(houseMeaning, bookMeaning, reverseMeaning);
+        dbContext.WordSenses.AddRange(houseSense, bookSense, reverseSense);
+        dbContext.SenseTranslations.AddRange(houseTranslation, bookTranslation, reverseTranslation);
         await dbContext.SaveChangesAsync();
 
         return new VocabularyContext(
             languagePair,
             houseWord,
-            houseMeaning,
-            bookMeaning,
-            reverseMeaning);
+            houseTranslation,
+            bookTranslation,
+            reverseTranslation);
     }
 
     private sealed record VocabularyContext(
         UserLanguagePair LanguagePair,
         Word HouseWord,
-        Meaning HouseMeaning,
-        Meaning BookMeaning,
-        Meaning ReverseMeaning);
+        SenseTranslation HouseTranslation,
+        SenseTranslation BookTranslation,
+        SenseTranslation ReverseMeaning);
 
     private sealed class TestCurrentUserService(Guid userId) : ICurrentUserService
     {

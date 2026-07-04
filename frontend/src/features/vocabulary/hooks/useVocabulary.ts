@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../../../api/client";
-import type { MeaningDto, UserMeaningDto } from "../../../api/types";
+import type { SenseTranslationDto, UserMeaningDto } from "../../../api/types";
 import type { AsyncRunner } from "../../../shared/useAsyncStatus";
 
 export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
@@ -31,14 +31,14 @@ export function useVocabulary(selectedPairId: string, run: AsyncRunner) {
   );
 
   const saveMeaning = useCallback(
-    async (meaning: MeaningDto) => {
+    async (translation: SenseTranslationDto) => {
       if (!selectedPairId) return false;
 
       const saved = await run(
         () =>
           api.saveMeaning({
             languagePairId: selectedPairId,
-            meaningId: meaning.id,
+            senseTranslationId: translation.id,
           }),
         t("status.meaningSaved"),
       );

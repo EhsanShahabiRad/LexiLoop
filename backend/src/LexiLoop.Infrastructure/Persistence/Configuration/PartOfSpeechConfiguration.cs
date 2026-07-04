@@ -42,9 +42,6 @@ public sealed class PartOfSpeechConfiguration : IEntityTypeConfiguration<PartOfS
             .HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone)
             .IsRequired();
 
-        builder.HasIndex(partOfSpeech => partOfSpeech.Name)
-            .IsUnique();
-
         builder.HasIndex(partOfSpeech => partOfSpeech.Code)
             .IsUnique();
 

@@ -18,16 +18,89 @@ public sealed class PersistenceModelTests
 
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(Language)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(UserLanguagePair)));
+        Assert.NotNull(dbContext.Model.FindEntityType(typeof(DictionarySource)));
+        Assert.NotNull(dbContext.Model.FindEntityType(typeof(DictionaryImportBatch)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(Word)));
+        Assert.NotNull(dbContext.Model.FindEntityType(typeof(WordSense)));
+        Assert.NotNull(dbContext.Model.FindEntityType(typeof(SenseTranslation)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(WordForm)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(WordGrammarProfile)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(PartOfSpeech)));
-        Assert.NotNull(dbContext.Model.FindEntityType(typeof(Meaning)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(ExampleSentence)));
+        Assert.NotNull(dbContext.Model.FindEntityType(typeof(Pronunciation)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(UserMeaning)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(Collection)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(CollectionTag)));
         Assert.NotNull(dbContext.Model.FindEntityType(typeof(CollectionItem)));
+    }
+
+    [Fact]
+    public void DbContext_DoesNotMapLegacyMeaningTable()
+    {
+        using var dbContext = CreateDbContext();
+
+        Assert.DoesNotContain(
+            dbContext.Model.GetEntityTypes(),
+            entityType => string.Equals(entityType.GetTableName(), "meanings", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void DbContext_MapsCurrentDbmlTablesOnly()
+    {
+        using var dbContext = CreateDbContext();
+
+        var mappedTables = dbContext.Model.GetEntityTypes()
+            .Select(entityType => entityType.GetTableName())
+            .Where(tableName => tableName is not null)
+            .Select(tableName => tableName!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var expectedTables = new[]
+        {
+            "users",
+            "languages",
+            "user_language_pairs",
+            "dictionary_sources",
+            "dictionary_import_batches",
+            "parts_of_speech",
+            "words",
+            "word_senses",
+            "sense_translations",
+            "word_forms",
+            "example_sentences",
+            "word_grammar_profiles",
+            "pronunciations",
+            "user_meanings",
+            "collections",
+            "collection_tags",
+            "collection_items"
+        };
+
+        foreach (var expectedTable in expectedTables)
+        {
+            Assert.Contains(expectedTable, mappedTables);
+        }
+
+        Assert.True(mappedTables.SetEquals(expectedTables));
+        Assert.DoesNotContain("meanings", mappedTables);
+        Assert.DoesNotContain("audio_assets", mappedTables);
+        Assert.DoesNotContain("playback_sessions", mappedTables);
+    }
+
+    [Fact]
+    public void DbContext_MapsWordGrammarProfilesAsOneToMany()
+    {
+        using var dbContext = CreateDbContext();
+
+        var wordEntity = dbContext.Model.FindEntityType(typeof(Word));
+
+        Assert.NotNull(wordEntity);
+
+        var navigation = wordEntity.FindNavigation(nameof(Word.GrammarProfiles));
+
+        Assert.NotNull(navigation);
+        Assert.True(navigation.IsCollection);
+        Assert.Equal(typeof(WordGrammarProfile), navigation.TargetEntityType.ClrType);
     }
 
     [Fact]
@@ -36,30 +109,23 @@ public sealed class PersistenceModelTests
         using var dbContext = CreateDbContext();
 
         AssertUniqueIndex<Language>(dbContext, nameof(Language.Code));
+        AssertUniqueIndex<PartOfSpeech>(dbContext, nameof(PartOfSpeech.Code));
+        AssertNoUniqueIndex<PartOfSpeech>(dbContext, nameof(PartOfSpeech.Name));
+        AssertUniqueIndex<DictionarySource>(dbContext, nameof(DictionarySource.Name), nameof(DictionarySource.Version));
         AssertUniqueIndex<Word>(dbContext, nameof(Word.LanguageId), nameof(Word.NormalizedText));
-        AssertUniqueIndex<WordForm>(
+        AssertUniqueIndexWithFilter<WordSense>(
             dbContext,
-            nameof(WordForm.WordId),
-            nameof(WordForm.FormType),
-            nameof(WordForm.NormalizedForm),
-            nameof(WordForm.Tense),
-            nameof(WordForm.Mood),
-            nameof(WordForm.GrammaticalPerson),
-            nameof(WordForm.GrammaticalNumber),
-            nameof(WordForm.GrammaticalCase),
-            nameof(WordForm.Gender));
-        AssertUniqueIndex<WordGrammarProfile>(
+            "source_id IS NOT NULL AND source_entry_id IS NOT NULL AND source_sense_id IS NOT NULL",
+            nameof(WordSense.SourceId),
+            nameof(WordSense.SourceEntryId),
+            nameof(WordSense.SourceSenseId));
+        AssertUniqueIndex<SenseTranslation>(
             dbContext,
-            nameof(WordGrammarProfile.WordId),
-            nameof(WordGrammarProfile.PartOfSpeechId));
-        AssertUniqueIndex<Meaning>(
-            dbContext,
-            nameof(Meaning.WordId),
-            nameof(Meaning.TargetLanguageId),
-            nameof(Meaning.NormalizedMeaning),
-            nameof(Meaning.PartOfSpeechId));
-        AssertUniqueIndex<UserMeaning>(dbContext, nameof(UserMeaning.LanguagePairId), nameof(UserMeaning.MeaningId));
-        AssertUniqueIndex<Collection>(dbContext, nameof(Collection.LanguagePairId), nameof(Collection.Name));
+            nameof(SenseTranslation.SenseId),
+            nameof(SenseTranslation.TargetLanguageId),
+            nameof(SenseTranslation.NormalizedTranslationText));
+        AssertUniqueIndex<UserMeaning>(dbContext, nameof(UserMeaning.LanguagePairId), nameof(UserMeaning.SenseTranslationId));
+        AssertUniqueIndex<Collection>(dbContext, nameof(Collection.LanguagePairId), nameof(Collection.NormalizedName));
         AssertUniqueIndex<CollectionTag>(
             dbContext,
             nameof(CollectionTag.CollectionId),
@@ -68,17 +134,64 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
+    public void DbContext_ConfiguresExpectedNonUniqueDictionaryImportIndexes()
+    {
+        using var dbContext = CreateDbContext();
+
+        AssertNonUniqueIndex<WordForm>(
+            dbContext,
+            nameof(WordForm.WordId),
+            nameof(WordForm.NormalizedFormText));
+        AssertNonUniqueIndex<WordForm>(
+            dbContext,
+            nameof(WordForm.WordId),
+            nameof(WordForm.SenseId));
+        AssertNonUniqueIndex<WordForm>(
+            dbContext,
+            nameof(WordForm.WordId),
+            nameof(WordForm.FormType),
+            nameof(WordForm.NormalizedFormText));
+        AssertNonUniqueIndex<ExampleSentence>(
+            dbContext,
+            nameof(ExampleSentence.SenseId),
+            nameof(ExampleSentence.NormalizedSourceSentence),
+            nameof(ExampleSentence.TargetLanguageId));
+        AssertNoUniqueIndex<ExampleSentence>(
+            dbContext,
+            nameof(ExampleSentence.SenseId),
+            nameof(ExampleSentence.NormalizedSourceSentence),
+            nameof(ExampleSentence.TargetLanguageId));
+        AssertNoUniqueIndex<WordForm>(
+            dbContext,
+            nameof(WordForm.WordId),
+            nameof(WordForm.FormType),
+            nameof(WordForm.NormalizedFormText));
+        AssertNonUniqueIndex<WordGrammarProfile>(dbContext, nameof(WordGrammarProfile.WordId));
+        AssertNoUniqueIndex<WordGrammarProfile>(dbContext, nameof(WordGrammarProfile.WordId));
+        AssertNonUniqueIndex<WordGrammarProfile>(
+            dbContext,
+            nameof(WordGrammarProfile.WordId),
+            nameof(WordGrammarProfile.SenseId));
+        AssertNonUniqueIndex<WordGrammarProfile>(
+            dbContext,
+            nameof(WordGrammarProfile.WordId),
+            nameof(WordGrammarProfile.PartOfSpeechId));
+    }
+
+    [Fact]
     public void DbContext_MapsRichDictionaryColumns()
     {
         using var dbContext = CreateDbContext();
 
         AssertColumn<WordForm>(dbContext, nameof(WordForm.FormType), "form_type");
-        AssertColumn<WordForm>(dbContext, nameof(WordForm.NormalizedForm), "normalized_form");
-        AssertColumn<WordGrammarProfile>(dbContext, nameof(WordGrammarProfile.GrammarNote), "grammar_note");
-        Assert.Null(dbContext.Model.FindEntityType(typeof(Meaning))!
-            .FindProperty(nameof(Meaning.SourceLanguageId)));
+        AssertColumn<WordForm>(dbContext, nameof(WordForm.NormalizedFormText), "normalized_form_text");
+        AssertColumn<WordGrammarProfile>(dbContext, nameof(WordGrammarProfile.FeaturesJson), "features_json");
+        AssertColumn<Collection>(dbContext, nameof(Collection.NormalizedName), "normalized_name");
+        AssertColumn<WordSense>(dbContext, nameof(WordSense.DefinitionText), "definition_text");
+        AssertColumn<SenseTranslation>(dbContext, nameof(SenseTranslation.TranslationText), "translation_text");
         AssertColumn<ExampleSentence>(dbContext, nameof(ExampleSentence.SourceSentence), "source_sentence");
         AssertColumn<ExampleSentence>(dbContext, nameof(ExampleSentence.TranslatedSentence), "translated_sentence");
+        AssertColumn<UserMeaning>(dbContext, nameof(UserMeaning.SenseTranslationId), "sense_translation_id");
     }
 
     [Fact]
@@ -119,6 +232,52 @@ public sealed class PersistenceModelTests
                 && index.Properties.Select(property => property.Name).SequenceEqual(propertyNames));
 
         Assert.True(hasUniqueIndex);
+    }
+
+    private static void AssertUniqueIndexWithFilter<TEntity>(
+        DbContext dbContext,
+        string expectedFilter,
+        params string[] propertyNames)
+    {
+        var entityType = dbContext.Model.FindEntityType(typeof(TEntity));
+
+        Assert.NotNull(entityType);
+
+        var hasUniqueIndex = entityType.GetIndexes()
+            .Any(index =>
+                index.IsUnique
+                && string.Equals(index.GetFilter(), expectedFilter, StringComparison.Ordinal)
+                && index.Properties.Select(property => property.Name).SequenceEqual(propertyNames));
+
+        Assert.True(hasUniqueIndex);
+    }
+
+    private static void AssertNonUniqueIndex<TEntity>(DbContext dbContext, params string[] propertyNames)
+    {
+        var entityType = dbContext.Model.FindEntityType(typeof(TEntity));
+
+        Assert.NotNull(entityType);
+
+        var hasNonUniqueIndex = entityType.GetIndexes()
+            .Any(index =>
+                !index.IsUnique
+                && index.Properties.Select(property => property.Name).SequenceEqual(propertyNames));
+
+        Assert.True(hasNonUniqueIndex);
+    }
+
+    private static void AssertNoUniqueIndex<TEntity>(DbContext dbContext, params string[] propertyNames)
+    {
+        var entityType = dbContext.Model.FindEntityType(typeof(TEntity));
+
+        Assert.NotNull(entityType);
+
+        var hasUniqueIndex = entityType.GetIndexes()
+            .Any(index =>
+                index.IsUnique
+                && index.Properties.Select(property => property.Name).SequenceEqual(propertyNames));
+
+        Assert.False(hasUniqueIndex);
     }
 
     private static void AssertColumn<TEntity>(DbContext dbContext, string propertyName, string columnName)

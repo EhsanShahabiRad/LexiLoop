@@ -22,23 +22,26 @@
       "problemMatcher": "$msCompile"
     },
     {
-      "label": "backend: run api",
+      "label": "backend: build and run api",
       "type": "shell",
-      "command": "dotnet",
+      "command": "powershell.exe",
       "args": [
-        "run",
-        "--project",
-        "backend/src/LexiLoop.Api/LexiLoop.Api.csproj",
-        "--launch-profile",
-        "https"
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        "dotnet build backend/LexiLoop.slnx; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; dotnet run --project backend/src/LexiLoop.Api/LexiLoop.Api.csproj --launch-profile https"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "dependsOn": ["backend: build"],
-      "dependsOrder": "sequence",
-      "problemMatcher": "$msCompile",
-      "isBackground": true
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "backend"
+      }
     },
     {
       "label": "frontend: install",
@@ -47,7 +50,18 @@
       "args": ["install"],
       "options": {
         "cwd": "${workspaceFolder}/frontend"
-      }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "frontend: build",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build"],
+      "options": {
+        "cwd": "${workspaceFolder}/frontend"
+      },
+      "problemMatcher": []
     },
     {
       "label": "frontend: run",
@@ -57,19 +71,25 @@
       "options": {
         "cwd": "${workspaceFolder}/frontend"
       },
-      "dependsOn": ["frontend: install"],
-      "dependsOrder": "sequence",
       "isBackground": true,
-      "problemMatcher": []
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "group": "frontend"
+      }
     },
     {
       "label": "app: run fullstack",
-      "dependsOn": ["backend: run api", "frontend: run"],
+      "dependsOn": ["backend: build and run api", "frontend: run"],
       "dependsOrder": "parallel",
       "problemMatcher": [],
       "group": {
         "kind": "build",
         "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always"
       }
     }
   ]

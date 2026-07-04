@@ -13,12 +13,13 @@ public sealed class DictionaryController(IDictionaryLookupService dictionaryLook
         [FromQuery] string sourceLanguage,
         [FromQuery] string targetLanguage,
         [FromQuery] string text,
+        [FromQuery] Guid? languagePairId,
         CancellationToken cancellationToken)
     {
         try
         {
             var result = await dictionaryLookupService.LookupAsync(
-                new DictionaryLookupRequest(sourceLanguage, targetLanguage, text),
+                new DictionaryLookupRequest(sourceLanguage, targetLanguage, text, languagePairId),
                 cancellationToken);
 
             return Ok(result);
@@ -26,10 +27,6 @@ public sealed class DictionaryController(IDictionaryLookupService dictionaryLook
         catch (ApplicationValidationException exception)
         {
             return BadRequest(new { error = exception.Message });
-        }
-        catch (TranslationProviderException exception)
-        {
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = exception.Message });
         }
     }
 }
