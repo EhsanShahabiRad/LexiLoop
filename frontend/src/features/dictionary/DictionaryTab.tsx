@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   DictionaryLookupResultDto,
-  MeaningDto,
+  SenseTranslationDto,
   UserLanguagePairDto,
 } from "../../api/types";
 import { StatusMessage } from "../../components/ui/StatusMessage";
@@ -20,7 +20,7 @@ type DictionaryTabProps = {
   onLookupTextChange: (value: string) => void;
   onLookup: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   onRecentSearch: (text: string) => void | Promise<void>;
-  onSaveMeaning: (meaning: MeaningDto) => void | Promise<void>;
+  onSaveMeaning: (translation: SenseTranslationDto) => void | Promise<void>;
 };
 
 export function DictionaryTab({
@@ -86,7 +86,7 @@ export function DictionaryTab({
           <StatusMessage status={status} message={message} compact />
         )}
 
-        {lookupResult ? (
+        {lookupResult && lookupResult.found && lookupResult.word ? (
           <article className="dictionary-result-card">
             <header className="dictionary-result-header">
               <div>
@@ -95,10 +95,10 @@ export function DictionaryTab({
                   <span aria-hidden="true">&rarr;</span>
                   <bdi>{lookupResult.targetLanguage}</bdi>
                 </p>
-                <h2 className="dictionary-word">{lookupResult.text}</h2>
+                <h2 className="dictionary-word">{lookupResult.word.text}</h2>
                 <p className="dictionary-normalized">
                   {t("dictionary.result.normalized", {
-                    text: lookupResult.normalizedText,
+                    text: lookupResult.word.normalizedText,
                   })}
                 </p>
               </div>
@@ -117,38 +117,43 @@ export function DictionaryTab({
 
             <section className="dictionary-meanings">
               <h3>{t("dictionary.result.meaningsTitle")}</h3>
-              {lookupResult.meanings.length === 0 && (
+              {lookupResult.senses.every((sense) => sense.translations.length === 0) && (
                 <p className="dictionary-no-meanings">
                   {t("dictionary.result.noMeanings")}
                 </p>
               )}
-              {lookupResult.meanings.map((meaning) => (
-                <div className="dictionary-meaning-card" key={meaning.id}>
-                  <div className="dictionary-meaning-content">
-                    <div className="dictionary-meaning-title">
-                      <strong>{meaning.meaningText}</strong>
-                      <span>{meaning.partOfSpeechName}</span>
+              {lookupResult.senses.flatMap((sense) =>
+                sense.translations.map((translation) => (
+                  <div className="dictionary-meaning-card" key={translation.id}>
+                    <div className="dictionary-meaning-content">
+                      <div className="dictionary-meaning-title">
+                        <strong>{translation.translationText}</strong>
+                        <span>{sense.partOfSpeechName ?? sense.partOfSpeechCode ?? ""}</span>
+                      </div>
+                      {sense.definitionText && <p>{sense.definitionText}</p>}
+                      {translation.usageNote && <p>{translation.usageNote}</p>}
                     </div>
-                    {meaning.usageNote && <p>{meaning.usageNote}</p>}
-                    {meaning.sourceProvider && (
-                      <small>
-                        {t("dictionary.result.provider", {
-                          provider: meaning.sourceProvider,
-                        })}
-                      </small>
-                    )}
+                    <button
+                      type="button"
+                      className="dictionary-save-action"
+                      disabled={translation.isSaved}
+                      onClick={() => void onSaveMeaning(translation)}
+                    >
+                      {translation.isSaved
+                        ? t("common.states.saved")
+                        : t("common.buttons.save")}
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="dictionary-save-action"
-                    onClick={() => void onSaveMeaning(meaning)}
-                  >
-                    {t("common.buttons.save")}
-                  </button>
-                </div>
-              ))}
+                )),
+              )}
             </section>
 
+          </article>
+        ) : lookupResult ? (
+          <article className="dictionary-result-card">
+            <p className="dictionary-no-meanings">
+              {t("dictionary.result.noMeanings")}
+            </p>
           </article>
         ) : null}
       </div>

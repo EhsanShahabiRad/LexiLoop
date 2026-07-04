@@ -79,6 +79,7 @@ export function useDictionaryLookup(
             selectedPair.sourceLanguage.code,
             selectedPair.targetLanguage.code,
             normalizedText,
+            selectedPair.id,
           ),
         t("status.lookupCompleted"),
       );

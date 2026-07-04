@@ -31,12 +31,16 @@ public sealed class DomainFoundationTests
     {
         var context = CreateVocabularyContext();
 
-        var userMeaning = new UserMeaning(context.LanguagePair, context.Meaning);
+        var userMeaning = new UserMeaning(
+            context.LanguagePair,
+            context.SenseTranslation,
+            context.WordSense,
+            context.Word);
         userMeaning.ChangeLearningStatus(LearningStatus.Learning);
         userMeaning.RecordReview(wasCorrect: true, DateTime.UtcNow);
 
         Assert.Equal(context.LanguagePair.Id, userMeaning.LanguagePairId);
-        Assert.Equal(context.Meaning.Id, userMeaning.MeaningId);
+        Assert.Equal(context.SenseTranslation.Id, userMeaning.SenseTranslationId);
         Assert.Equal(LearningStatus.Learning, userMeaning.LearningStatus);
         Assert.Equal(1, userMeaning.ReviewCount);
         Assert.Equal(1, userMeaning.CorrectCount);
@@ -67,11 +71,29 @@ public sealed class DomainFoundationTests
     }
 
     [Fact]
+    public void CollectionTags_NormalizedNamesPreventDuplicateLogicalTags()
+    {
+        var context = CreateVocabularyContext();
+
+        var collection = new Collection(context.LanguagePair, "Travel", tags: ["A1"]);
+        collection.AddTag(" a1 ");
+        collection.AddTag("A1");
+        collection.AddTag("Verbs");
+
+        Assert.Equal(["A1", "Verbs"], collection.Tags);
+        Assert.Equal(2, collection.CollectionTags.Count);
+    }
+
+    [Fact]
     public void CollectionItem_ConnectsCollectionToUserMeaning()
     {
         var context = CreateVocabularyContext();
         var collection = new Collection(context.LanguagePair, "Travel");
-        var userMeaning = new UserMeaning(context.LanguagePair, context.Meaning);
+        var userMeaning = new UserMeaning(
+            context.LanguagePair,
+            context.SenseTranslation,
+            context.WordSense,
+            context.Word);
 
         var item = new CollectionItem(collection, userMeaning);
 
@@ -100,57 +122,68 @@ public sealed class DomainFoundationTests
         var word = new Word("gehen", sourceLanguage.Id);
         var verb = new PartOfSpeech("Verb", "verb");
 
-        var pastForm = word.AddForm("past", "ging", verb.Id, tense: "past");
-        var participle = word.AddForm("past_participle", "gegangen", verb.Id);
+        var pastForm = word.AddForm("past", "ging", partOfSpeechId: verb.Id, tense: "past");
+        var participle = word.AddForm("past_participle", "gegangen", partOfSpeechId: verb.Id);
 
         Assert.Equal(2, word.Forms.Count);
         Assert.Equal(word.Id, pastForm.WordId);
         Assert.Equal("ging", pastForm.FormText);
-        Assert.Equal("ging", pastForm.NormalizedForm);
-        Assert.Equal("gegangen", participle.NormalizedForm);
+        Assert.Equal("ging", pastForm.NormalizedFormText);
+        Assert.Equal("gegangen", participle.NormalizedFormText);
     }
 
     [Fact]
-    public void Meaning_SourceLanguageMatchesWordLanguageOnCreation()
+    public void WordSense_BelongsToWord()
     {
         var sourceLanguage = new Language("de", "German", "Deutsch");
-        var targetLanguage = new Language("en", "English", "English");
         var word = new Word("gehen", sourceLanguage.Id);
         var partOfSpeech = new PartOfSpeech("Verb", "verb");
 
-        var meaning = new Meaning(word, partOfSpeech.Id, "to go", targetLanguage.Id);
+        var sense = new WordSense(word, partOfSpeech.Id, definitionText: "movement on foot");
 
-        Assert.Equal(word.LanguageId, meaning.SourceLanguageId);
-        meaning.EnsureSourceLanguageMatches(word);
+        Assert.Equal(word.Id, sense.WordId);
+        sense.EnsureBelongsToWord(word);
     }
 
     [Fact]
-    public void Meaning_RejectsMismatchedSourceLanguageInvariant()
+    public void WordSense_RejectsMismatchedWordInvariant()
     {
         var sourceLanguage = new Language("de", "German", "Deutsch");
-        var targetLanguage = new Language("fa", "Persian", "Persian");
         var word = new Word("gehen", sourceLanguage.Id);
-        var unrelatedWord = new Word("go", targetLanguage.Id);
+        var unrelatedWord = new Word("go", Guid.NewGuid());
         var partOfSpeech = new PartOfSpeech("Verb", "verb");
-        var meaning = new Meaning(word, partOfSpeech.Id, "to go", targetLanguage.Id);
+        var sense = new WordSense(word, partOfSpeech.Id);
 
         Assert.Throws<ArgumentException>(
-            () => meaning.EnsureSourceLanguageMatches(unrelatedWord));
+            () => sense.EnsureBelongsToWord(unrelatedWord));
     }
 
     [Fact]
-    public void Meaning_CanHaveExampleSentences()
+    public void SenseTranslation_BelongsToWordSenseAndTargetLanguage()
     {
         var context = CreateVocabularyContext();
 
-        var example = context.Meaning.AddExampleSentence(
+        Assert.Equal(context.WordSense.Id, context.SenseTranslation.SenseId);
+        Assert.Equal(context.LanguagePair.TargetLanguageId, context.SenseTranslation.TargetLanguageId);
+        Assert.Equal("home", context.SenseTranslation.NormalizedTranslationText);
+    }
+
+    [Fact]
+    public void WordSense_CanHaveExampleSentences()
+    {
+        var context = CreateVocabularyContext();
+
+        var example = context.WordSense.AddExampleSentence(
+            context.Word,
             "Ich gehe zur Schule.",
-            "I go to school.",
+            context.SenseTranslation,
+            translatedSentence: "I go to school.",
             difficultyLevel: "A1",
             note: "Simple present usage.");
 
-        Assert.Single(context.Meaning.ExampleSentences);
-        Assert.Equal(context.Meaning.Id, example.MeaningId);
+        Assert.Single(context.WordSense.ExampleSentences);
+        Assert.Equal(context.WordSense.Id, example.SenseId);
+        Assert.Equal(context.SenseTranslation.Id, example.SenseTranslationId);
         Assert.Equal("Ich gehe zur Schule.", example.SourceSentence);
         Assert.Equal("I go to school.", example.TranslatedSentence);
         Assert.Equal("a1", example.DifficultyLevel);
@@ -158,22 +191,37 @@ public sealed class DomainFoundationTests
     }
 
     [Fact]
-    public void GrammarProfile_IsOptional()
+    public void GrammarProfiles_AreOptionalAndCanBeAddedWithoutOverwrite()
     {
         var word = new Word("Haus", Guid.NewGuid());
 
-        Assert.Null(word.GrammarProfile);
+        Assert.Empty(word.GrammarProfiles);
 
-        var grammarProfile = word.SetGrammarProfile(
+        var nounProfile = word.AddGrammarProfile(
             article: "das",
-            gender: "neuter",
+            grammaticalGender: "neuter",
             pluralForm: "Haeuser",
-            grammarNote: "Noun metadata is shared dictionary data.");
+            notes: "Noun metadata is shared dictionary data.");
+        var verbProfile = word.AddGrammarProfile(
+            auxiliaryVerb: "sein",
+            isIrregular: true);
 
-        Assert.Same(grammarProfile, word.GrammarProfile);
-        Assert.Equal(word.Id, grammarProfile.WordId);
-        Assert.Equal("das", grammarProfile.Article);
-        Assert.Equal("Haeuser", grammarProfile.PluralForm);
+        Assert.Equal(2, word.GrammarProfiles.Count);
+        Assert.Contains(nounProfile, word.GrammarProfiles);
+        Assert.Contains(verbProfile, word.GrammarProfiles);
+        Assert.Equal(word.Id, nounProfile.WordId);
+        Assert.Equal("das", nounProfile.Article);
+        Assert.Equal("Haeuser", nounProfile.PluralForm);
+    }
+
+    [Fact]
+    public void GrammarProfile_RejectsSenseFromAnotherWord()
+    {
+        var word = new Word("Haus", Guid.NewGuid());
+        var unrelatedWord = new Word("gehen", word.LanguageId);
+        var unrelatedSense = new WordSense(unrelatedWord);
+
+        Assert.Throws<ArgumentException>(() => word.AddGrammarProfile(unrelatedSense));
     }
 
     [Fact]
@@ -183,7 +231,8 @@ public sealed class DomainFoundationTests
         {
             typeof(WordForm),
             typeof(ExampleSentence),
-            typeof(WordGrammarProfile)
+            typeof(WordGrammarProfile),
+            typeof(Pronunciation)
         };
 
         var userMeaningRichDataProperties = typeof(UserMeaning)
@@ -201,10 +250,15 @@ public sealed class DomainFoundationTests
         var languagePair = new UserLanguagePair(Guid.NewGuid(), sourceLanguage.Id, targetLanguage.Id);
         var word = new Word("Haus", sourceLanguage.Id);
         var partOfSpeech = new PartOfSpeech("Noun", "noun");
-        var meaning = new Meaning(word, partOfSpeech.Id, "home", targetLanguage.Id);
+        var sense = new WordSense(word, partOfSpeech.Id);
+        var translation = new SenseTranslation(sense, targetLanguage.Id, "home");
 
-        return new VocabularyContext(languagePair, meaning);
+        return new VocabularyContext(languagePair, word, sense, translation);
     }
 
-    private sealed record VocabularyContext(UserLanguagePair LanguagePair, Meaning Meaning);
+    private sealed record VocabularyContext(
+        UserLanguagePair LanguagePair,
+        Word Word,
+        WordSense WordSense,
+        SenseTranslation SenseTranslation);
 }

@@ -19,12 +19,12 @@ public sealed class EfUserVocabularyService(
         CancellationToken cancellationToken = default)
     {
         var languagePair = await GetCurrentUserLanguagePairAsync(request.LanguagePairId, cancellationToken);
-        var meaningContext = await GetMeaningContextAsync(request.MeaningId, cancellationToken);
+        var translationContext = await GetSenseTranslationContextAsync(request.SenseTranslationId, cancellationToken);
 
-        if (meaningContext.Word.LanguageId != languagePair.SourceLanguageId
-            || meaningContext.Meaning.TargetLanguageId != languagePair.TargetLanguageId)
+        if (translationContext.Word.LanguageId != languagePair.SourceLanguageId
+            || translationContext.SenseTranslation.TargetLanguageId != languagePair.TargetLanguageId)
         {
-            throw new ApplicationValidationException("Meaning does not match the selected language pair.");
+            throw new ApplicationValidationException("Sense translation does not match the selected language pair.");
         }
 
         var existing = await dbContext.UserMeanings
@@ -32,7 +32,7 @@ public sealed class EfUserVocabularyService(
             .SingleOrDefaultAsync(
                 userMeaning =>
                     userMeaning.LanguagePairId == request.LanguagePairId
-                    && userMeaning.MeaningId == request.MeaningId,
+                    && userMeaning.SenseTranslationId == request.SenseTranslationId,
                 cancellationToken);
 
         if (existing is not null)
@@ -42,8 +42,9 @@ public sealed class EfUserVocabularyService(
 
         var userMeaning = new UserMeaning(
             languagePair,
-            meaningContext.Meaning,
-            meaningContext.Word.LanguageId);
+            translationContext.SenseTranslation,
+            translationContext.WordSense,
+            translationContext.Word);
 
         dbContext.UserMeanings.Add(userMeaning);
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -103,20 +104,22 @@ public sealed class EfUserVocabularyService(
             ?? throw new ApplicationValidationException("Language pair was not found for the current user.");
     }
 
-    private async Task<MeaningContext> GetMeaningContextAsync(
-        Guid meaningId,
+    private async Task<SenseTranslationContext> GetSenseTranslationContextAsync(
+        Guid senseTranslationId,
         CancellationToken cancellationToken)
     {
-        var meaningContext = await (
-                from meaning in dbContext.Meanings
+        var context = await (
+                from senseTranslation in dbContext.SenseTranslations
+                join wordSense in dbContext.WordSenses
+                    on senseTranslation.SenseId equals wordSense.Id
                 join word in dbContext.Words
-                    on meaning.WordId equals word.Id
-                where meaning.Id == meaningId
-                select new MeaningContext(meaning, word))
+                    on wordSense.WordId equals word.Id
+                where senseTranslation.Id == senseTranslationId
+                select new SenseTranslationContext(senseTranslation, wordSense, word))
             .SingleOrDefaultAsync(cancellationToken);
 
-        return meaningContext
-            ?? throw new ApplicationValidationException("Meaning was not found.");
+        return context
+            ?? throw new ApplicationValidationException("Sense translation was not found.");
     }
 
     private async Task<UserMeaningDto> GetUserMeaningDtoAsync(
@@ -145,31 +148,35 @@ public sealed class EfUserVocabularyService(
         return from userMeaning in userMeanings
             join languagePair in dbContext.UserLanguagePairs.AsNoTracking()
                 on userMeaning.LanguagePairId equals languagePair.Id
-            join meaning in dbContext.Meanings.AsNoTracking()
-                on userMeaning.MeaningId equals meaning.Id
+            join senseTranslation in dbContext.SenseTranslations.AsNoTracking()
+                on userMeaning.SenseTranslationId equals senseTranslation.Id
+            join wordSense in dbContext.WordSenses.AsNoTracking()
+                on senseTranslation.SenseId equals wordSense.Id
             join word in dbContext.Words.AsNoTracking()
-                on meaning.WordId equals word.Id
+                on wordSense.WordId equals word.Id
             join sourceLanguage in dbContext.Languages.AsNoTracking()
                 on languagePair.SourceLanguageId equals sourceLanguage.Id
             join targetLanguage in dbContext.Languages.AsNoTracking()
                 on languagePair.TargetLanguageId equals targetLanguage.Id
             join partOfSpeech in dbContext.PartsOfSpeech.AsNoTracking()
-                on meaning.PartOfSpeechId equals partOfSpeech.Id
+                on wordSense.PartOfSpeechId equals partOfSpeech.Id into partOfSpeechJoin
+            from partOfSpeech in partOfSpeechJoin.DefaultIfEmpty()
             where languagePair.UserId == userId
             select new UserMeaningDto(
                 userMeaning.Id,
                 userMeaning.LanguagePairId,
-                userMeaning.MeaningId,
+                userMeaning.SenseTranslationId,
+                wordSense.Id,
                 word.Id,
                 word.Text,
                 word.NormalizedText,
-                meaning.MeaningText,
-                meaning.NormalizedMeaning,
+                senseTranslation.TranslationText,
+                senseTranslation.NormalizedTranslationText,
                 sourceLanguage.Code,
                 targetLanguage.Code,
-                partOfSpeech.Id,
-                partOfSpeech.Code,
-                partOfSpeech.Name,
+                wordSense.PartOfSpeechId,
+                partOfSpeech == null ? null : partOfSpeech.Code,
+                partOfSpeech == null ? null : partOfSpeech.Name,
                 userMeaning.LearningStatus,
                 userMeaning.ReviewCount,
                 userMeaning.CorrectCount,
@@ -180,5 +187,8 @@ public sealed class EfUserVocabularyService(
                 userMeaning.UpdatedAtUtc);
     }
 
-    private sealed record MeaningContext(Meaning Meaning, Word Word);
+    private sealed record SenseTranslationContext(
+        SenseTranslation SenseTranslation,
+        WordSense WordSense,
+        Word Word);
 }

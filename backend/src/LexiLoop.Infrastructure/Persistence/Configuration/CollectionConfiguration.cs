@@ -28,6 +28,11 @@ public sealed class CollectionConfiguration : IEntityTypeConfiguration<Collectio
             .HasMaxLength(120)
             .IsRequired();
 
+        builder.Property(collection => collection.NormalizedName)
+            .HasColumnName("normalized_name")
+            .HasMaxLength(120)
+            .IsRequired();
+
         builder.Property(collection => collection.Kind)
             .HasColumnName("kind")
             .HasMaxLength(30)
@@ -65,7 +70,7 @@ public sealed class CollectionConfiguration : IEntityTypeConfiguration<Collectio
             .HasField("_tags")
             .UsePropertyAccessMode(PropertyAccessMode.Field);
 
-        builder.HasIndex(collection => new { collection.LanguagePairId, collection.Name })
+        builder.HasIndex(collection => new { collection.LanguagePairId, collection.NormalizedName })
             .IsUnique();
 
         builder.HasOne<UserLanguagePair>()

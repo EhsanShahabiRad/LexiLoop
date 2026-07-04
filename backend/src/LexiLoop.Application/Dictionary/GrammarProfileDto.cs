@@ -2,12 +2,18 @@ namespace LexiLoop.Application.Dictionary;
 
 public sealed record GrammarProfileDto(
     Guid Id,
+    Guid? SenseId,
     Guid? PartOfSpeechId,
     string? Article,
-    string? Gender,
+    string? GrammaticalGender,
     string? PluralForm,
     string? AuxiliaryVerb,
-    string? ComparativeForm,
-    string? SuperlativeForm,
-    bool IsIrregular,
-    string? GrammarNote);
+    bool? IsIrregular,
+    bool? IsReflexive,
+    bool? IsSeparable,
+    string? Transitivity,
+    string? ConjugationClass,
+    string? Comparative,
+    string? Superlative,
+    string? Notes,
+    string? FeaturesJson);

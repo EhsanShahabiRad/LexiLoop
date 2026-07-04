@@ -19,73 +19,116 @@ export type CreateUserLanguagePairRequest = {
 };
 
 export type DictionaryLookupResultDto = {
-  wordId: string;
-  text: string;
-  normalizedText: string;
+  word: DictionaryWordDto | null;
   sourceLanguage: string;
   targetLanguage: string;
   isCached: boolean;
-  meanings: MeaningDto[];
-  wordForms: WordFormDto[];
-  grammarProfile: GrammarProfileDto | null;
+  found: boolean;
+  senses: WordSenseDto[];
 };
 
-export type MeaningDto = {
+export type DictionaryWordDto = {
   id: string;
-  meaningText: string;
-  normalizedMeaning: string;
-  partOfSpeechId: string;
-  partOfSpeechCode: string;
-  partOfSpeechName: string;
+  text: string;
+  normalizedText: string;
+  languageCode: string;
+  entryKind: string;
+};
+
+export type WordSenseDto = {
+  id: string;
+  partOfSpeechId: string | null;
+  partOfSpeechCode: string | null;
+  partOfSpeechName: string | null;
+  definitionText: string | null;
   usageNote: string | null;
-  sourceProvider: string | null;
-  providerReference: string | null;
-  exampleSentences: ExampleSentenceDto[];
+  registerLabel: string | null;
+  domainLabel: string | null;
+  displayOrder: number;
+  translations: SenseTranslationDto[];
+  examples: ExampleSentenceDto[];
+  forms: WordFormDto[];
+  grammarProfiles: GrammarProfileDto[];
+  pronunciations: PronunciationDto[];
+};
+
+export type SenseTranslationDto = {
+  id: string;
+  targetLanguageCode: string;
+  translationText: string;
+  normalizedTranslationText: string;
+  usageNote: string | null;
+  registerLabel: string | null;
+  confidence: number | null;
+  displayOrder: number;
+  isSaved: boolean;
 };
 
 export type WordFormDto = {
   id: string;
+  senseId: string | null;
   formType: string;
   formText: string;
-  normalizedForm: string;
+  normalizedFormText: string;
   partOfSpeechId: string | null;
   tense: string | null;
   mood: string | null;
   grammaticalPerson: string | null;
   grammaticalNumber: string | null;
+  grammaticalGender: string | null;
   grammaticalCase: string | null;
-  gender: string | null;
-  note: string | null;
-  sortOrder: number;
+  degree: string | null;
+  grammarNote: string | null;
+  featuresJson: string | null;
+  displayOrder: number;
 };
 
 export type ExampleSentenceDto = {
   id: string;
+  senseId: string;
+  senseTranslationId: string | null;
   sourceSentence: string;
-  translatedSentence: string;
+  normalizedSourceSentence: string;
+  translatedSentence: string | null;
+  normalizedTranslatedSentence: string | null;
   difficultyLevel: string | null;
   note: string | null;
-  sourceProvider: string | null;
-  providerReference: string | null;
-  sortOrder: number;
+  displayOrder: number;
 };
 
 export type GrammarProfileDto = {
   id: string;
+  senseId: string | null;
   partOfSpeechId: string | null;
   article: string | null;
-  gender: string | null;
+  grammaticalGender: string | null;
   pluralForm: string | null;
   auxiliaryVerb: string | null;
-  comparativeForm: string | null;
-  superlativeForm: string | null;
-  isIrregular: boolean;
-  grammarNote: string | null;
+  isIrregular: boolean | null;
+  isReflexive: boolean | null;
+  isSeparable: boolean | null;
+  transitivity: string | null;
+  conjugationClass: string | null;
+  comparative: string | null;
+  superlative: string | null;
+  notes: string | null;
+  featuresJson: string | null;
+};
+
+export type PronunciationDto = {
+  id: string;
+  text: string;
+  normalizedText: string;
+  ipa: string | null;
+  accent: string | null;
+  region: string | null;
+  audioUrl: string | null;
+  audioFormat: string | null;
 };
 
 export type SaveUserMeaningRequest = {
   languagePairId: string;
-  meaningId: string;
+  senseTranslationId: string;
 };
 
 export type LearningStatusValue = string | number;
@@ -94,17 +137,18 @@ export type CollectionKindValue = string | number;
 export type UserMeaningDto = {
   id: string;
   languagePairId: string;
-  meaningId: string;
+  senseTranslationId: string;
+  senseId: string;
   wordId: string;
   wordText: string;
   normalizedWordText: string;
-  meaningText: string;
-  normalizedMeaning: string;
+  translationText: string;
+  normalizedTranslationText: string;
   sourceLanguageCode: string;
   targetLanguageCode: string;
-  partOfSpeechId: string;
-  partOfSpeechCode: string;
-  partOfSpeechName: string;
+  partOfSpeechId: string | null;
+  partOfSpeechCode: string | null;
+  partOfSpeechName: string | null;
   learningStatus: LearningStatusValue;
   reviewCount: number;
   correctCount: number;
@@ -142,12 +186,13 @@ export type CollectionItemDto = {
   id: string;
   collectionId: string;
   userMeaningId: string;
-  meaningId: string;
+  senseTranslationId: string;
+  senseId: string;
   wordId: string;
   wordText: string;
   normalizedWordText: string;
-  meaningText: string;
-  normalizedMeaning: string;
+  translationText: string;
+  normalizedTranslationText: string;
   learningStatus: LearningStatusValue;
   addedAtUtc: string;
 };

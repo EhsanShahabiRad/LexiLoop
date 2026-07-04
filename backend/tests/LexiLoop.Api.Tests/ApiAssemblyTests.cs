@@ -19,30 +19,47 @@ public sealed class ApiAssemblyTests
     public async Task DictionaryLookupEndpoint_ReturnsExpectedDto()
     {
         var expected = new DictionaryLookupResultDto(
-            Guid.NewGuid(),
-            "house",
-            "house",
+            new DictionaryWordDto(
+                Guid.NewGuid(),
+                "house",
+                "house",
+                "en",
+                "Word"),
             "en",
             "de",
             true,
+            true,
             [
-                new MeaningDto(
+                new WordSenseDto(
                     Guid.NewGuid(),
-                    "Haus",
-                    "haus",
                     Guid.NewGuid(),
                     "unknown",
                     "Unknown",
                     null,
-                    "fake_provider",
                     null,
+                    null,
+                    null,
+                    0,
+                    [
+                        new SenseTranslationDto(
+                            Guid.NewGuid(),
+                            "de",
+                            "Haus",
+                            "haus",
+                            null,
+                            null,
+                            null,
+                            0,
+                            false)
+                    ],
+                    [],
+                    [],
+                    [],
                     [])
-            ],
-            [],
-            null);
+            ]);
         var controller = new DictionaryController(new FakeDictionaryLookupService(expected));
 
-        var response = await controller.Lookup("en", "de", "house", CancellationToken.None);
+        var response = await controller.Lookup("en", "de", "house", null, CancellationToken.None);
 
         var okResult = Assert.IsType<OkObjectResult>(response.Result);
         Assert.Same(expected, okResult.Value);

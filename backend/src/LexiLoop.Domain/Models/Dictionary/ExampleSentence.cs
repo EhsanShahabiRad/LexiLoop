@@ -7,60 +7,90 @@ public class ExampleSentence : BaseEntity
     private ExampleSentence()
     {
         SourceSentence = string.Empty;
-        TranslatedSentence = string.Empty;
+        NormalizedSourceSentence = string.Empty;
     }
 
     public ExampleSentence(
-        Meaning meaning,
+        WordSense sense,
+        Word word,
         string sourceSentence,
-        string translatedSentence,
+        SenseTranslation? translation = null,
+        string? translatedSentence = null,
+        Guid? targetLanguageId = null,
         string? difficultyLevel = null,
         string? note = null,
-        string? sourceProvider = null,
-        string? providerReference = null,
-        int sortOrder = 0)
+        int displayOrder = 0,
+        Guid? sourceId = null,
+        Guid? importBatchId = null,
+        string? sourceExampleId = null)
     {
-        ArgumentNullException.ThrowIfNull(meaning);
+        ArgumentNullException.ThrowIfNull(sense);
+        ArgumentNullException.ThrowIfNull(word);
 
-        MeaningId = meaning.Id;
-        SourceLanguageId = DomainGuard.RequireId(meaning.SourceLanguageId, nameof(meaning.SourceLanguageId));
-        TargetLanguageId = DomainGuard.RequireId(meaning.TargetLanguageId, nameof(meaning.TargetLanguageId));
+        sense.EnsureBelongsToWord(word);
+        translation?.EnsureBelongsToSense(sense);
+
+        SenseId = DomainGuard.RequireId(sense.Id, nameof(sense));
+        SenseTranslationId = translation?.Id;
+        SourceLanguageId = DomainGuard.RequireId(word.LanguageId, nameof(word.LanguageId));
         SourceSentence = DomainGuard.RequireText(sourceSentence, nameof(sourceSentence));
-        TranslatedSentence = DomainGuard.RequireText(translatedSentence, nameof(translatedSentence));
-        DifficultyLevel = NormalizeOptional(difficultyLevel);
-        Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
-        SourceProvider = NormalizeOptional(sourceProvider);
-        ProviderReference = string.IsNullOrWhiteSpace(providerReference) ? null : providerReference.Trim();
-        SortOrder = sortOrder;
+        NormalizedSourceSentence = Normalize(SourceSentence);
+        TargetLanguageId = translation?.TargetLanguageId ?? targetLanguageId;
+        TranslatedSentence = NormalizeOptional(translatedSentence);
+        NormalizedTranslatedSentence = TranslatedSentence is null ? null : Normalize(TranslatedSentence);
+        DifficultyLevel = NormalizeOptionalLabel(difficultyLevel);
+        Note = NormalizeOptional(note);
+        DisplayOrder = displayOrder;
+        SourceId = sourceId;
+        ImportBatchId = importBatchId;
+        SourceExampleId = NormalizeOptional(sourceExampleId);
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
     }
 
-    public Guid MeaningId { get; private set; }
+    public Guid SenseId { get; private set; }
+
+    public Guid? SenseTranslationId { get; private set; }
 
     public Guid SourceLanguageId { get; private set; }
 
-    public Guid TargetLanguageId { get; private set; }
-
     public string SourceSentence { get; private set; }
 
-    public string TranslatedSentence { get; private set; }
+    public string NormalizedSourceSentence { get; private set; }
+
+    public Guid? TargetLanguageId { get; private set; }
+
+    public string? TranslatedSentence { get; private set; }
+
+    public string? NormalizedTranslatedSentence { get; private set; }
 
     public string? DifficultyLevel { get; private set; }
 
     public string? Note { get; private set; }
 
-    public string? SourceProvider { get; private set; }
+    public int DisplayOrder { get; private set; }
 
-    public string? ProviderReference { get; private set; }
+    public Guid? SourceId { get; private set; }
 
-    public int SortOrder { get; private set; }
+    public Guid? ImportBatchId { get; private set; }
+
+    public string? SourceExampleId { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
 
     public DateTime UpdatedAtUtc { get; private set; }
 
+    public static string Normalize(string text)
+    {
+        return DomainGuard.RequireText(text, nameof(text)).ToLowerInvariant();
+    }
+
     private static string? NormalizeOptional(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
+
+    private static string? NormalizeOptionalLabel(string? value)
     {
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant();
     }

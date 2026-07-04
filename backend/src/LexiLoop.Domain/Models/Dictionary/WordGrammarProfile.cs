@@ -10,51 +10,89 @@ public class WordGrammarProfile : BaseEntity
 
     public WordGrammarProfile(
         Word word,
+        WordSense? sense = null,
         Guid? partOfSpeechId = null,
         string? article = null,
-        string? gender = null,
+        string? grammaticalGender = null,
         string? pluralForm = null,
         string? auxiliaryVerb = null,
-        string? comparativeForm = null,
-        string? superlativeForm = null,
-        bool isIrregular = false,
-        string? grammarNote = null)
+        bool? isIrregular = null,
+        bool? isReflexive = null,
+        bool? isSeparable = null,
+        string? transitivity = null,
+        string? conjugationClass = null,
+        string? comparative = null,
+        string? superlative = null,
+        string? notes = null,
+        string? featuresJson = null,
+        Guid? sourceId = null,
+        Guid? importBatchId = null,
+        string? sourceProfileId = null)
     {
         ArgumentNullException.ThrowIfNull(word);
 
-        WordId = word.Id;
+        sense?.EnsureBelongsToWord(word);
+
+        WordId = DomainGuard.RequireId(word.Id, nameof(word));
+        SenseId = sense?.Id;
         PartOfSpeechId = partOfSpeechId;
         Article = NormalizeOptional(article);
-        Gender = NormalizeOptional(gender);
+        GrammaticalGender = NormalizeOptional(grammaticalGender);
         PluralForm = NormalizeOptional(pluralForm);
         AuxiliaryVerb = NormalizeOptional(auxiliaryVerb);
-        ComparativeForm = NormalizeOptional(comparativeForm);
-        SuperlativeForm = NormalizeOptional(superlativeForm);
         IsIrregular = isIrregular;
-        GrammarNote = string.IsNullOrWhiteSpace(grammarNote) ? null : grammarNote.Trim();
+        IsReflexive = isReflexive;
+        IsSeparable = isSeparable;
+        Transitivity = NormalizeOptional(transitivity);
+        ConjugationClass = NormalizeOptional(conjugationClass);
+        Comparative = NormalizeOptional(comparative);
+        Superlative = NormalizeOptional(superlative);
+        Notes = NormalizeOptional(notes);
+        FeaturesJson = NormalizeOptional(featuresJson);
+        SourceId = sourceId;
+        ImportBatchId = importBatchId;
+        SourceProfileId = NormalizeOptional(sourceProfileId);
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
     }
 
     public Guid WordId { get; private set; }
 
+    public Guid? SenseId { get; private set; }
+
     public Guid? PartOfSpeechId { get; private set; }
 
     public string? Article { get; private set; }
 
-    public string? Gender { get; private set; }
+    public string? GrammaticalGender { get; private set; }
 
     public string? PluralForm { get; private set; }
 
     public string? AuxiliaryVerb { get; private set; }
 
-    public string? ComparativeForm { get; private set; }
+    public bool? IsIrregular { get; private set; }
 
-    public string? SuperlativeForm { get; private set; }
+    public bool? IsReflexive { get; private set; }
 
-    public bool IsIrregular { get; private set; }
+    public bool? IsSeparable { get; private set; }
 
-    public string? GrammarNote { get; private set; }
+    public string? Transitivity { get; private set; }
+
+    public string? ConjugationClass { get; private set; }
+
+    public string? Comparative { get; private set; }
+
+    public string? Superlative { get; private set; }
+
+    public string? Notes { get; private set; }
+
+    public string? FeaturesJson { get; private set; }
+
+    public Guid? SourceId { get; private set; }
+
+    public Guid? ImportBatchId { get; private set; }
+
+    public string? SourceProfileId { get; private set; }
 
     public DateTime CreatedAtUtc { get; private set; }
 

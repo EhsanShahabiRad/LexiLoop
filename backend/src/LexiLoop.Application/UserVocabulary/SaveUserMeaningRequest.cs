@@ -2,4 +2,4 @@ namespace LexiLoop.Application.UserVocabulary;
 
 public sealed record SaveUserMeaningRequest(
     Guid LanguagePairId,
-    Guid MeaningId);
+    Guid SenseTranslationId);

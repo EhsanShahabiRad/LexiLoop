@@ -15,7 +15,15 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<UserLanguagePair> UserLanguagePairs => Set<UserLanguagePair>();
 
+    public DbSet<DictionarySource> DictionarySources => Set<DictionarySource>();
+
+    public DbSet<DictionaryImportBatch> DictionaryImportBatches => Set<DictionaryImportBatch>();
+
     public DbSet<Word> Words => Set<Word>();
+
+    public DbSet<WordSense> WordSenses => Set<WordSense>();
+
+    public DbSet<SenseTranslation> SenseTranslations => Set<SenseTranslation>();
 
     public DbSet<WordForm> WordForms => Set<WordForm>();
 
@@ -23,9 +31,9 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<PartOfSpeech> PartsOfSpeech => Set<PartOfSpeech>();
 
-    public DbSet<Meaning> Meanings => Set<Meaning>();
-
     public DbSet<ExampleSentence> ExampleSentences => Set<ExampleSentence>();
+
+    public DbSet<Pronunciation> Pronunciations => Set<Pronunciation>();
 
     public DbSet<UserMeaning> UserMeanings => Set<UserMeaning>();
 

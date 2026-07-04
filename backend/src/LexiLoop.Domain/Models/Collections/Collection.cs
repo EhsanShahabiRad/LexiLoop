@@ -10,6 +10,7 @@ public class Collection : AggregateRoot
     private Collection()
     {
         Name = string.Empty;
+        NormalizedName = string.Empty;
     }
 
     public Collection(
@@ -24,6 +25,7 @@ public class Collection : AggregateRoot
 
         LanguagePairId = languagePair.Id;
         Name = DomainGuard.RequireText(name, nameof(name));
+        NormalizedName = Normalize(Name);
         Kind = kind;
         Color = string.IsNullOrWhiteSpace(color) ? null : color.Trim();
         IsSystem = isSystem;
@@ -42,6 +44,8 @@ public class Collection : AggregateRoot
     public Guid LanguagePairId { get; private set; }
 
     public string Name { get; private set; }
+
+    public string NormalizedName { get; private set; }
 
     public CollectionKind Kind { get; private set; }
 
@@ -72,6 +76,7 @@ public class Collection : AggregateRoot
         }
 
         Name = DomainGuard.RequireText(name, nameof(name));
+        NormalizedName = Normalize(Name);
         Touch();
     }
 
@@ -98,5 +103,10 @@ public class Collection : AggregateRoot
     private void Touch()
     {
         UpdatedAtUtc = DomainGuard.UtcNow();
+    }
+
+    public static string Normalize(string name)
+    {
+        return DomainGuard.RequireText(name, nameof(name)).ToLowerInvariant();
     }
 }

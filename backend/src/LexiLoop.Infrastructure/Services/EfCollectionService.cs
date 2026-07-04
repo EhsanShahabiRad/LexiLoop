@@ -216,12 +216,12 @@ public sealed class EfCollectionService(
         Guid? collectionId,
         CancellationToken cancellationToken)
     {
-        var normalizedName = name.Trim();
+        var normalizedName = Collection.Normalize(name);
         var exists = await dbContext.Collections.AnyAsync(
             collection =>
                 collection.LanguagePairId == languagePairId
                 && collection.Id != collectionId
-                && collection.Name == normalizedName,
+                && collection.NormalizedName == normalizedName,
             cancellationToken);
 
         if (exists)
@@ -257,21 +257,24 @@ public sealed class EfCollectionService(
                 on collection.LanguagePairId equals languagePair.Id
             join userMeaning in dbContext.UserMeanings.AsNoTracking()
                 on collectionItem.UserMeaningId equals userMeaning.Id
-            join meaning in dbContext.Meanings.AsNoTracking()
-                on userMeaning.MeaningId equals meaning.Id
+            join senseTranslation in dbContext.SenseTranslations.AsNoTracking()
+                on userMeaning.SenseTranslationId equals senseTranslation.Id
+            join wordSense in dbContext.WordSenses.AsNoTracking()
+                on senseTranslation.SenseId equals wordSense.Id
             join word in dbContext.Words.AsNoTracking()
-                on meaning.WordId equals word.Id
+                on wordSense.WordId equals word.Id
             where languagePair.UserId == currentUserService.UserId
             select new CollectionItemDto(
                 collectionItem.Id,
                 collectionItem.CollectionId,
                 collectionItem.UserMeaningId,
-                userMeaning.MeaningId,
+                userMeaning.SenseTranslationId,
+                wordSense.Id,
                 word.Id,
                 word.Text,
                 word.NormalizedText,
-                meaning.MeaningText,
-                meaning.NormalizedMeaning,
+                senseTranslation.TranslationText,
+                senseTranslation.NormalizedTranslationText,
                 userMeaning.LearningStatus,
                 collectionItem.AddedAtUtc);
     }

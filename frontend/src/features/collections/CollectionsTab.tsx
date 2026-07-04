@@ -145,7 +145,7 @@ export function CollectionsTab({
             <div className="data-row" key={item.id}>
               <div>
                 <strong>{item.wordText}</strong>
-                <span>{item.meaningText}</span>
+                <span>{item.translationText}</span>
                 <small>{item.learningStatus}</small>
               </div>
               <button
@@ -178,7 +178,7 @@ export function CollectionsTab({
             <div className="data-row" key={item.id}>
               <div>
                 <strong>{item.wordText}</strong>
-                <span>{item.meaningText}</span>
+                <span>{item.translationText}</span>
               </div>
               <button
                 type="button"

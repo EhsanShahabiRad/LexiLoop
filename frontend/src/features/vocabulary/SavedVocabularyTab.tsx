@@ -29,7 +29,7 @@ export function SavedVocabularyTab({
             <div className="data-row" key={item.id}>
               <div>
                 <strong>{item.wordText}</strong>
-                <span>{item.meaningText}</span>
+                <span>{item.translationText}</span>
                 <small>
                   {item.sourceLanguageCode} <span aria-hidden="true">&rarr;</span>{" "}
                   {item.targetLanguageCode}
