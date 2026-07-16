@@ -429,27 +429,33 @@ Flexible grammar rule:
 
 ## Feature Priority
 
-Current implementation order:
+Current implementation state:
 
-1. Project cleanup and documentation
-2. Domain foundation
-3. EF Core / PostgreSQL foundation
-4. Languages and language pairs
-5. Dictionary model MVP
-6. User saved meanings
-7. Collections
-8. Dictionary sense model redesign: `Word -> WordSense -> SenseTranslation`
-9. Dataset source/import batch foundation
-10. Dataset import spike after the canonical model is stable
-11. Product-quality Dictionary UI for real multi-sense results
-12. Flashcards / Leitner
-13. PDF export
-14. Audio generation and internal player
-15. AI exercise generation
+- Project cleanup and documentation: completed.
+- Domain, Application, Infrastructure, and API foundations: completed.
+- Languages and language pairs: completed.
+- Dictionary, user vocabulary, and collections MVP foundations: completed.
+- Final DBML-aligned sense-based database schema: completed for the pre-import stage.
+- Clean initial migration `InitialSenseBasedSchema`: expected current migration baseline.
+- Frontend MVP / web app shell: in progress.
+- Dataset import: next backend priority.
+- Authentication, flashcards, PDF, audio, and AI: planned later.
 
-Do not start audio or AI features before the core vocabulary, collections, and learning flow are stable.
+Recommended implementation order from this point:
 
----
+1. Verify/commit the final sense-based schema foundation.
+2. Create a small dataset import spike into the existing `Word -> WordSense -> SenseTranslation` schema.
+3. Keep runtime dictionary lookup database-only.
+4. Redesign the Dictionary experience only after real imported multi-sense data exists.
+5. Continue RTL and mobile-responsive frontend refinement during product UI work.
+6. Decide and implement Firebase Authentication.
+7. Replace the fake/development current-user provider.
+8. Implement Flashcards / Leitner Review Foundation.
+9. Implement PDF export.
+10. Implement AudioAsset foundation and TTS provider integration.
+11. Implement AI exercise generation.
+
+Do not start audio or AI features before the core vocabulary, collections, import, and learning flow are stable.
 
 ## Verification
 
