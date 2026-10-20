@@ -9,40 +9,30 @@ public sealed class WordGrammarProfileConfiguration : IEntityTypeConfiguration<W
     public void Configure(EntityTypeBuilder<WordGrammarProfile> builder)
     {
         builder.ToTable("word_grammar_profiles");
+        builder.HasKey(profile => profile.Id);
 
-        builder.HasKey(grammarProfile => grammarProfile.Id);
+        builder.Property(profile => profile.Id).HasColumnName("id").HasColumnType(EntityConfigurationConstants.Uuid).ValueGeneratedNever();
+        builder.Property(profile => profile.WordLexemeId).HasColumnName("word_lexeme_id").HasColumnType(EntityConfigurationConstants.Uuid).IsRequired();
+        builder.Property(profile => profile.ProfileType).HasColumnName("profile_type").HasColumnType(EntityConfigurationConstants.Text).IsRequired();
+        builder.Property(profile => profile.CoverageStatus).HasColumnName("coverage_status").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.Article).HasColumnName("article").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.GrammaticalGender).HasColumnName("grammatical_gender").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.PrimaryAuxiliaryVerb).HasColumnName("primary_auxiliary_verb").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.IsIrregular).HasColumnName("is_irregular");
+        builder.Property(profile => profile.IsReflexive).HasColumnName("is_reflexive");
+        builder.Property(profile => profile.IsSeparable).HasColumnName("is_separable");
+        builder.Property(profile => profile.Transitivity).HasColumnName("transitivity").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.ConjugationClass).HasColumnName("conjugation_class").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.Notes).HasColumnName("notes").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(profile => profile.FeaturesJson).HasColumnName("features_json").HasColumnType(EntityConfigurationConstants.Jsonb);
+        builder.Property(profile => profile.SourceId).HasColumnName("source_id").HasColumnType(EntityConfigurationConstants.Uuid);
+        builder.Property(profile => profile.CreatedAtUtc).HasColumnName("created_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
+        builder.Property(profile => profile.UpdatedAtUtc).HasColumnName("updated_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
 
-        builder.Property(grammarProfile => grammarProfile.Id).HasColumnName("id").HasColumnType(EntityConfigurationConstants.Uuid).ValueGeneratedNever();
-        builder.Property(grammarProfile => grammarProfile.WordId).HasColumnName("word_id").HasColumnType(EntityConfigurationConstants.Uuid).IsRequired();
-        builder.Property(grammarProfile => grammarProfile.SenseId).HasColumnName("sense_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(grammarProfile => grammarProfile.PartOfSpeechId).HasColumnName("part_of_speech_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(grammarProfile => grammarProfile.Article).HasColumnName("article").HasMaxLength(40);
-        builder.Property(grammarProfile => grammarProfile.GrammaticalGender).HasColumnName("grammatical_gender").HasMaxLength(40);
-        builder.Property(grammarProfile => grammarProfile.PluralForm).HasColumnName("plural_form").HasMaxLength(160);
-        builder.Property(grammarProfile => grammarProfile.AuxiliaryVerb).HasColumnName("auxiliary_verb").HasMaxLength(40);
-        builder.Property(grammarProfile => grammarProfile.IsIrregular).HasColumnName("is_irregular");
-        builder.Property(grammarProfile => grammarProfile.IsReflexive).HasColumnName("is_reflexive");
-        builder.Property(grammarProfile => grammarProfile.IsSeparable).HasColumnName("is_separable");
-        builder.Property(grammarProfile => grammarProfile.Transitivity).HasColumnName("transitivity").HasMaxLength(80);
-        builder.Property(grammarProfile => grammarProfile.ConjugationClass).HasColumnName("conjugation_class").HasMaxLength(80);
-        builder.Property(grammarProfile => grammarProfile.Comparative).HasColumnName("comparative").HasMaxLength(160);
-        builder.Property(grammarProfile => grammarProfile.Superlative).HasColumnName("superlative").HasMaxLength(160);
-        builder.Property(grammarProfile => grammarProfile.Notes).HasColumnName("notes");
-        builder.Property(grammarProfile => grammarProfile.FeaturesJson).HasColumnName("features_json").HasColumnType("jsonb");
-        builder.Property(grammarProfile => grammarProfile.SourceId).HasColumnName("source_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(grammarProfile => grammarProfile.ImportBatchId).HasColumnName("import_batch_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(grammarProfile => grammarProfile.SourceProfileId).HasColumnName("source_profile_id").HasMaxLength(240);
-        builder.Property(grammarProfile => grammarProfile.CreatedAtUtc).HasColumnName("created_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
-        builder.Property(grammarProfile => grammarProfile.UpdatedAtUtc).HasColumnName("updated_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
+        builder.HasIndex(profile => new { profile.WordLexemeId, profile.ProfileType });
+        builder.HasIndex(profile => new { profile.WordLexemeId, profile.CoverageStatus });
 
-        builder.HasIndex(grammarProfile => grammarProfile.WordId);
-        builder.HasIndex(grammarProfile => new { grammarProfile.WordId, grammarProfile.SenseId });
-        builder.HasIndex(grammarProfile => new { grammarProfile.WordId, grammarProfile.PartOfSpeechId });
-
-        builder.HasOne<Word>().WithMany(word => word.GrammarProfiles).HasForeignKey(grammarProfile => grammarProfile.WordId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<WordSense>().WithMany().HasForeignKey(grammarProfile => grammarProfile.SenseId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<PartOfSpeech>().WithMany().HasForeignKey(grammarProfile => grammarProfile.PartOfSpeechId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<DictionarySource>().WithMany().HasForeignKey(grammarProfile => grammarProfile.SourceId).OnDelete(DeleteBehavior.SetNull);
-        builder.HasOne<DictionaryImportBatch>().WithMany().HasForeignKey(grammarProfile => grammarProfile.ImportBatchId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(profile => profile.WordLexeme).WithMany(lexeme => lexeme.GrammarProfiles).HasForeignKey(profile => profile.WordLexemeId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<DictionarySource>().WithMany().HasForeignKey(profile => profile.SourceId).OnDelete(DeleteBehavior.SetNull);
     }
 }

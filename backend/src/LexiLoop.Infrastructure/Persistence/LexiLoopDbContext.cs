@@ -4,6 +4,7 @@ using LexiLoop.Domain.Models.Languages;
 using LexiLoop.Domain.Models.Learning;
 using LexiLoop.Domain.Models.Users;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 
 namespace LexiLoop.Infrastructure.Persistence;
 
@@ -17,9 +18,11 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<DictionarySource> DictionarySources => Set<DictionarySource>();
 
-    public DbSet<DictionaryImportBatch> DictionaryImportBatches => Set<DictionaryImportBatch>();
+    public DbSet<PartOfSpeech> PartsOfSpeech => Set<PartOfSpeech>();
 
     public DbSet<Word> Words => Set<Word>();
+
+    public DbSet<WordLexeme> WordLexemes => Set<WordLexeme>();
 
     public DbSet<WordSense> WordSenses => Set<WordSense>();
 
@@ -29,11 +32,11 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<WordGrammarProfile> WordGrammarProfiles => Set<WordGrammarProfile>();
 
-    public DbSet<PartOfSpeech> PartsOfSpeech => Set<PartOfSpeech>();
-
     public DbSet<ExampleSentence> ExampleSentences => Set<ExampleSentence>();
 
     public DbSet<Pronunciation> Pronunciations => Set<Pronunciation>();
+
+    public DbSet<LexicalRelation> LexicalRelations => Set<LexicalRelation>();
 
     public DbSet<UserMeaning> UserMeanings => Set<UserMeaning>();
 
@@ -42,6 +45,11 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
     public DbSet<CollectionTag> CollectionTags => Set<CollectionTag>();
 
     public DbSet<CollectionItem> CollectionItems => Set<CollectionItem>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Conventions.Remove(typeof(ForeignKeyIndexConvention));
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

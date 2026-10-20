@@ -11,44 +11,42 @@ public class Pronunciation : BaseEntity
     }
 
     public Pronunciation(
-        Word word,
+        WordLexeme wordLexeme,
+        Guid languageId,
         string text,
-        WordSense? sense = null,
+        WordForm? wordForm = null,
         string? ipa = null,
         string? accent = null,
         string? region = null,
         string? audioUrl = null,
         string? audioFormat = null,
-        Guid? audioAssetId = null,
-        Guid? sourceId = null,
-        Guid? importBatchId = null,
-        string? sourcePronunciationId = null)
+        string? featuresJson = null,
+        Guid? sourceId = null)
     {
-        ArgumentNullException.ThrowIfNull(word);
+        ArgumentNullException.ThrowIfNull(wordLexeme);
 
-        sense?.EnsureBelongsToWord(word);
+        wordForm?.EnsureBelongsToLexeme(wordLexeme);
 
-        WordId = DomainGuard.RequireId(word.Id, nameof(word));
-        SenseId = sense?.Id;
-        LanguageId = DomainGuard.RequireId(word.LanguageId, nameof(word.LanguageId));
-        Text = DomainGuard.RequireText(text, nameof(text));
-        NormalizedText = Normalize(Text);
-        Ipa = NormalizeOptional(ipa);
-        Accent = NormalizeOptional(accent);
-        Region = NormalizeOptional(region);
-        AudioUrl = NormalizeOptional(audioUrl);
-        AudioFormat = NormalizeOptional(audioFormat);
-        AudioAssetId = audioAssetId;
+        WordLexeme = wordLexeme;
+        WordLexemeId = DomainGuard.RequireId(wordLexeme.Id, nameof(wordLexeme));
+        WordFormId = wordForm?.Id;
+        LanguageId = DomainGuard.RequireId(languageId, nameof(languageId));
+        Text = DictionaryText.Identity(text, nameof(text));
+        NormalizedText = DictionaryText.Identity(Text, nameof(text));
+        Ipa = DictionaryText.Optional(ipa);
+        Accent = DictionaryText.Optional(accent);
+        Region = DictionaryText.Optional(region);
+        AudioUrl = DictionaryText.Optional(audioUrl);
+        AudioFormat = DictionaryText.Optional(audioFormat);
+        FeaturesJson = DictionaryText.Optional(featuresJson);
         SourceId = sourceId;
-        ImportBatchId = importBatchId;
-        SourcePronunciationId = NormalizeOptional(sourcePronunciationId);
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
     }
 
-    public Guid WordId { get; private set; }
+    public Guid WordLexemeId { get; private set; }
 
-    public Guid? SenseId { get; private set; }
+    public Guid? WordFormId { get; private set; }
 
     public Guid LanguageId { get; private set; }
 
@@ -66,13 +64,11 @@ public class Pronunciation : BaseEntity
 
     public string? AudioFormat { get; private set; }
 
-    public Guid? AudioAssetId { get; private set; }
+    public string? FeaturesJson { get; private set; }
 
     public Guid? SourceId { get; private set; }
 
-    public Guid? ImportBatchId { get; private set; }
-
-    public string? SourcePronunciationId { get; private set; }
+    public WordLexeme WordLexeme { get; private set; } = null!;
 
     public DateTime CreatedAtUtc { get; private set; }
 
@@ -80,11 +76,6 @@ public class Pronunciation : BaseEntity
 
     public static string Normalize(string text)
     {
-        return DomainGuard.RequireText(text, nameof(text)).ToLowerInvariant();
-    }
-
-    private static string? NormalizeOptional(string? value)
-    {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        return DictionaryText.Identity(text, nameof(text));
     }
 }

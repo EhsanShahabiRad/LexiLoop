@@ -31,24 +31,20 @@ public sealed class UserMeaningConfiguration : IEntityTypeConfiguration<UserMean
 
         builder.Property(userMeaning => userMeaning.LearningStatus)
             .HasColumnName("learning_status")
-            .HasMaxLength(20)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .HasConversion(EnumConversions.LearningStatusConverter)
-            .HasDefaultValue(LearningStatus.New)
             .IsRequired();
 
         builder.Property(userMeaning => userMeaning.ReviewCount)
             .HasColumnName("review_count")
-            .HasDefaultValue(0)
             .IsRequired();
 
         builder.Property(userMeaning => userMeaning.CorrectCount)
             .HasColumnName("correct_count")
-            .HasDefaultValue(0)
             .IsRequired();
 
         builder.Property(userMeaning => userMeaning.IncorrectCount)
             .HasColumnName("incorrect_count")
-            .HasDefaultValue(0)
             .IsRequired();
 
         builder.Property(userMeaning => userMeaning.LastReviewedAtUtc)

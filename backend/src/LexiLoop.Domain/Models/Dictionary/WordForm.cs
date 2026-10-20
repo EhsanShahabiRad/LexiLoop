@@ -9,14 +9,13 @@ public class WordForm : BaseEntity
         FormType = string.Empty;
         FormText = string.Empty;
         NormalizedFormText = string.Empty;
+        SearchText = string.Empty;
     }
 
     public WordForm(
-        Word word,
-        WordSense? sense,
+        WordLexeme wordLexeme,
         string formType,
         string formText,
-        Guid? partOfSpeechId = null,
         string? tense = null,
         string? mood = null,
         string? grammaticalPerson = null,
@@ -27,48 +26,40 @@ public class WordForm : BaseEntity
         string? grammarNote = null,
         string? featuresJson = null,
         int displayOrder = 0,
-        Guid? sourceId = null,
-        Guid? importBatchId = null,
-        string? sourceFormId = null)
+        Guid? sourceId = null)
     {
-        ArgumentNullException.ThrowIfNull(word);
+        ArgumentNullException.ThrowIfNull(wordLexeme);
 
-        sense?.EnsureBelongsToWord(word);
-
-        WordId = DomainGuard.RequireId(word.Id, nameof(word));
-        SenseId = sense?.Id;
-        PartOfSpeechId = partOfSpeechId;
-        FormType = DomainGuard.RequireText(formType, nameof(formType)).ToLowerInvariant();
-        FormText = DomainGuard.RequireText(formText, nameof(formText));
-        NormalizedFormText = Normalize(FormText);
-        Tense = NormalizeOptional(tense);
-        Mood = NormalizeOptional(mood);
-        GrammaticalPerson = NormalizeOptional(grammaticalPerson);
-        GrammaticalNumber = NormalizeOptional(grammaticalNumber);
-        GrammaticalGender = NormalizeOptional(grammaticalGender);
-        GrammaticalCase = NormalizeOptional(grammaticalCase);
-        Degree = NormalizeOptional(degree);
-        GrammarNote = NormalizeOptional(grammarNote);
-        FeaturesJson = NormalizeOptional(featuresJson);
+        WordLexeme = wordLexeme;
+        WordLexemeId = DomainGuard.RequireId(wordLexeme.Id, nameof(wordLexeme));
+        FormType = DictionaryText.Search(formType, nameof(formType));
+        FormText = DictionaryText.Identity(formText, nameof(formText));
+        NormalizedFormText = DictionaryText.Identity(FormText, nameof(formText));
+        SearchText = DictionaryText.Search(FormText, nameof(formText));
+        Tense = DictionaryText.Optional(tense);
+        Mood = DictionaryText.Optional(mood);
+        GrammaticalPerson = DictionaryText.Optional(grammaticalPerson);
+        GrammaticalNumber = DictionaryText.Optional(grammaticalNumber);
+        GrammaticalGender = DictionaryText.Optional(grammaticalGender);
+        GrammaticalCase = DictionaryText.Optional(grammaticalCase);
+        Degree = DictionaryText.Optional(degree);
+        GrammarNote = DictionaryText.Optional(grammarNote);
+        FeaturesJson = DictionaryText.Optional(featuresJson);
         DisplayOrder = displayOrder;
         SourceId = sourceId;
-        ImportBatchId = importBatchId;
-        SourceFormId = NormalizeOptional(sourceFormId);
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
     }
 
-    public Guid WordId { get; private set; }
-
-    public Guid? SenseId { get; private set; }
-
-    public Guid? PartOfSpeechId { get; private set; }
+    public Guid WordLexemeId { get; private set; }
 
     public string FormType { get; private set; }
 
     public string FormText { get; private set; }
 
     public string NormalizedFormText { get; private set; }
+
+    public string SearchText { get; private set; }
 
     public string? Tense { get; private set; }
 
@@ -92,21 +83,24 @@ public class WordForm : BaseEntity
 
     public Guid? SourceId { get; private set; }
 
-    public Guid? ImportBatchId { get; private set; }
-
-    public string? SourceFormId { get; private set; }
+    public WordLexeme WordLexeme { get; private set; } = null!;
 
     public DateTime CreatedAtUtc { get; private set; }
 
     public DateTime UpdatedAtUtc { get; private set; }
 
-    public static string Normalize(string formText)
+    public void EnsureBelongsToLexeme(WordLexeme wordLexeme)
     {
-        return DomainGuard.RequireText(formText, nameof(formText)).ToLowerInvariant();
+        ArgumentNullException.ThrowIfNull(wordLexeme);
+
+        if (WordLexemeId != wordLexeme.Id)
+        {
+            throw new ArgumentException("Word form must belong to the supplied lexeme.", nameof(wordLexeme));
+        }
     }
 
-    private static string? NormalizeOptional(string? value)
+    public static string Normalize(string formText)
     {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        return DictionaryText.Identity(formText, nameof(formText));
     }
 }

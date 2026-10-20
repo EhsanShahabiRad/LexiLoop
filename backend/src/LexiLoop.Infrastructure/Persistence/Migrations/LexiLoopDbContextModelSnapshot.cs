@@ -29,8 +29,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("Color")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("text")
                         .HasColumnName("color");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -38,17 +37,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc");
 
                     b.Property<bool>("IsSystem")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(false)
                         .HasColumnName("is_system");
 
                     b.Property<string>("Kind")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasDefaultValue("custom")
+                        .HasColumnType("text")
                         .HasColumnName("kind");
 
                     b.Property<Guid>("LanguagePairId")
@@ -57,14 +51,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("NormalizedName")
                         .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .HasColumnType("text")
                         .HasColumnName("normalized_name");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -99,8 +91,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserMeaningId");
-
                     b.HasIndex("CollectionId", "UserMeaningId")
                         .IsUnique();
 
@@ -123,14 +113,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("NormalizedName")
                         .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("character varying(60)")
+                        .HasColumnType("text")
                         .HasColumnName("normalized_name");
 
                     b.HasKey("Id");
@@ -139,72 +127,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("collection_tags", (string)null);
-                });
-
-            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<DateTime?>("CompletedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("completed_at_utc");
-
-                    b.Property<DateTime>("CreatedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc");
-
-                    b.Property<int>("ErrorCount")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
-                        .HasColumnName("error_count");
-
-                    b.Property<string>("ErrorMessage")
-                        .HasColumnType("text")
-                        .HasColumnName("error_message");
-
-                    b.Property<int>("ImportedEntryCount")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
-                        .HasColumnName("imported_entry_count");
-
-                    b.Property<int>("SkippedEntryCount")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(0)
-                        .HasColumnName("skipped_entry_count");
-
-                    b.Property<string>("SourceFileHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
-                        .HasColumnName("source_file_hash");
-
-                    b.Property<string>("SourceFileName")
-                        .HasColumnType("text")
-                        .HasColumnName("source_file_name");
-
-                    b.Property<Guid>("SourceId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("source_id");
-
-                    b.Property<DateTime>("StartedAtUtc")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("started_at_utc");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasColumnName("status");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SourceId", "SourceFileHash");
-
-                    b.ToTable("dictionary_import_batches", (string)null);
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionarySource", b =>
@@ -227,13 +149,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Kind")
                         .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
+                        .HasColumnType("text")
                         .HasColumnName("kind");
 
                     b.Property<string>("LicenseName")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("license_name");
 
                     b.Property<string>("LicenseUrl")
@@ -242,8 +162,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("Notes")
@@ -259,8 +178,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("updated_at_utc");
 
                     b.Property<string>("Version")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .HasColumnType("text")
                         .HasColumnName("version");
 
                     b.HasKey("Id");
@@ -282,19 +200,16 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc");
 
                     b.Property<string>("DifficultyLevel")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("text")
                         .HasColumnName("difficulty_level");
 
                     b.Property<int>("DisplayOrder")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("display_order");
 
-                    b.Property<Guid?>("ImportBatchId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("import_batch_id");
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features_json");
 
                     b.Property<string>("NormalizedSourceSentence")
                         .IsRequired()
@@ -309,18 +224,13 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("note");
 
-                    b.Property<Guid>("SenseId")
+                    b.Property<Guid?>("SenseId")
                         .HasColumnType("uuid")
                         .HasColumnName("sense_id");
 
                     b.Property<Guid?>("SenseTranslationId")
                         .HasColumnType("uuid")
                         .HasColumnName("sense_translation_id");
-
-                    b.Property<string>("SourceExampleId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_example_id");
 
                     b.Property<Guid?>("SourceId")
                         .HasColumnType("uuid")
@@ -347,21 +257,111 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
 
-                    b.HasKey("Id");
+                    b.Property<Guid>("WordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_lexeme_id");
 
-                    b.HasIndex("ImportBatchId");
+                    b.HasKey("Id");
 
                     b.HasIndex("SenseTranslationId");
 
-                    b.HasIndex("SourceId");
-
-                    b.HasIndex("SourceLanguageId");
-
-                    b.HasIndex("TargetLanguageId");
+                    b.HasIndex("WordLexemeId", "DisplayOrder");
 
                     b.HasIndex("SenseId", "NormalizedSourceSentence", "TargetLanguageId");
 
                     b.ToTable("example_sentences", (string)null);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.LexicalRelation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features_json");
+
+                    b.Property<string>("NormalizedTargetText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_target_text");
+
+                    b.Property<string>("RelationType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("relation_type");
+
+                    b.Property<string>("ResolutionStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("resolution_status");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<Guid?>("SourceSenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_sense_id");
+
+                    b.Property<Guid>("SourceWordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_word_lexeme_id");
+
+                    b.Property<Guid>("TargetLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_language_id");
+
+                    b.Property<string>("TargetSearchText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target_search_text");
+
+                    b.Property<Guid?>("TargetSenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_sense_id");
+
+                    b.Property<string>("TargetText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target_text");
+
+                    b.Property<Guid?>("TargetWordId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_word_id");
+
+                    b.Property<Guid?>("TargetWordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_word_lexeme_id");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResolutionStatus");
+
+                    b.HasIndex("TargetWordId");
+
+                    b.HasIndex("TargetWordLexemeId");
+
+                    b.HasIndex("SourceSenseId", "RelationType");
+
+                    b.HasIndex("SourceWordLexemeId", "RelationType");
+
+                    b.HasIndex("TargetLanguageId", "TargetSearchText");
+
+                    b.ToTable("lexical_relations", (string)null);
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", b =>
@@ -372,8 +372,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("code");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -382,14 +381,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<int>("SortOrder")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("sort_order");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -406,29 +402,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"),
-                            Code = "noun",
-                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Noun",
-                            SortOrder = 1,
-                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2"),
-                            Code = "verb",
-                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Verb",
-                            SortOrder = 2,
-                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
                             Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3"),
                             Code = "adjective",
                             CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Adjective",
-                            SortOrder = 3,
+                            SortOrder = 1,
                             UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
@@ -437,16 +415,79 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                             Code = "adverb",
                             CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             Name = "Adverb",
+                            SortOrder = 2,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"),
+                            Code = "interjection",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Interjection",
+                            SortOrder = 3,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2"),
+                            Code = "numeral",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Numeral",
                             SortOrder = 4,
                             UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
-                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa5"),
-                            Code = "unknown",
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb3"),
+                            Code = "pronoun",
                             CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Name = "Unknown",
-                            SortOrder = 99,
+                            Name = "Pronoun",
+                            SortOrder = 5,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1"),
+                            Code = "noun",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Noun",
+                            SortOrder = 6,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2"),
+                            Code = "verb",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Verb",
+                            SortOrder = 7,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb4"),
+                            Code = "adposition",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Adposition",
+                            SortOrder = 8,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb5"),
+                            Code = "function_word",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Function word",
+                            SortOrder = 9,
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb6"),
+                            Code = "phrase",
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Name = "Phrase",
+                            SortOrder = 10,
                             UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
@@ -458,17 +499,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("Accent")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("accent");
 
-                    b.Property<Guid?>("AudioAssetId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("audio_asset_id");
-
                     b.Property<string>("AudioFormat")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("audio_format");
 
                     b.Property<string>("AudioUrl")
@@ -479,13 +514,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
-                    b.Property<Guid?>("ImportBatchId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("import_batch_id");
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features_json");
 
                     b.Property<string>("Ipa")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("ipa");
 
                     b.Property<Guid>("LanguageId")
@@ -494,53 +528,41 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("NormalizedText")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("normalized_text");
 
                     b.Property<string>("Region")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("region");
-
-                    b.Property<Guid?>("SenseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("sense_id");
 
                     b.Property<Guid?>("SourceId")
                         .HasColumnType("uuid")
                         .HasColumnName("source_id");
 
-                    b.Property<string>("SourcePronunciationId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_pronunciation_id");
-
                     b.Property<string>("Text")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("text");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
 
-                    b.Property<Guid>("WordId")
+                    b.Property<Guid?>("WordFormId")
                         .HasColumnType("uuid")
-                        .HasColumnName("word_id");
+                        .HasColumnName("word_form_id");
+
+                    b.Property<Guid>("WordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_lexeme_id");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ImportBatchId");
-
-                    b.HasIndex("SenseId");
-
-                    b.HasIndex("SourceId");
+                    b.HasIndex("WordFormId");
 
                     b.HasIndex("LanguageId", "NormalizedText");
 
-                    b.HasIndex("WordId", "NormalizedText", "Ipa");
+                    b.HasIndex("WordLexemeId", "NormalizedText", "Ipa");
 
                     b.ToTable("pronunciations", (string)null);
                 });
@@ -551,24 +573,17 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<decimal?>("Confidence")
-                        .HasPrecision(9, 6)
-                        .HasColumnType("numeric(9,6)")
-                        .HasColumnName("confidence");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
                     b.Property<int>("DisplayOrder")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("display_order");
 
-                    b.Property<Guid?>("ImportBatchId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("import_batch_id");
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features_json");
 
                     b.Property<string>("NormalizedTranslationText")
                         .IsRequired()
@@ -576,9 +591,13 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("normalized_translation_text");
 
                     b.Property<string>("RegisterLabel")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("register_label");
+
+                    b.Property<string>("SearchTranslationText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("search_translation_text");
 
                     b.Property<Guid>("SenseId")
                         .HasColumnType("uuid")
@@ -588,11 +607,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("source_id");
 
-                    b.Property<string>("SourceTranslationId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_translation_id");
-
                     b.Property<Guid>("TargetLanguageId")
                         .HasColumnType("uuid")
                         .HasColumnName("target_language_id");
@@ -600,6 +614,10 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("TargetWordId")
                         .HasColumnType("uuid")
                         .HasColumnName("target_word_id");
+
+                    b.Property<Guid?>("TargetWordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_word_lexeme_id");
 
                     b.Property<string>("TranslationText")
                         .IsRequired()
@@ -616,13 +634,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ImportBatchId");
-
                     b.HasIndex("TargetWordId");
 
-                    b.HasIndex("SourceId", "SourceTranslationId");
+                    b.HasIndex("TargetWordLexemeId");
 
-                    b.HasIndex("TargetLanguageId", "NormalizedTranslationText");
+                    b.HasIndex("TargetLanguageId", "SearchTranslationText");
 
                     b.HasIndex("SenseId", "TargetLanguageId", "NormalizedTranslationText")
                         .IsUnique();
@@ -640,33 +656,27 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at_utc");
 
-                    b.Property<string>("EntryKind")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)")
-                        .HasDefaultValue("word")
-                        .HasColumnName("entry_kind");
-
                     b.Property<Guid>("LanguageId")
                         .HasColumnType("uuid")
                         .HasColumnName("language_id");
 
                     b.Property<string>("NormalizedText")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("normalized_text");
 
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("search_text");
+
                     b.Property<string>("SortText")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("sort_text");
 
                     b.Property<string>("Text")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("text");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -677,6 +687,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LanguageId", "NormalizedText")
                         .IsUnique();
+
+                    b.HasIndex("LanguageId", "SearchText");
 
                     b.HasIndex("LanguageId", "SortText");
 
@@ -694,14 +706,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc");
 
                     b.Property<string>("Degree")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("degree");
 
                     b.Property<int>("DisplayOrder")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("display_order");
 
                     b.Property<string>("FeaturesJson")
@@ -710,14 +719,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("FormText")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("form_text");
 
                     b.Property<string>("FormType")
                         .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("form_type");
 
                     b.Property<string>("GrammarNote")
@@ -725,89 +732,58 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("grammar_note");
 
                     b.Property<string>("GrammaticalCase")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("grammatical_case");
 
                     b.Property<string>("GrammaticalGender")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("grammatical_gender");
 
                     b.Property<string>("GrammaticalNumber")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("text")
                         .HasColumnName("grammatical_number");
 
                     b.Property<string>("GrammaticalPerson")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasColumnType("text")
                         .HasColumnName("grammatical_person");
 
-                    b.Property<Guid?>("ImportBatchId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("import_batch_id");
-
                     b.Property<string>("Mood")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("mood");
 
                     b.Property<string>("NormalizedFormText")
                         .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)")
+                        .HasColumnType("text")
                         .HasColumnName("normalized_form_text");
 
-                    b.Property<Guid?>("PartOfSpeechId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("part_of_speech_id");
-
-                    b.Property<Guid?>("SenseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("sense_id");
-
-                    b.Property<string>("SourceFormId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_form_id");
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("search_text");
 
                     b.Property<Guid?>("SourceId")
                         .HasColumnType("uuid")
                         .HasColumnName("source_id");
 
                     b.Property<string>("Tense")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("tense");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at_utc");
 
-                    b.Property<Guid>("WordId")
+                    b.Property<Guid>("WordLexemeId")
                         .HasColumnType("uuid")
-                        .HasColumnName("word_id");
+                        .HasColumnName("word_lexeme_id");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ImportBatchId");
+                    b.HasIndex("SearchText");
 
-                    b.HasIndex("NormalizedFormText");
+                    b.HasIndex("WordLexemeId", "DisplayOrder");
 
-                    b.HasIndex("PartOfSpeechId");
-
-                    b.HasIndex("SenseId");
-
-                    b.HasIndex("SourceId");
-
-                    b.HasIndex("WordId", "DisplayOrder");
-
-                    b.HasIndex("WordId", "NormalizedFormText");
-
-                    b.HasIndex("WordId", "SenseId");
-
-                    b.HasIndex("WordId", "FormType", "NormalizedFormText");
+                    b.HasIndex("WordLexemeId", "FormType", "NormalizedFormText");
 
                     b.ToTable("word_forms", (string)null);
                 });
@@ -819,24 +795,16 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("Article")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("article");
 
-                    b.Property<string>("AuxiliaryVerb")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
-                        .HasColumnName("auxiliary_verb");
-
-                    b.Property<string>("Comparative")
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)")
-                        .HasColumnName("comparative");
-
                     b.Property<string>("ConjugationClass")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("conjugation_class");
+
+                    b.Property<string>("CoverageStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("coverage_status");
 
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -847,13 +815,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("features_json");
 
                     b.Property<string>("GrammaticalGender")
-                        .HasMaxLength(40)
-                        .HasColumnType("character varying(40)")
+                        .HasColumnType("text")
                         .HasColumnName("grammatical_gender");
-
-                    b.Property<Guid?>("ImportBatchId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("import_batch_id");
 
                     b.Property<bool?>("IsIrregular")
                         .HasColumnType("boolean")
@@ -871,37 +834,82 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("notes");
 
-                    b.Property<Guid?>("PartOfSpeechId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("part_of_speech_id");
+                    b.Property<string>("PrimaryAuxiliaryVerb")
+                        .HasColumnType("text")
+                        .HasColumnName("primary_auxiliary_verb");
 
-                    b.Property<string>("PluralForm")
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)")
-                        .HasColumnName("plural_form");
-
-                    b.Property<Guid?>("SenseId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("sense_id");
+                    b.Property<string>("ProfileType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("profile_type");
 
                     b.Property<Guid?>("SourceId")
                         .HasColumnType("uuid")
                         .HasColumnName("source_id");
 
-                    b.Property<string>("SourceProfileId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_profile_id");
-
-                    b.Property<string>("Superlative")
-                        .HasMaxLength(160)
-                        .HasColumnType("character varying(160)")
-                        .HasColumnName("superlative");
-
                     b.Property<string>("Transitivity")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("transitivity");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("WordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_lexeme_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WordLexemeId", "CoverageStatus");
+
+                    b.HasIndex("WordLexemeId", "ProfileType");
+
+                    b.ToTable("word_grammar_profiles", (string)null);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordLexeme", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CoverageStatus")
+                        .HasColumnType("text")
+                        .HasColumnName("coverage_status");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("display_order");
+
+                    b.Property<string>("EntryKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("entry_kind");
+
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features_json");
+
+                    b.Property<string>("LexemeKey")
+                        .HasColumnType("text")
+                        .HasColumnName("lexeme_key");
+
+                    b.Property<Guid?>("PartOfSpeechId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("part_of_speech_id");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("source_url");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -913,21 +921,13 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ImportBatchId");
+                    b.HasIndex("WordId", "DisplayOrder");
 
-                    b.HasIndex("PartOfSpeechId");
+                    b.HasIndex("WordId", "LexemeKey");
 
-                    b.HasIndex("SenseId");
+                    b.HasIndex("WordId", "PartOfSpeechId", "EntryKind");
 
-                    b.HasIndex("SourceId");
-
-                    b.HasIndex("WordId");
-
-                    b.HasIndex("WordId", "PartOfSpeechId");
-
-                    b.HasIndex("WordId", "SenseId");
-
-                    b.ToTable("word_grammar_profiles", (string)null);
+                    b.ToTable("word_lexemes", (string)null);
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordSense", b =>
@@ -949,51 +949,32 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("definition_text");
 
                     b.Property<int>("DisplayOrder")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("display_order");
 
                     b.Property<string>("DomainLabel")
-                        .HasMaxLength(120)
-                        .HasColumnType("character varying(120)")
+                        .HasColumnType("text")
                         .HasColumnName("domain_label");
 
-                    b.Property<Guid?>("ImportBatchId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("import_batch_id");
+                    b.Property<string>("FeaturesJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("features_json");
 
                     b.Property<string>("NormalizedDefinitionText")
                         .HasColumnType("text")
                         .HasColumnName("normalized_definition_text");
 
-                    b.Property<Guid?>("PartOfSpeechId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("part_of_speech_id");
-
                     b.Property<string>("RegisterLabel")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("register_label");
 
                     b.Property<string>("SenseKey")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
+                        .HasColumnType("text")
                         .HasColumnName("sense_key");
-
-                    b.Property<string>("SourceEntryId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_entry_id");
 
                     b.Property<Guid?>("SourceId")
                         .HasColumnType("uuid")
                         .HasColumnName("source_id");
-
-                    b.Property<string>("SourceSenseId")
-                        .HasMaxLength(240)
-                        .HasColumnType("character varying(240)")
-                        .HasColumnName("source_sense_id");
 
                     b.Property<string>("SourceUrl")
                         .HasColumnType("text")
@@ -1007,25 +988,15 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("usage_note");
 
-                    b.Property<Guid>("WordId")
+                    b.Property<Guid>("WordLexemeId")
                         .HasColumnType("uuid")
-                        .HasColumnName("word_id");
+                        .HasColumnName("word_lexeme_id");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("DefinitionLanguageId");
+                    b.HasIndex("WordLexemeId", "DisplayOrder");
 
-                    b.HasIndex("ImportBatchId");
-
-                    b.HasIndex("PartOfSpeechId");
-
-                    b.HasIndex("WordId", "DisplayOrder");
-
-                    b.HasIndex("SourceId", "SourceEntryId", "SourceSenseId")
-                        .IsUnique()
-                        .HasFilter("source_id IS NOT NULL AND source_entry_id IS NOT NULL AND source_sense_id IS NOT NULL");
-
-                    b.HasIndex("WordId", "PartOfSpeechId", "SenseKey");
+                    b.HasIndex("WordLexemeId", "SenseKey");
 
                     b.ToTable("word_senses", (string)null);
                 });
@@ -1038,8 +1009,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Code")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
+                        .HasColumnType("text")
                         .HasColumnName("code");
 
                     b.Property<DateTime>("CreatedAtUtc")
@@ -1047,26 +1017,20 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc");
 
                     b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("name");
 
                     b.Property<string>("NativeName")
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
+                        .HasColumnType("text")
                         .HasColumnName("native_name");
 
                     b.Property<int>("SortOrder")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("sort_order");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -1102,17 +1066,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                             NativeName = "Deutsch",
                             SortOrder = 2,
                             UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
-                        },
-                        new
-                        {
-                            Id = new Guid("33333333-3333-3333-3333-333333333333"),
-                            Code = "fa",
-                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
-                            IsActive = true,
-                            Name = "Persian",
-                            NativeName = "Persian",
-                            SortOrder = 3,
-                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -1144,10 +1097,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SourceLanguageId");
-
-                    b.HasIndex("TargetLanguageId");
-
                     b.HasIndex("UserId", "SourceLanguageId", "TargetLanguageId")
                         .IsUnique();
 
@@ -1165,15 +1114,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("added_at_utc");
 
                     b.Property<int>("CorrectCount")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("correct_count");
 
                     b.Property<int>("IncorrectCount")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("incorrect_count");
 
                     b.Property<Guid>("LanguagePairId")
@@ -1186,10 +1131,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("LearningStatus")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasDefaultValue("new")
+                        .HasColumnType("text")
                         .HasColumnName("learning_status");
 
                     b.Property<DateTime?>("NextReviewAtUtc")
@@ -1197,9 +1139,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("next_review_at_utc");
 
                     b.Property<int>("ReviewCount")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
-                        .HasDefaultValue(0)
                         .HasColumnName("review_count");
 
                     b.Property<Guid>("SenseTranslationId")
@@ -1211,8 +1151,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("updated_at_utc");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("SenseTranslationId");
 
                     b.HasIndex("LanguagePairId", "SenseTranslationId")
                         .IsUnique();
@@ -1231,26 +1169,21 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc");
 
                     b.Property<string>("DisplayName")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasColumnType("text")
                         .HasColumnName("display_name");
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
+                        .HasColumnType("text")
                         .HasColumnName("email");
 
                     b.Property<string>("FirebaseUid")
                         .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)")
+                        .HasColumnType("text")
                         .HasColumnName("firebase_uid");
 
                     b.Property<bool>("IsEmailVerified")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(false)
                         .HasColumnName("is_email_verified");
 
                     b.Property<DateTime?>("LastLoginAtUtc")
@@ -1271,10 +1204,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Role")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasDefaultValue("user")
+                        .HasColumnType("text")
                         .HasColumnName("role");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -1288,10 +1218,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("FirebaseUid")
                         .IsUnique();
-
-                    b.HasIndex("PreferredSourceLanguageId");
-
-                    b.HasIndex("PreferredTargetLanguageId");
 
                     b.ToTable("users", (string)null);
                 });
@@ -1329,32 +1255,17 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", b =>
-                {
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
-                        .WithMany()
-                        .HasForeignKey("SourceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.ExampleSentence", b =>
                 {
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", null)
-                        .WithMany()
-                        .HasForeignKey("ImportBatchId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
-                        .WithMany("ExampleSentences")
+                        .WithMany()
                         .HasForeignKey("SenseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.SenseTranslation", null)
                         .WithMany()
                         .HasForeignKey("SenseTranslationId")
-                        .OnDelete(DeleteBehavior.Cascade);
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
                         .WithMany()
@@ -1371,46 +1282,88 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("TargetLanguageId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "WordLexeme")
+                        .WithMany("ExampleSentences")
+                        .HasForeignKey("WordLexemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WordLexeme");
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.LexicalRelation", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
+                        .WithMany()
+                        .HasForeignKey("SourceSenseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "SourceWordLexeme")
+                        .WithMany("LexicalRelations")
+                        .HasForeignKey("SourceWordLexemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("TargetLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
+                        .WithMany()
+                        .HasForeignKey("TargetSenseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
+                        .WithMany()
+                        .HasForeignKey("TargetWordId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", null)
+                        .WithMany()
+                        .HasForeignKey("TargetWordLexemeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("SourceWordLexeme");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Pronunciation", b =>
                 {
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", null)
-                        .WithMany()
-                        .HasForeignKey("ImportBatchId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
                         .WithMany()
                         .HasForeignKey("LanguageId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
-                        .WithMany()
-                        .HasForeignKey("SenseId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
                         .WithMany()
                         .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordForm", null)
+                        .WithMany()
+                        .HasForeignKey("WordFormId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "WordLexeme")
                         .WithMany("Pronunciations")
-                        .HasForeignKey("WordId")
+                        .HasForeignKey("WordLexemeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("WordLexeme");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.SenseTranslation", b =>
                 {
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", null)
-                        .WithMany()
-                        .HasForeignKey("ImportBatchId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", "Sense")
                         .WithMany("Translations")
                         .HasForeignKey("SenseId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -1430,7 +1383,14 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
                         .WithMany()
                         .HasForeignKey("TargetWordId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", null)
+                        .WithMany()
+                        .HasForeignKey("TargetWordLexemeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Sense");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Word", b =>
@@ -1444,60 +1404,55 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordForm", b =>
                 {
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", null)
-                        .WithMany()
-                        .HasForeignKey("ImportBatchId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
-                        .WithMany()
-                        .HasForeignKey("PartOfSpeechId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
-                        .WithMany()
-                        .HasForeignKey("SenseId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
                         .WithMany()
                         .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "WordLexeme")
                         .WithMany("Forms")
-                        .HasForeignKey("WordId")
+                        .HasForeignKey("WordLexemeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("WordLexeme");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordGrammarProfile", b =>
                 {
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", null)
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
                         .WithMany()
-                        .HasForeignKey("ImportBatchId")
+                        .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "WordLexeme")
+                        .WithMany("GrammarProfiles")
+                        .HasForeignKey("WordLexemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("WordLexeme");
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordLexeme", b =>
+                {
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
                         .WithMany()
                         .HasForeignKey("PartOfSpeechId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
-                        .WithMany()
-                        .HasForeignKey("SenseId")
-                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
                         .WithMany()
                         .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
-                        .WithMany("GrammarProfiles")
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", "Word")
+                        .WithMany("Lexemes")
                         .HasForeignKey("WordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Word");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordSense", b =>
@@ -1507,26 +1462,18 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasForeignKey("DefinitionLanguageId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryImportBatch", null)
-                        .WithMany()
-                        .HasForeignKey("ImportBatchId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.PartOfSpeech", null)
-                        .WithMany()
-                        .HasForeignKey("PartOfSpeechId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
                         .WithMany()
                         .HasForeignKey("SourceId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("LexiLoop.Domain.Models.Dictionary.Word", null)
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "WordLexeme")
                         .WithMany("Senses")
-                        .HasForeignKey("WordId")
+                        .HasForeignKey("WordLexemeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("WordLexeme");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Languages.UserLanguagePair", b =>
@@ -1585,9 +1532,18 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Word", b =>
                 {
+                    b.Navigation("Lexemes");
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordLexeme", b =>
+                {
+                    b.Navigation("ExampleSentences");
+
                     b.Navigation("Forms");
 
                     b.Navigation("GrammarProfiles");
+
+                    b.Navigation("LexicalRelations");
 
                     b.Navigation("Pronunciations");
 
@@ -1596,8 +1552,6 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordSense", b =>
                 {
-                    b.Navigation("ExampleSentences");
-
                     b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618

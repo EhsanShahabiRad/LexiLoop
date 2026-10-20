@@ -9,148 +9,129 @@ namespace LexiLoop.Infrastructure.Tests;
 public sealed class RichDictionaryPersistenceTests
 {
     [Fact]
-    public async Task RichDictionaryData_CanBePersistedAndLoaded()
+    public async Task LexemeOwnedDictionaryGraph_CanBePersistedAndLoaded()
     {
         await using var dbContext = CreateDbContext();
-
         var sourceLanguage = new Language("de", "German", "Deutsch");
         var targetLanguage = new Language("en", "English", "English");
         var verb = new PartOfSpeech("Verb", "verb");
         var word = new Word("gehen", sourceLanguage.Id);
-        var sense = new WordSense(word, verb.Id);
-        var translation = new SenseTranslation(sense, targetLanguage.Id, "to go");
-        word.AddForm("past", "ging", sense, verb.Id, tense: "past");
-        word.AddGrammarProfile(sense, verb.Id, auxiliaryVerb: "sein", isIrregular: true);
-        sense.AddExampleSentence(word, "Ich gehe nach Hause.", translation, translatedSentence: "I am going home.", difficultyLevel: "A1");
-        word.AddPronunciation("gehen", sense, ipa: "geːən");
+        var lexeme = word.AddLexeme(verb.Id);
+        var sense = lexeme.AddSense(definitionLanguageId: targetLanguage.Id, definitionText: "move on foot");
+        var translation = sense.AddTranslation(targetLanguage.Id, "to go");
+        var form = lexeme.AddForm("past", "ging", tense: "past");
+        lexeme.AddGrammarProfile("conjugation", primaryAuxiliaryVerb: "sein", isIrregular: true);
+        lexeme.AddExampleSentence("Ich gehe nach Hause.", sense, translation, translatedSentence: "I am going home.");
+        lexeme.AddPronunciation("gehen", sourceLanguage.Id, form, ipa: "ge-en");
+        lexeme.AddLexicalRelation("synonym", sourceLanguage.Id, "laufen");
 
         dbContext.Languages.AddRange(sourceLanguage, targetLanguage);
         dbContext.PartsOfSpeech.Add(verb);
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
-        dbContext.SenseTranslations.Add(translation);
         await dbContext.SaveChangesAsync();
-
         dbContext.ChangeTracker.Clear();
 
         var loadedWord = await dbContext.Words
-            .Include(existingWord => existingWord.Senses)
-                .ThenInclude(existingSense => existingSense.Translations)
-            .Include(existingWord => existingWord.Senses)
-                .ThenInclude(existingSense => existingSense.ExampleSentences)
-            .Include(existingWord => existingWord.Forms)
-            .Include(existingWord => existingWord.GrammarProfiles)
-            .Include(existingWord => existingWord.Pronunciations)
-            .SingleAsync(existingWord => existingWord.Id == word.Id);
+            .Include(existing => existing.Lexemes).ThenInclude(existing => existing.Senses).ThenInclude(existing => existing.Translations)
+            .Include(existing => existing.Lexemes).ThenInclude(existing => existing.Forms)
+            .Include(existing => existing.Lexemes).ThenInclude(existing => existing.GrammarProfiles)
+            .Include(existing => existing.Lexemes).ThenInclude(existing => existing.ExampleSentences)
+            .Include(existing => existing.Lexemes).ThenInclude(existing => existing.Pronunciations)
+            .Include(existing => existing.Lexemes).ThenInclude(existing => existing.LexicalRelations)
+            .SingleAsync(existing => existing.Id == word.Id);
 
-        Assert.Single(loadedWord.Forms);
-        Assert.Single(loadedWord.GrammarProfiles);
-        Assert.Single(loadedWord.Senses);
-        Assert.Single(Assert.Single(loadedWord.Senses).Translations);
-        Assert.Single(Assert.Single(loadedWord.Senses).ExampleSentences);
-        Assert.Single(loadedWord.Pronunciations);
-        Assert.Empty(dbContext.UserMeanings);
+        var loadedLexeme = Assert.Single(loadedWord.Lexemes);
+        Assert.Single(loadedLexeme.Senses);
+        Assert.Single(Assert.Single(loadedLexeme.Senses).Translations);
+        Assert.Single(loadedLexeme.Forms);
+        Assert.Single(loadedLexeme.GrammarProfiles);
+        Assert.Single(loadedLexeme.ExampleSentences);
+        Assert.Single(loadedLexeme.Pronunciations);
+        Assert.Equal(LexicalRelationResolutionStatus.Unresolved, Assert.Single(loadedLexeme.LexicalRelations).ResolutionStatus);
     }
 
     [Fact]
-    public async Task Word_CanPersistMultipleGrammarProfiles()
+    public async Task OneWord_CanPersistMultipleLexemes()
     {
         await using var dbContext = CreateDbContext();
-
-        var sourceLanguage = new Language("de", "German", "Deutsch");
+        var language = new Language("de", "German", "Deutsch");
+        var adjective = new PartOfSpeech("Adjective", "adjective");
         var noun = new PartOfSpeech("Noun", "noun");
+        var word = new Word("Gut", language.Id);
+        word.AddLexeme(adjective.Id, displayOrder: 1).AddSense(definitionText: "good");
+        word.AddLexeme(noun.Id, displayOrder: 2).AddSense(definitionText: "property");
+
+        dbContext.Languages.Add(language);
+        dbContext.PartsOfSpeech.AddRange(adjective, noun);
+        dbContext.Words.Add(word);
+        await dbContext.SaveChangesAsync();
+        dbContext.ChangeTracker.Clear();
+
+        var loaded = await dbContext.Words.Include(existing => existing.Lexemes).SingleAsync();
+
+        Assert.Equal(2, loaded.Lexemes.Count);
+    }
+
+    [Fact]
+    public async Task Pronunciation_CanPersistWithOrWithoutOptionalForm()
+    {
+        await using var dbContext = CreateDbContext();
+        var language = new Language("de", "German", "Deutsch");
+        var word = new Word("Haus", language.Id);
+        var lexeme = word.AddLexeme();
+        var form = lexeme.AddForm("plural", "Haeuser");
+        var basePronunciation = lexeme.AddPronunciation("Haus", language.Id);
+        var formPronunciation = lexeme.AddPronunciation("Haeuser", language.Id, form);
+
+        dbContext.Languages.Add(language);
+        dbContext.Words.Add(word);
+        await dbContext.SaveChangesAsync();
+        dbContext.ChangeTracker.Clear();
+
+        var loaded = await dbContext.Pronunciations.OrderBy(existing => existing.Text).ToArrayAsync();
+
+        Assert.Contains(loaded, pronunciation => pronunciation.Id == basePronunciation.Id && pronunciation.WordFormId is null);
+        Assert.Contains(loaded, pronunciation => pronunciation.Id == formPronunciation.Id && pronunciation.WordFormId == form.Id);
+    }
+
+    [Fact]
+    public async Task DictionarySourceProvenanceAndLocalRelationSenseOwnership_CanBePersisted()
+    {
+        await using var dbContext = CreateDbContext();
+        var sourceLanguage = new Language("de", "German", "Deutsch");
+        var source = new DictionarySource(
+            "Reviewed fixture",
+            DictionarySourceKind.Manual,
+            version: "1",
+            sourceUrl: "https://example.test/source");
         var word = new Word("Haus", sourceLanguage.Id);
-        var sense = new WordSense(word, noun.Id);
-        var wordLevelProfile = word.AddGrammarProfile(partOfSpeechId: noun.Id, article: "das");
-        var senseLevelProfile = word.AddGrammarProfile(sense, noun.Id, pluralForm: "Haeuser");
+        var lexeme = word.AddLexeme(sourceId: source.Id, sourceUrl: "https://example.test/lexeme");
+        var sense = lexeme.AddSense(definitionText: "a dwelling", sourceId: source.Id, sourceUrl: "https://example.test/sense");
+        var relation = lexeme.AddLexicalRelation("synonym", sourceLanguage.Id, "Gebaeude", sourceSense: sense, sourceId: source.Id);
 
         dbContext.Languages.Add(sourceLanguage);
-        dbContext.PartsOfSpeech.Add(noun);
+        dbContext.DictionarySources.Add(source);
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
         await dbContext.SaveChangesAsync();
-
         dbContext.ChangeTracker.Clear();
 
-        var loadedWord = await dbContext.Words
-            .Include(existingWord => existingWord.GrammarProfiles)
-            .SingleAsync(existingWord => existingWord.Id == word.Id);
+        var loadedLexeme = await dbContext.WordLexemes.SingleAsync();
+        var loadedSense = await dbContext.WordSenses.SingleAsync();
+        var loadedRelation = await dbContext.LexicalRelations.SingleAsync();
 
-        Assert.Equal(2, loadedWord.GrammarProfiles.Count);
-        Assert.Contains(loadedWord.GrammarProfiles, profile => profile.Id == wordLevelProfile.Id && profile.SenseId is null);
-        Assert.Contains(loadedWord.GrammarProfiles, profile => profile.Id == senseLevelProfile.Id && profile.SenseId == sense.Id);
-    }
-
-    [Fact]
-    public async Task SameWordFormText_CanBePersistedForDifferentSensesAndSources()
-    {
-        await using var dbContext = CreateDbContext();
-
-        var sourceLanguage = new Language("de", "German", "Deutsch");
-        var noun = new PartOfSpeech("Noun", "noun");
-        var source = new DictionarySource("Test Source", DictionarySourceKind.Dataset);
-        var secondSource = new DictionarySource("Second Source", DictionarySourceKind.Dataset);
-        var word = new Word("Band", sourceLanguage.Id);
-        var firstSense = new WordSense(word, noun.Id, definitionText: "music group");
-        var secondSense = new WordSense(word, noun.Id, definitionText: "ribbon");
-
-        word.AddForm("plural", "Baender", firstSense, noun.Id, sourceId: source.Id, sourceFormId: "first");
-        word.AddForm("plural", "Baender", secondSense, noun.Id, sourceId: secondSource.Id, sourceFormId: "second");
-
-        dbContext.Languages.Add(sourceLanguage);
-        dbContext.PartsOfSpeech.Add(noun);
-        dbContext.DictionarySources.AddRange(source, secondSource);
-        dbContext.Words.Add(word);
-        dbContext.WordSenses.AddRange(firstSense, secondSense);
-        await dbContext.SaveChangesAsync();
-
-        Assert.Equal(2, await dbContext.WordForms.CountAsync());
-    }
-
-    [Fact]
-    public async Task EfLoadedSense_CreatesExampleSentenceWithReliableSourceLanguage()
-    {
-        await using var dbContext = CreateDbContext();
-
-        var sourceLanguage = new Language("de", "German", "Deutsch");
-        var targetLanguage = new Language("en", "English", "English");
-        var verb = new PartOfSpeech("Verb", "verb");
-        var word = new Word("gehen", sourceLanguage.Id);
-        var sense = new WordSense(word, verb.Id);
-        var translation = new SenseTranslation(sense, targetLanguage.Id, "to go");
-
-        dbContext.Languages.AddRange(sourceLanguage, targetLanguage);
-        dbContext.PartsOfSpeech.Add(verb);
-        dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
-        dbContext.SenseTranslations.Add(translation);
-        await dbContext.SaveChangesAsync();
-
-        dbContext.ChangeTracker.Clear();
-
-        var loadedSense = await dbContext.WordSenses
-            .SingleAsync(existingSense => existingSense.Id == sense.Id);
-        var loadedTranslation = await dbContext.SenseTranslations
-            .SingleAsync(existingTranslation => existingTranslation.Id == translation.Id);
-        var loadedWord = await dbContext.Words
-            .SingleAsync(existingWord => existingWord.Id == word.Id);
-
-        loadedSense.EnsureBelongsToWord(loadedWord);
-        var example = loadedSense.AddExampleSentence(
-            loadedWord,
-            "Ich gehe nach Hause.",
-            loadedTranslation,
-            translatedSentence: "I am going home.");
-
-        Assert.Equal(sourceLanguage.Id, example.SourceLanguageId);
-        Assert.Equal(targetLanguage.Id, example.TargetLanguageId);
+        Assert.Equal(source.Id, loadedLexeme.SourceId);
+        Assert.Equal("https://example.test/lexeme", loadedLexeme.SourceUrl);
+        Assert.Equal(source.Id, loadedSense.SourceId);
+        Assert.Equal("https://example.test/sense", loadedSense.SourceUrl);
+        Assert.Equal(source.Id, loadedRelation.SourceId);
+        Assert.Equal(sense.Id, loadedRelation.SourceSenseId);
+        Assert.Equal(relation.Id, loadedRelation.Id);
     }
 
     [Fact]
     public async Task CollectionTags_CanBePersistedAndLoaded()
     {
         await using var dbContext = CreateDbContext();
-
         var sourceLanguage = new Language("de", "German", "Deutsch");
         var targetLanguage = new Language("en", "English", "English");
         var languagePair = new UserLanguagePair(Guid.NewGuid(), sourceLanguage.Id, targetLanguage.Id);
@@ -160,14 +141,11 @@ public sealed class RichDictionaryPersistenceTests
         dbContext.UserLanguagePairs.Add(languagePair);
         dbContext.Collections.Add(collection);
         await dbContext.SaveChangesAsync();
-
         dbContext.ChangeTracker.Clear();
 
-        var loadedCollection = await dbContext.Collections
-            .Include(existingCollection => existingCollection.CollectionTags)
-            .SingleAsync(existingCollection => existingCollection.Id == collection.Id);
+        var loaded = await dbContext.Collections.Include(existing => existing.CollectionTags).SingleAsync();
 
-        Assert.Equal(["A1", "verbs"], loadedCollection.Tags);
+        Assert.Equal(["A1", "verbs"], loaded.Tags);
     }
 
     private static LexiLoopDbContext CreateDbContext()

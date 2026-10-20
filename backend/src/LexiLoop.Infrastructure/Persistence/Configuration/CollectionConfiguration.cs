@@ -25,28 +25,26 @@ public sealed class CollectionConfiguration : IEntityTypeConfiguration<Collectio
 
         builder.Property(collection => collection.Name)
             .HasColumnName("name")
-            .HasMaxLength(120)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .IsRequired();
 
         builder.Property(collection => collection.NormalizedName)
             .HasColumnName("normalized_name")
-            .HasMaxLength(120)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .IsRequired();
 
         builder.Property(collection => collection.Kind)
             .HasColumnName("kind")
-            .HasMaxLength(30)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .HasConversion(EnumConversions.CollectionKindConverter)
-            .HasDefaultValue(CollectionKind.Custom)
             .IsRequired();
 
         builder.Property(collection => collection.Color)
             .HasColumnName("color")
-            .HasMaxLength(20);
+            .HasColumnType(EntityConfigurationConstants.Text);
 
         builder.Property(collection => collection.IsSystem)
             .HasColumnName("is_system")
-            .HasDefaultValue(false)
             .IsRequired();
 
         builder.Property(collection => collection.CreatedAtUtc)

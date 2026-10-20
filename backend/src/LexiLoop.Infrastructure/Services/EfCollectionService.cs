@@ -261,8 +261,10 @@ public sealed class EfCollectionService(
                 on userMeaning.SenseTranslationId equals senseTranslation.Id
             join wordSense in dbContext.WordSenses.AsNoTracking()
                 on senseTranslation.SenseId equals wordSense.Id
+            join wordLexeme in dbContext.WordLexemes.AsNoTracking()
+                on wordSense.WordLexemeId equals wordLexeme.Id
             join word in dbContext.Words.AsNoTracking()
-                on wordSense.WordId equals word.Id
+                on wordLexeme.WordId equals word.Id
             where languagePair.UserId == currentUserService.UserId
             select new CollectionItemDto(
                 collectionItem.Id,

@@ -48,7 +48,6 @@ public sealed class ApiAssemblyTests
                             "haus",
                             null,
                             null,
-                            null,
                             0,
                             false)
                     ],

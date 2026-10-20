@@ -16,18 +16,18 @@ public sealed class EfDictionaryLookupService(
         DictionaryLookupRequest request,
         CancellationToken cancellationToken = default)
     {
-        var sourceLanguageCode = NormalizeLanguageCode(request.SourceLanguage, nameof(request.SourceLanguage));
-        var targetLanguageCode = NormalizeLanguageCode(request.TargetLanguage, nameof(request.TargetLanguage));
-        var normalizedText = Word.Normalize(request.Text);
+        var sourceLanguageCode = NormalizeLanguageCode(request.SourceLanguage);
+        var targetLanguageCode = NormalizeLanguageCode(request.TargetLanguage);
+        var identityText = Word.Normalize(request.Text);
+        var searchText = Word.NormalizeSearch(request.Text);
 
         if (sourceLanguageCode == targetLanguageCode)
         {
             throw new ApplicationValidationException("Source and target languages must be different.");
         }
 
-        var sourceLanguage = await GetLanguageAsync(sourceLanguageCode, nameof(request.SourceLanguage), cancellationToken);
-        var targetLanguage = await GetLanguageAsync(targetLanguageCode, nameof(request.TargetLanguage), cancellationToken);
-
+        var sourceLanguage = await GetLanguageAsync(sourceLanguageCode, cancellationToken);
+        var targetLanguage = await GetLanguageAsync(targetLanguageCode, cancellationToken);
         var languagePair = request.LanguagePairId.HasValue
             ? await GetCurrentUserLanguagePairAsync(
                 request.LanguagePairId.Value,
@@ -36,56 +36,52 @@ public sealed class EfDictionaryLookupService(
                 cancellationToken)
             : null;
 
-        var word = await GetWordGraphAsync(sourceLanguage.Id, normalizedText, cancellationToken);
+        var word = await GetWordGraphAsync(sourceLanguage.Id, identityText, searchText, cancellationToken);
 
         if (word is null)
         {
-            return CreateEmptyResult(sourceLanguage, targetLanguage);
+            return new DictionaryLookupResultDto(null, sourceLanguage.Code, targetLanguage.Code, true, false, []);
         }
 
         var savedTranslationIds = languagePair is null
             ? new HashSet<Guid>()
             : await GetSavedTranslationIdsAsync(languagePair.Id, cancellationToken);
 
-        return await ToLookupResultAsync(
-            word,
-            sourceLanguage,
-            targetLanguage,
-            savedTranslationIds,
-            cancellationToken);
+        return await ToLookupResultAsync(word, sourceLanguage, targetLanguage, savedTranslationIds, cancellationToken);
     }
 
-    private async Task<Language> GetLanguageAsync(
-        string code,
-        string paramName,
-        CancellationToken cancellationToken)
+    private async Task<Language> GetLanguageAsync(string code, CancellationToken cancellationToken)
     {
         var language = await dbContext.Languages
             .AsNoTracking()
-            .SingleOrDefaultAsync(
-                existingLanguage => existingLanguage.Code == code && existingLanguage.IsActive,
-                cancellationToken);
+            .SingleOrDefaultAsync(existing => existing.Code == code && existing.IsActive, cancellationToken);
 
         return language ?? throw new ApplicationValidationException($"Language '{code}' is not supported.");
     }
 
     private async Task<Word?> GetWordGraphAsync(
         Guid sourceLanguageId,
-        string normalizedText,
+        string identityText,
+        string searchText,
         CancellationToken cancellationToken)
     {
-        var query = dbContext.Words
-            .Include(word => word.Senses)
-                .ThenInclude(sense => sense.Translations)
-            .Include(word => word.Senses)
-                .ThenInclude(sense => sense.ExampleSentences)
-            .Include(word => word.Forms)
-            .Include(word => word.GrammarProfiles)
-            .Include(word => word.Pronunciations)
+        return await dbContext.Words
+            .Include(word => word.Lexemes)
+                .ThenInclude(lexeme => lexeme.Senses)
+                    .ThenInclude(sense => sense.Translations)
+            .Include(word => word.Lexemes)
+                .ThenInclude(lexeme => lexeme.ExampleSentences)
+            .Include(word => word.Lexemes)
+                .ThenInclude(lexeme => lexeme.Forms)
+            .Include(word => word.Lexemes)
+                .ThenInclude(lexeme => lexeme.GrammarProfiles)
+            .Include(word => word.Lexemes)
+                .ThenInclude(lexeme => lexeme.Pronunciations)
             .AsNoTracking()
-            .Where(word => word.LanguageId == sourceLanguageId && word.NormalizedText == normalizedText);
-
-        return await query.SingleOrDefaultAsync(cancellationToken);
+            .Where(word => word.LanguageId == sourceLanguageId && word.SearchText == searchText)
+            .OrderByDescending(word => word.NormalizedText == identityText)
+            .ThenBy(word => word.Text)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     private async Task<UserLanguagePair> GetCurrentUserLanguagePairAsync(
@@ -97,9 +93,7 @@ public sealed class EfDictionaryLookupService(
         var languagePair = await dbContext.UserLanguagePairs
             .AsNoTracking()
             .SingleOrDefaultAsync(
-                existingLanguagePair =>
-                    existingLanguagePair.Id == languagePairId
-                    && existingLanguagePair.UserId == currentUserService.UserId,
+                existing => existing.Id == languagePairId && existing.UserId == currentUserService.UserId,
                 cancellationToken);
 
         if (languagePair is null)
@@ -119,26 +113,13 @@ public sealed class EfDictionaryLookupService(
         Guid languagePairId,
         CancellationToken cancellationToken)
     {
-        var savedTranslationIds = await dbContext.UserMeanings
+        var ids = await dbContext.UserMeanings
             .AsNoTracking()
             .Where(userMeaning => userMeaning.LanguagePairId == languagePairId)
             .Select(userMeaning => userMeaning.SenseTranslationId)
             .ToArrayAsync(cancellationToken);
 
-        return savedTranslationIds.ToHashSet();
-    }
-
-    private static DictionaryLookupResultDto CreateEmptyResult(
-        Language sourceLanguage,
-        Language targetLanguage)
-    {
-        return new DictionaryLookupResultDto(
-            null,
-            sourceLanguage.Code,
-            targetLanguage.Code,
-            true,
-            false,
-            []);
+        return ids.ToHashSet();
     }
 
     private async Task<DictionaryLookupResultDto> ToLookupResultAsync(
@@ -148,12 +129,9 @@ public sealed class EfDictionaryLookupService(
         IReadOnlySet<Guid> savedTranslationIds,
         CancellationToken cancellationToken)
     {
-        var partOfSpeechIds = word.Senses
-            .Select(sense => sense.PartOfSpeechId)
-            .Concat(word.Forms.Select(form => form.PartOfSpeechId))
-            .Concat(word.GrammarProfiles.Select(grammarProfile => grammarProfile.PartOfSpeechId))
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
+        var partOfSpeechIds = word.Lexemes
+            .Where(lexeme => lexeme.PartOfSpeechId.HasValue)
+            .Select(lexeme => lexeme.PartOfSpeechId!.Value)
             .Distinct()
             .ToArray();
 
@@ -162,19 +140,22 @@ public sealed class EfDictionaryLookupService(
             .Where(partOfSpeech => partOfSpeechIds.Contains(partOfSpeech.Id))
             .ToDictionaryAsync(partOfSpeech => partOfSpeech.Id, cancellationToken);
 
-        var senses = word.Senses
-            .OrderBy(sense => sense.DisplayOrder)
-            .ThenBy(sense => sense.DefinitionText)
-            .Select(sense => ToWordSenseDto(word, sense, targetLanguage, savedTranslationIds, partOfSpeechById))
+        var orderedLexemes = word.Lexemes
+            .OrderBy(lexeme => lexeme.DisplayOrder)
+            .ThenBy(lexeme => lexeme.LexemeKey)
             .ToArray();
 
+        var senses = orderedLexemes
+            .SelectMany(lexeme => lexeme.Senses
+                .OrderBy(sense => sense.DisplayOrder)
+                .ThenBy(sense => sense.DefinitionText)
+                .Select(sense => ToWordSenseDto(lexeme, sense, targetLanguage, savedTranslationIds, partOfSpeechById)))
+            .ToArray();
+
+        var entryKind = orderedLexemes.FirstOrDefault()?.EntryKind ?? LexicalEntryKind.Word;
+
         return new DictionaryLookupResultDto(
-            new DictionaryWordDto(
-                word.Id,
-                word.Text,
-                word.NormalizedText,
-                sourceLanguage.Code,
-                word.EntryKind.ToString()),
+            new DictionaryWordDto(word.Id, word.Text, word.NormalizedText, sourceLanguage.Code, entryKind.ToString()),
             sourceLanguage.Code,
             targetLanguage.Code,
             true,
@@ -183,22 +164,21 @@ public sealed class EfDictionaryLookupService(
     }
 
     private static WordSenseDto ToWordSenseDto(
-        Word word,
+        WordLexeme lexeme,
         WordSense sense,
         Language targetLanguage,
         IReadOnlySet<Guid> savedTranslationIds,
         IReadOnlyDictionary<Guid, PartOfSpeech> partOfSpeechById)
     {
         PartOfSpeech? partOfSpeech = null;
-
-        if (sense.PartOfSpeechId.HasValue)
+        if (lexeme.PartOfSpeechId.HasValue)
         {
-            partOfSpeechById.TryGetValue(sense.PartOfSpeechId.Value, out partOfSpeech);
+            partOfSpeechById.TryGetValue(lexeme.PartOfSpeechId.Value, out partOfSpeech);
         }
 
         return new WordSenseDto(
             sense.Id,
-            sense.PartOfSpeechId,
+            lexeme.PartOfSpeechId,
             partOfSpeech?.Code,
             partOfSpeech?.Name,
             sense.DefinitionText,
@@ -217,58 +197,55 @@ public sealed class EfDictionaryLookupService(
                     translation.NormalizedTranslationText,
                     translation.UsageNote,
                     translation.RegisterLabel,
-                    translation.Confidence,
                     translation.DisplayOrder,
-                    IsSaved: savedTranslationIds.Contains(translation.Id)))
+                    savedTranslationIds.Contains(translation.Id)))
                 .ToArray(),
-            sense.ExampleSentences
-                .Where(example => example.TargetLanguageId is null || example.TargetLanguageId == targetLanguage.Id)
+            lexeme.ExampleSentences
+                .Where(example => (example.SenseId is null || example.SenseId == sense.Id)
+                    && (example.TargetLanguageId is null || example.TargetLanguageId == targetLanguage.Id))
                 .OrderBy(example => example.DisplayOrder)
                 .Select(ToExampleSentenceDto)
                 .ToArray(),
-            word.Forms
-                .Where(form => form.SenseId is null || form.SenseId == sense.Id)
+            lexeme.Forms
                 .OrderBy(form => form.DisplayOrder)
                 .ThenBy(form => form.FormType)
-                .Select(ToWordFormDto)
+                .Select(form => ToWordFormDto(form, lexeme.PartOfSpeechId))
                 .ToArray(),
-            word.GrammarProfiles
-                .Where(grammarProfile => grammarProfile.SenseId is null || grammarProfile.SenseId == sense.Id)
-                .OrderBy(grammarProfile => grammarProfile.Article)
-                .ThenBy(grammarProfile => grammarProfile.SourceProfileId)
-                .Select(ToGrammarProfileDto)
+            lexeme.GrammarProfiles
+                .OrderBy(profile => profile.ProfileType)
+                .ThenBy(profile => profile.Id)
+                .Select(profile => ToGrammarProfileDto(profile, lexeme.PartOfSpeechId))
                 .ToArray(),
-            word.Pronunciations
-                .Where(pronunciation => pronunciation.SenseId is null || pronunciation.SenseId == sense.Id)
+            lexeme.Pronunciations
                 .OrderBy(pronunciation => pronunciation.Text)
                 .Select(ToPronunciationDto)
                 .ToArray());
     }
 
-    private static ExampleSentenceDto ToExampleSentenceDto(ExampleSentence exampleSentence)
+    private static ExampleSentenceDto ToExampleSentenceDto(ExampleSentence example)
     {
         return new ExampleSentenceDto(
-            exampleSentence.Id,
-            exampleSentence.SenseId,
-            exampleSentence.SenseTranslationId,
-            exampleSentence.SourceSentence,
-            exampleSentence.NormalizedSourceSentence,
-            exampleSentence.TranslatedSentence,
-            exampleSentence.NormalizedTranslatedSentence,
-            exampleSentence.DifficultyLevel,
-            exampleSentence.Note,
-            exampleSentence.DisplayOrder);
+            example.Id,
+            example.SenseId,
+            example.SenseTranslationId,
+            example.SourceSentence,
+            example.NormalizedSourceSentence,
+            example.TranslatedSentence,
+            example.NormalizedTranslatedSentence,
+            example.DifficultyLevel,
+            example.Note,
+            example.DisplayOrder);
     }
 
-    private static WordFormDto ToWordFormDto(WordForm form)
+    private static WordFormDto ToWordFormDto(WordForm form, Guid? partOfSpeechId)
     {
         return new WordFormDto(
             form.Id,
-            form.SenseId,
+            null,
             form.FormType,
             form.FormText,
             form.NormalizedFormText,
-            form.PartOfSpeechId,
+            partOfSpeechId,
             form.Tense,
             form.Mood,
             form.GrammaticalPerson,
@@ -281,25 +258,25 @@ public sealed class EfDictionaryLookupService(
             form.DisplayOrder);
     }
 
-    private static GrammarProfileDto ToGrammarProfileDto(WordGrammarProfile grammarProfile)
+    private static GrammarProfileDto ToGrammarProfileDto(WordGrammarProfile profile, Guid? partOfSpeechId)
     {
         return new GrammarProfileDto(
-            grammarProfile.Id,
-            grammarProfile.SenseId,
-            grammarProfile.PartOfSpeechId,
-            grammarProfile.Article,
-            grammarProfile.GrammaticalGender,
-            grammarProfile.PluralForm,
-            grammarProfile.AuxiliaryVerb,
-            grammarProfile.IsIrregular,
-            grammarProfile.IsReflexive,
-            grammarProfile.IsSeparable,
-            grammarProfile.Transitivity,
-            grammarProfile.ConjugationClass,
-            grammarProfile.Comparative,
-            grammarProfile.Superlative,
-            grammarProfile.Notes,
-            grammarProfile.FeaturesJson);
+            profile.Id,
+            null,
+            partOfSpeechId,
+            profile.Article,
+            profile.GrammaticalGender,
+            null,
+            profile.PrimaryAuxiliaryVerb,
+            profile.IsIrregular,
+            profile.IsReflexive,
+            profile.IsSeparable,
+            profile.Transitivity,
+            profile.ConjugationClass,
+            null,
+            null,
+            profile.Notes,
+            profile.FeaturesJson);
     }
 
     private static PronunciationDto ToPronunciationDto(Pronunciation pronunciation)
@@ -315,7 +292,7 @@ public sealed class EfDictionaryLookupService(
             pronunciation.AudioFormat);
     }
 
-    private static string NormalizeLanguageCode(string code, string paramName)
+    private static string NormalizeLanguageCode(string code)
     {
         return string.IsNullOrWhiteSpace(code)
             ? throw new ApplicationValidationException("Language code is required.")

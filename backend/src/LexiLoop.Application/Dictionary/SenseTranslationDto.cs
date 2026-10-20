@@ -7,6 +7,5 @@ public sealed record SenseTranslationDto(
     string NormalizedTranslationText,
     string? UsageNote,
     string? RegisterLabel,
-    decimal? Confidence,
     int DisplayOrder,
     bool IsSaved);

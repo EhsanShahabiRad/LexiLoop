@@ -59,7 +59,6 @@ export type SenseTranslationDto = {
   normalizedTranslationText: string;
   usageNote: string | null;
   registerLabel: string | null;
-  confidence: number | null;
   displayOrder: number;
   isSaved: boolean;
 };

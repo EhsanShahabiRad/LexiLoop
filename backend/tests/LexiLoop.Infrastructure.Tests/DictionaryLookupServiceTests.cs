@@ -14,127 +14,125 @@ public sealed class DictionaryLookupServiceTests
     private static readonly Guid UserId = Guid.Parse("44444444-4444-4444-4444-444444444444");
 
     [Fact]
-    public void Lookup_service_does_not_require_external_translation_provider()
+    public void LookupService_DoesNotRequireExternalTranslationProvider()
     {
         var constructor = Assert.Single(typeof(EfDictionaryLookupService).GetConstructors());
 
-        Assert.DoesNotContain(
-            constructor.GetParameters(),
-            parameter => parameter.ParameterType == typeof(ITranslationProvider));
+        Assert.DoesNotContain(constructor.GetParameters(), parameter => parameter.ParameterType == typeof(ITranslationProvider));
     }
 
     [Fact]
-    public async Task Missing_word_returns_not_found_without_creating_dictionary_data()
+    public async Task MissingWord_ReturnsNotFoundWithoutCreatingDictionaryData()
     {
         await using var dbContext = CreateDbContext();
-        await SeedDictionaryBasicsAsync(dbContext);
-        var service = CreateService(dbContext);
+        await SeedBasicsAsync(dbContext);
 
-        var result = await service.LookupAsync(new DictionaryLookupRequest("en", "de", "house"));
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "de", "house"));
 
         Assert.False(result.Found);
         Assert.True(result.IsCached);
         Assert.Null(result.Word);
         Assert.Empty(result.Senses);
-        Assert.Equal(0, await dbContext.Words.CountAsync());
-        Assert.Equal(0, await dbContext.WordSenses.CountAsync());
-        Assert.Equal(0, await dbContext.SenseTranslations.CountAsync());
+        Assert.Empty(await dbContext.Words.ToArrayAsync());
+        Assert.Empty(await dbContext.WordLexemes.ToArrayAsync());
+        Assert.Empty(await dbContext.WordSenses.ToArrayAsync());
     }
 
     [Fact]
-    public async Task Existing_word_without_target_translation_returns_word_without_creating_fallback_data()
+    public async Task ExistingWordWithoutRequestedTranslation_ReturnsSenseWithoutFallbackData()
     {
         await using var dbContext = CreateDbContext();
-        var context = await SeedDictionaryBasicsAsync(dbContext);
+        var context = await SeedBasicsAsync(dbContext);
         var word = new Word("house", context.English.Id);
-        var sense = new WordSense(word, context.Unknown.Id, definitionText: "building for living");
-        var germanTranslation = new SenseTranslation(sense, context.German.Id, "Haus");
-
+        var lexeme = word.AddLexeme(context.Noun.Id);
+        var sense = lexeme.AddSense(definitionText: "building for living");
+        sense.AddTranslation(context.German.Id, "Haus");
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
-        dbContext.SenseTranslations.Add(germanTranslation);
         await dbContext.SaveChangesAsync();
-        var service = CreateService(dbContext);
 
-        var result = await service.LookupAsync(new DictionaryLookupRequest("en", "fa", "house"));
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "fr", "house"));
 
         Assert.True(result.Found);
-        Assert.True(result.IsCached);
-        Assert.NotNull(result.Word);
-        var returnedSense = Assert.Single(result.Senses);
-        Assert.Empty(returnedSense.Translations);
-        Assert.Equal(1, await dbContext.Words.CountAsync());
-        Assert.Equal(1, await dbContext.WordSenses.CountAsync());
-        Assert.Equal(1, await dbContext.SenseTranslations.CountAsync());
+        Assert.Empty(Assert.Single(result.Senses).Translations);
+        Assert.Single(await dbContext.SenseTranslations.ToArrayAsync());
     }
 
     [Fact]
-    public async Task Existing_word_with_target_translation_returns_database_result()
+    public async Task ExistingWordWithTranslation_ReturnsLexemeBackedDatabaseResult()
     {
         await using var dbContext = CreateDbContext();
-        var context = await SeedDictionaryBasicsAsync(dbContext);
+        var context = await SeedBasicsAsync(dbContext);
         var word = new Word("house", context.English.Id);
-        var sense = new WordSense(word, context.Unknown.Id);
-        var translation = new SenseTranslation(sense, context.German.Id, "Haus");
-
+        var lexeme = word.AddLexeme(context.Noun.Id, LexicalEntryKind.Word);
+        lexeme.AddSense().AddTranslation(context.German.Id, "Haus");
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
-        dbContext.SenseTranslations.Add(translation);
         await dbContext.SaveChangesAsync();
-        var service = CreateService(dbContext);
 
-        var result = await service.LookupAsync(new DictionaryLookupRequest("en", "de", "house"));
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "de", "house"));
 
         Assert.True(result.Found);
-        Assert.True(result.IsCached);
         Assert.Equal("house", result.Word!.NormalizedText);
-        var returnedTranslation = Assert.Single(Assert.Single(result.Senses).Translations);
-        Assert.Equal("Haus", returnedTranslation.TranslationText);
-        Assert.False(returnedTranslation.IsSaved);
+        Assert.Equal("Word", result.Word.EntryKind);
+        var returnedSense = Assert.Single(result.Senses);
+        Assert.Equal(context.Noun.Id, returnedSense.PartOfSpeechId);
+        Assert.Equal("Haus", Assert.Single(returnedSense.Translations).TranslationText);
     }
 
     [Fact]
-    public async Task Lookup_can_return_multiple_existing_translations()
+    public async Task Lookup_ReturnsTranslationsAcrossMultipleLexemes()
     {
         await using var dbContext = CreateDbContext();
-        var context = await SeedDictionaryBasicsAsync(dbContext);
+        var context = await SeedBasicsAsync(dbContext);
         var word = new Word("take", context.English.Id);
-        var firstSense = new WordSense(word, context.Unknown.Id, definitionText: "move with oneself", displayOrder: 1);
-        var secondSense = new WordSense(word, context.Unknown.Id, definitionText: "accept", displayOrder: 2);
-        var firstTranslation = new SenseTranslation(firstSense, context.German.Id, "nehmen");
-        var secondTranslation = new SenseTranslation(secondSense, context.German.Id, "akzeptieren");
-
+        word.AddLexeme(context.Verb.Id, displayOrder: 1)
+            .AddSense(definitionText: "move with oneself", displayOrder: 1)
+            .AddTranslation(context.German.Id, "nehmen");
+        word.AddLexeme(context.Noun.Id, displayOrder: 2)
+            .AddSense(definitionText: "a recorded scene", displayOrder: 1)
+            .AddTranslation(context.German.Id, "Aufnahme");
         dbContext.Words.Add(word);
-        dbContext.WordSenses.AddRange(firstSense, secondSense);
-        dbContext.SenseTranslations.AddRange(firstTranslation, secondTranslation);
         await dbContext.SaveChangesAsync();
-        var service = CreateService(dbContext);
 
-        var result = await service.LookupAsync(new DictionaryLookupRequest("en", "de", "take"));
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "de", "take"));
 
-        Assert.True(result.Found);
+        Assert.Equal(2, result.Senses.Count);
         Assert.Equal(2, result.Senses.Sum(sense => sense.Translations.Count));
     }
 
     [Fact]
-    public async Task Saved_translation_is_marked_saved_for_requested_language_pair()
+    public async Task Lookup_UsesSearchTextButPrefersExactCaseSensitiveIdentity()
     {
         await using var dbContext = CreateDbContext();
-        var context = await SeedDictionaryBasicsAsync(dbContext);
-        var word = new Word("house", context.English.Id);
-        var sense = new WordSense(word, context.Unknown.Id);
-        var savedTranslation = new SenseTranslation(sense, context.German.Id, "Haus");
-        var unsavedTranslation = new SenseTranslation(sense, context.German.Id, "Gebaeude");
-        var userMeaning = new UserMeaning(context.EnglishGermanPair, savedTranslation, sense, word);
+        var context = await SeedBasicsAsync(dbContext);
+        var upper = new Word("Gut", context.German.Id);
+        upper.AddLexeme(context.Noun.Id).AddSense().AddTranslation(context.English.Id, "property");
+        var lower = new Word("gut", context.German.Id);
+        lower.AddLexeme(context.Noun.Id).AddSense().AddTranslation(context.English.Id, "good");
+        dbContext.Words.AddRange(upper, lower);
+        await dbContext.SaveChangesAsync();
 
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("de", "en", "Gut"));
+
+        Assert.Equal(upper.Id, result.Word!.Id);
+    }
+
+    [Fact]
+    public async Task SavedTranslation_IsMarkedOnlyForRequestedLanguagePair()
+    {
+        await using var dbContext = CreateDbContext();
+        var context = await SeedBasicsAsync(dbContext);
+        var word = new Word("house", context.English.Id);
+        var lexeme = word.AddLexeme(context.Noun.Id);
+        var sense = lexeme.AddSense();
+        var savedTranslation = sense.AddTranslation(context.German.Id, "Haus");
+        var unsavedTranslation = sense.AddTranslation(context.German.Id, "Gebaeude");
+        var userMeaning = new UserMeaning(context.EnglishGermanPair, savedTranslation, sense, lexeme, word);
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
-        dbContext.SenseTranslations.AddRange(savedTranslation, unsavedTranslation);
         dbContext.UserMeanings.Add(userMeaning);
         await dbContext.SaveChangesAsync();
-        var service = CreateService(dbContext);
 
-        var result = await service.LookupAsync(new DictionaryLookupRequest("en", "de", "house", context.EnglishGermanPair.Id));
+        var result = await CreateService(dbContext).LookupAsync(
+            new DictionaryLookupRequest("en", "de", "house", context.EnglishGermanPair.Id));
 
         var translations = Assert.Single(result.Senses).Translations;
         Assert.True(translations.Single(translation => translation.Id == savedTranslation.Id).IsSaved);
@@ -142,36 +140,31 @@ public sealed class DictionaryLookupServiceTests
     }
 
     [Fact]
-    public async Task Saved_state_is_language_pair_specific()
+    public async Task SavedState_IsUserAndLanguagePairSpecific()
     {
         await using var dbContext = CreateDbContext();
-        var context = await SeedDictionaryBasicsAsync(dbContext);
-        var otherUsersPair = new UserLanguagePair(Guid.NewGuid(), context.English.Id, context.German.Id);
+        var context = await SeedBasicsAsync(dbContext);
+        var otherPair = new UserLanguagePair(Guid.NewGuid(), context.English.Id, context.German.Id);
         var word = new Word("house", context.English.Id);
-        var sense = new WordSense(word, context.Unknown.Id);
-        var translation = new SenseTranslation(sense, context.German.Id, "Haus");
-        var otherUsersMeaning = new UserMeaning(otherUsersPair, translation, sense, word);
-
-        dbContext.UserLanguagePairs.Add(otherUsersPair);
+        var lexeme = word.AddLexeme(context.Noun.Id);
+        var sense = lexeme.AddSense();
+        var translation = sense.AddTranslation(context.German.Id, "Haus");
+        dbContext.UserLanguagePairs.Add(otherPair);
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(sense);
-        dbContext.SenseTranslations.Add(translation);
-        dbContext.UserMeanings.Add(otherUsersMeaning);
+        dbContext.UserMeanings.Add(new UserMeaning(otherPair, translation, sense, lexeme, word));
         await dbContext.SaveChangesAsync();
-        var service = CreateService(dbContext);
 
-        var result = await service.LookupAsync(new DictionaryLookupRequest("en", "de", "house", context.EnglishGermanPair.Id));
+        var result = await CreateService(dbContext).LookupAsync(
+            new DictionaryLookupRequest("en", "de", "house", context.EnglishGermanPair.Id));
 
         Assert.False(Assert.Single(Assert.Single(result.Senses).Translations).IsSaved);
     }
 
     private static LexiLoopDbContext CreateDbContext()
     {
-        var options = new DbContextOptionsBuilder<LexiLoopDbContext>()
+        return new LexiLoopDbContext(new DbContextOptionsBuilder<LexiLoopDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
-            .Options;
-
-        return new LexiLoopDbContext(options);
+            .Options);
     }
 
     private static EfDictionaryLookupService CreateService(LexiLoopDbContext dbContext)
@@ -179,31 +172,30 @@ public sealed class DictionaryLookupServiceTests
         return new EfDictionaryLookupService(dbContext, new TestCurrentUserService(UserId));
     }
 
-    private static async Task<DictionaryContext> SeedDictionaryBasicsAsync(
-        LexiLoopDbContext dbContext)
+    private static async Task<DictionaryContext> SeedBasicsAsync(LexiLoopDbContext dbContext)
     {
         var english = new Language("en", "English", "English", 1);
         var german = new Language("de", "German", "Deutsch", 2);
-        var persian = new Language("fa", "Persian", "Persian", 3);
-        var unknown = new PartOfSpeech("Unknown", "unknown", 99);
+        var french = new Language("fr", "French", "Francais", 3);
+        var noun = new PartOfSpeech("Noun", "noun", 1);
+        var verb = new PartOfSpeech("Verb", "verb", 2);
         var englishGermanPair = new UserLanguagePair(UserId, english.Id, german.Id);
-        var englishPersianPair = new UserLanguagePair(UserId, english.Id, persian.Id);
 
-        dbContext.Languages.AddRange(english, german, persian);
-        dbContext.PartsOfSpeech.Add(unknown);
-        dbContext.UserLanguagePairs.AddRange(englishGermanPair, englishPersianPair);
+        dbContext.Languages.AddRange(english, german, french);
+        dbContext.PartsOfSpeech.AddRange(noun, verb);
+        dbContext.UserLanguagePairs.Add(englishGermanPair);
         await dbContext.SaveChangesAsync();
 
-        return new DictionaryContext(english, german, persian, unknown, englishGermanPair, englishPersianPair);
+        return new DictionaryContext(english, german, french, noun, verb, englishGermanPair);
     }
 
     private sealed record DictionaryContext(
         Language English,
         Language German,
-        Language Persian,
-        PartOfSpeech Unknown,
-        UserLanguagePair EnglishGermanPair,
-        UserLanguagePair EnglishPersianPair);
+        Language French,
+        PartOfSpeech Noun,
+        PartOfSpeech Verb,
+        UserLanguagePair EnglishGermanPair);
 
     private sealed class TestCurrentUserService(Guid userId) : ICurrentUserService
     {

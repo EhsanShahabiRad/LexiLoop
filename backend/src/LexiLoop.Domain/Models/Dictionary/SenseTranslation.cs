@@ -8,6 +8,7 @@ public class SenseTranslation : AggregateRoot
     {
         TranslationText = string.Empty;
         NormalizedTranslationText = string.Empty;
+        SearchTranslationText = string.Empty;
     }
 
     public SenseTranslation(
@@ -15,28 +16,27 @@ public class SenseTranslation : AggregateRoot
         Guid targetLanguageId,
         string translationText,
         Word? targetWord = null,
+        WordLexeme? targetWordLexeme = null,
         string? usageNote = null,
         string? registerLabel = null,
-        decimal? confidence = null,
+        string? featuresJson = null,
         int displayOrder = 0,
-        Guid? sourceId = null,
-        Guid? importBatchId = null,
-        string? sourceTranslationId = null)
+        Guid? sourceId = null)
     {
         ArgumentNullException.ThrowIfNull(sense);
 
+        Sense = sense;
         SenseId = DomainGuard.RequireId(sense.Id, nameof(sense));
         TargetLanguageId = DomainGuard.RequireId(targetLanguageId, nameof(targetLanguageId));
-        SetTargetWord(targetWord);
-        TranslationText = DomainGuard.RequireText(translationText, nameof(translationText));
-        NormalizedTranslationText = Normalize(TranslationText);
-        UsageNote = NormalizeOptional(usageNote);
-        RegisterLabel = NormalizeOptional(registerLabel);
-        Confidence = confidence;
+        SetTargets(targetWord, targetWordLexeme);
+        TranslationText = DictionaryText.Identity(translationText, nameof(translationText));
+        NormalizedTranslationText = DictionaryText.Identity(TranslationText, nameof(translationText));
+        SearchTranslationText = DictionaryText.Search(TranslationText, nameof(translationText));
+        UsageNote = DictionaryText.Optional(usageNote);
+        RegisterLabel = DictionaryText.Optional(registerLabel);
+        FeaturesJson = DictionaryText.Optional(featuresJson);
         DisplayOrder = displayOrder;
         SourceId = sourceId;
-        ImportBatchId = importBatchId;
-        SourceTranslationId = NormalizeOptional(sourceTranslationId);
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
     }
@@ -47,23 +47,25 @@ public class SenseTranslation : AggregateRoot
 
     public Guid? TargetWordId { get; private set; }
 
+    public Guid? TargetWordLexemeId { get; private set; }
+
     public string TranslationText { get; private set; }
 
     public string NormalizedTranslationText { get; private set; }
+
+    public string SearchTranslationText { get; private set; }
 
     public string? UsageNote { get; private set; }
 
     public string? RegisterLabel { get; private set; }
 
-    public decimal? Confidence { get; private set; }
+    public string? FeaturesJson { get; private set; }
 
     public int DisplayOrder { get; private set; }
 
     public Guid? SourceId { get; private set; }
 
-    public Guid? ImportBatchId { get; private set; }
-
-    public string? SourceTranslationId { get; private set; }
+    public WordSense Sense { get; private set; } = null!;
 
     public DateTime CreatedAtUtc { get; private set; }
 
@@ -79,11 +81,20 @@ public class SenseTranslation : AggregateRoot
         }
     }
 
-    private void SetTargetWord(Word? targetWord)
+    public static string Normalize(string text)
+    {
+        return DictionaryText.Identity(text, nameof(text));
+    }
+
+    private void SetTargets(Word? targetWord, WordLexeme? targetWordLexeme)
     {
         if (targetWord is null)
         {
-            TargetWordId = null;
+            if (targetWordLexeme is not null)
+            {
+                throw new ArgumentException("A target lexeme requires its target word.", nameof(targetWordLexeme));
+            }
+
             return;
         }
 
@@ -92,16 +103,8 @@ public class SenseTranslation : AggregateRoot
             throw new ArgumentException("Target word language must match the translation target language.", nameof(targetWord));
         }
 
+        targetWordLexeme?.EnsureBelongsToWord(targetWord);
         TargetWordId = targetWord.Id;
-    }
-
-    public static string Normalize(string text)
-    {
-        return DomainGuard.RequireText(text, nameof(text)).ToLowerInvariant();
-    }
-
-    private static string? NormalizeOptional(string? value)
-    {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        TargetWordLexemeId = targetWordLexeme?.Id;
     }
 }

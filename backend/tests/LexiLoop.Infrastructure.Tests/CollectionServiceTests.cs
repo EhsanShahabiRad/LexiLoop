@@ -204,17 +204,16 @@ public sealed class CollectionServiceTests
         var secondLanguagePair = new UserLanguagePair(UserId, german.Id, english.Id);
         var leitnerCollection = Collection.CreateLeitner(languagePair);
         var word = new Word("house", english.Id);
-        var wordSense = new WordSense(word, noun.Id);
-        var senseTranslation = new SenseTranslation(wordSense, german.Id, "Haus");
-        var userMeaning = new UserMeaning(languagePair, senseTranslation, wordSense, word);
+        var wordLexeme = word.AddLexeme(noun.Id);
+        var wordSense = wordLexeme.AddSense();
+        var senseTranslation = wordSense.AddTranslation(german.Id, "Haus");
+        var userMeaning = new UserMeaning(languagePair, senseTranslation, wordSense, wordLexeme, word);
 
         dbContext.Languages.AddRange(english, german);
         dbContext.PartsOfSpeech.Add(noun);
         dbContext.UserLanguagePairs.AddRange(languagePair, secondLanguagePair);
         dbContext.Collections.Add(leitnerCollection);
         dbContext.Words.Add(word);
-        dbContext.WordSenses.Add(wordSense);
-        dbContext.SenseTranslations.Add(senseTranslation);
         dbContext.UserMeanings.Add(userMeaning);
         await dbContext.SaveChangesAsync();
 

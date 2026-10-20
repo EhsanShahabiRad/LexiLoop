@@ -11,44 +11,54 @@ public class ExampleSentence : BaseEntity
     }
 
     public ExampleSentence(
-        WordSense sense,
-        Word word,
+        WordLexeme wordLexeme,
         string sourceSentence,
-        SenseTranslation? translation = null,
+        WordSense? sense = null,
+        SenseTranslation? senseTranslation = null,
         string? translatedSentence = null,
         Guid? targetLanguageId = null,
         string? difficultyLevel = null,
         string? note = null,
+        string? featuresJson = null,
         int displayOrder = 0,
-        Guid? sourceId = null,
-        Guid? importBatchId = null,
-        string? sourceExampleId = null)
+        Guid? sourceId = null)
     {
-        ArgumentNullException.ThrowIfNull(sense);
-        ArgumentNullException.ThrowIfNull(word);
+        ArgumentNullException.ThrowIfNull(wordLexeme);
 
-        sense.EnsureBelongsToWord(word);
-        translation?.EnsureBelongsToSense(sense);
+        sense?.EnsureBelongsToLexeme(wordLexeme);
 
-        SenseId = DomainGuard.RequireId(sense.Id, nameof(sense));
-        SenseTranslationId = translation?.Id;
-        SourceLanguageId = DomainGuard.RequireId(word.LanguageId, nameof(word.LanguageId));
-        SourceSentence = DomainGuard.RequireText(sourceSentence, nameof(sourceSentence));
-        NormalizedSourceSentence = Normalize(SourceSentence);
-        TargetLanguageId = translation?.TargetLanguageId ?? targetLanguageId;
-        TranslatedSentence = NormalizeOptional(translatedSentence);
-        NormalizedTranslatedSentence = TranslatedSentence is null ? null : Normalize(TranslatedSentence);
-        DifficultyLevel = NormalizeOptionalLabel(difficultyLevel);
-        Note = NormalizeOptional(note);
+        if (senseTranslation is not null)
+        {
+            if (sense is null)
+            {
+                throw new ArgumentException("A translated example requires its related sense.", nameof(senseTranslation));
+            }
+
+            senseTranslation.EnsureBelongsToSense(sense);
+        }
+
+        WordLexeme = wordLexeme;
+        WordLexemeId = DomainGuard.RequireId(wordLexeme.Id, nameof(wordLexeme));
+        SenseId = sense?.Id;
+        SenseTranslationId = senseTranslation?.Id;
+        SourceLanguageId = DomainGuard.RequireId(wordLexeme.Word.LanguageId, nameof(wordLexeme));
+        SourceSentence = DictionaryText.Identity(sourceSentence, nameof(sourceSentence));
+        NormalizedSourceSentence = DictionaryText.Identity(SourceSentence, nameof(sourceSentence));
+        TargetLanguageId = senseTranslation?.TargetLanguageId ?? targetLanguageId;
+        TranslatedSentence = DictionaryText.Optional(translatedSentence);
+        NormalizedTranslatedSentence = DictionaryText.OptionalIdentity(TranslatedSentence);
+        DifficultyLevel = DictionaryText.Optional(difficultyLevel);
+        Note = DictionaryText.Optional(note);
+        FeaturesJson = DictionaryText.Optional(featuresJson);
         DisplayOrder = displayOrder;
         SourceId = sourceId;
-        ImportBatchId = importBatchId;
-        SourceExampleId = NormalizeOptional(sourceExampleId);
         CreatedAtUtc = DomainGuard.UtcNow();
         UpdatedAtUtc = CreatedAtUtc;
     }
 
-    public Guid SenseId { get; private set; }
+    public Guid WordLexemeId { get; private set; }
+
+    public Guid? SenseId { get; private set; }
 
     public Guid? SenseTranslationId { get; private set; }
 
@@ -68,13 +78,13 @@ public class ExampleSentence : BaseEntity
 
     public string? Note { get; private set; }
 
+    public string? FeaturesJson { get; private set; }
+
     public int DisplayOrder { get; private set; }
 
     public Guid? SourceId { get; private set; }
 
-    public Guid? ImportBatchId { get; private set; }
-
-    public string? SourceExampleId { get; private set; }
+    public WordLexeme WordLexeme { get; private set; } = null!;
 
     public DateTime CreatedAtUtc { get; private set; }
 
@@ -82,16 +92,6 @@ public class ExampleSentence : BaseEntity
 
     public static string Normalize(string text)
     {
-        return DomainGuard.RequireText(text, nameof(text)).ToLowerInvariant();
-    }
-
-    private static string? NormalizeOptional(string? value)
-    {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-    }
-
-    private static string? NormalizeOptionalLabel(string? value)
-    {
-        return string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToLowerInvariant();
+        return DictionaryText.Identity(text, nameof(text));
     }
 }

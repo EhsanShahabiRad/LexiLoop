@@ -28,7 +28,27 @@ internal static class EnumConversions
         value => value.ToString().ToLowerInvariant(),
         value => Enum.Parse<DictionarySourceKind>(value, ignoreCase: true));
 
-    public static readonly ValueConverter<DictionaryImportStatus, string> DictionaryImportStatusConverter = new(
-        value => value.ToString().ToLowerInvariant(),
-        value => Enum.Parse<DictionaryImportStatus>(value, ignoreCase: true));
+    public static readonly ValueConverter<LexicalRelationResolutionStatus, string> LexicalRelationResolutionStatusConverter = new(
+        value => ToSnakeCase(value),
+        value => ParseLexicalRelationResolutionStatus(value));
+
+    private static string ToSnakeCase(LexicalRelationResolutionStatus value)
+    {
+        return value switch
+        {
+            LexicalRelationResolutionStatus.NotFound => "not_found",
+            LexicalRelationResolutionStatus.NotApplicable => "not_applicable",
+            _ => value.ToString().ToLowerInvariant()
+        };
+    }
+
+    private static LexicalRelationResolutionStatus ParseLexicalRelationResolutionStatus(string value)
+    {
+        return value switch
+        {
+            "not_found" => LexicalRelationResolutionStatus.NotFound,
+            "not_applicable" => LexicalRelationResolutionStatus.NotApplicable,
+            _ => Enum.Parse<LexicalRelationResolutionStatus>(value, ignoreCase: true)
+        };
+    }
 }

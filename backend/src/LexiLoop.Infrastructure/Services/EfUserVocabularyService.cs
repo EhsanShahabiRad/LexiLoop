@@ -44,6 +44,7 @@ public sealed class EfUserVocabularyService(
             languagePair,
             translationContext.SenseTranslation,
             translationContext.WordSense,
+            translationContext.WordLexeme,
             translationContext.Word);
 
         dbContext.UserMeanings.Add(userMeaning);
@@ -112,10 +113,12 @@ public sealed class EfUserVocabularyService(
                 from senseTranslation in dbContext.SenseTranslations
                 join wordSense in dbContext.WordSenses
                     on senseTranslation.SenseId equals wordSense.Id
+                join wordLexeme in dbContext.WordLexemes
+                    on wordSense.WordLexemeId equals wordLexeme.Id
                 join word in dbContext.Words
-                    on wordSense.WordId equals word.Id
+                    on wordLexeme.WordId equals word.Id
                 where senseTranslation.Id == senseTranslationId
-                select new SenseTranslationContext(senseTranslation, wordSense, word))
+                select new SenseTranslationContext(senseTranslation, wordSense, wordLexeme, word))
             .SingleOrDefaultAsync(cancellationToken);
 
         return context
@@ -152,14 +155,16 @@ public sealed class EfUserVocabularyService(
                 on userMeaning.SenseTranslationId equals senseTranslation.Id
             join wordSense in dbContext.WordSenses.AsNoTracking()
                 on senseTranslation.SenseId equals wordSense.Id
+            join wordLexeme in dbContext.WordLexemes.AsNoTracking()
+                on wordSense.WordLexemeId equals wordLexeme.Id
             join word in dbContext.Words.AsNoTracking()
-                on wordSense.WordId equals word.Id
+                on wordLexeme.WordId equals word.Id
             join sourceLanguage in dbContext.Languages.AsNoTracking()
                 on languagePair.SourceLanguageId equals sourceLanguage.Id
             join targetLanguage in dbContext.Languages.AsNoTracking()
                 on languagePair.TargetLanguageId equals targetLanguage.Id
             join partOfSpeech in dbContext.PartsOfSpeech.AsNoTracking()
-                on wordSense.PartOfSpeechId equals partOfSpeech.Id into partOfSpeechJoin
+                on wordLexeme.PartOfSpeechId equals partOfSpeech.Id into partOfSpeechJoin
             from partOfSpeech in partOfSpeechJoin.DefaultIfEmpty()
             where languagePair.UserId == userId
             select new UserMeaningDto(
@@ -174,7 +179,7 @@ public sealed class EfUserVocabularyService(
                 senseTranslation.NormalizedTranslationText,
                 sourceLanguage.Code,
                 targetLanguage.Code,
-                wordSense.PartOfSpeechId,
+                wordLexeme.PartOfSpeechId,
                 partOfSpeech == null ? null : partOfSpeech.Code,
                 partOfSpeech == null ? null : partOfSpeech.Name,
                 userMeaning.LearningStatus,
@@ -190,5 +195,6 @@ public sealed class EfUserVocabularyService(
     private sealed record SenseTranslationContext(
         SenseTranslation SenseTranslation,
         WordSense WordSense,
+        WordLexeme WordLexeme,
         Word Word);
 }

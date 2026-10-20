@@ -24,12 +24,12 @@ public sealed class CollectionTagConfiguration : IEntityTypeConfiguration<Collec
 
         builder.Property(collectionTag => collectionTag.Name)
             .HasColumnName("name")
-            .HasMaxLength(60)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .IsRequired();
 
         builder.Property(collectionTag => collectionTag.NormalizedName)
             .HasColumnName("normalized_name")
-            .HasMaxLength(60)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .IsRequired();
 
         builder.Property(collectionTag => collectionTag.CreatedAtUtc)

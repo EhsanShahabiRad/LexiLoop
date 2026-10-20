@@ -135,21 +135,22 @@ public sealed class UserVocabularyServiceTests
         var languagePair = new UserLanguagePair(UserId, english.Id, german.Id);
 
         var houseWord = new Word("house", english.Id);
-        var houseSense = new WordSense(houseWord, noun.Id);
-        var houseTranslation = new SenseTranslation(houseSense, german.Id, "Haus");
+        var houseLexeme = houseWord.AddLexeme(noun.Id);
+        var houseSense = houseLexeme.AddSense();
+        var houseTranslation = houseSense.AddTranslation(german.Id, "Haus");
         var bookWord = new Word("book", english.Id);
-        var bookSense = new WordSense(bookWord, noun.Id);
-        var bookTranslation = new SenseTranslation(bookSense, german.Id, "Buch");
+        var bookLexeme = bookWord.AddLexeme(noun.Id);
+        var bookSense = bookLexeme.AddSense();
+        var bookTranslation = bookSense.AddTranslation(german.Id, "Buch");
         var reverseWord = new Word("Haus", german.Id);
-        var reverseSense = new WordSense(reverseWord, noun.Id);
-        var reverseTranslation = new SenseTranslation(reverseSense, english.Id, "house");
+        var reverseLexeme = reverseWord.AddLexeme(noun.Id);
+        var reverseSense = reverseLexeme.AddSense();
+        var reverseTranslation = reverseSense.AddTranslation(english.Id, "house");
 
         dbContext.Languages.AddRange(english, german);
         dbContext.PartsOfSpeech.Add(noun);
         dbContext.UserLanguagePairs.Add(languagePair);
         dbContext.Words.AddRange(houseWord, bookWord, reverseWord);
-        dbContext.WordSenses.AddRange(houseSense, bookSense, reverseSense);
-        dbContext.SenseTranslations.AddRange(houseTranslation, bookTranslation, reverseTranslation);
         await dbContext.SaveChangesAsync();
 
         return new VocabularyContext(

@@ -10,35 +10,35 @@ public sealed class ExampleSentenceConfiguration : IEntityTypeConfiguration<Exam
     public void Configure(EntityTypeBuilder<ExampleSentence> builder)
     {
         builder.ToTable("example_sentences");
+        builder.HasKey(example => example.Id);
 
-        builder.HasKey(exampleSentence => exampleSentence.Id);
+        builder.Property(example => example.Id).HasColumnName("id").HasColumnType(EntityConfigurationConstants.Uuid).ValueGeneratedNever();
+        builder.Property(example => example.WordLexemeId).HasColumnName("word_lexeme_id").HasColumnType(EntityConfigurationConstants.Uuid).IsRequired();
+        builder.Property(example => example.SenseId).HasColumnName("sense_id").HasColumnType(EntityConfigurationConstants.Uuid);
+        builder.Property(example => example.SenseTranslationId).HasColumnName("sense_translation_id").HasColumnType(EntityConfigurationConstants.Uuid);
+        builder.Property(example => example.SourceLanguageId).HasColumnName("source_language_id").HasColumnType(EntityConfigurationConstants.Uuid).IsRequired();
+        builder.Property(example => example.SourceSentence).HasColumnName("source_sentence").HasColumnType(EntityConfigurationConstants.Text).IsRequired();
+        builder.Property(example => example.NormalizedSourceSentence).HasColumnName("normalized_source_sentence").HasColumnType(EntityConfigurationConstants.Text).IsRequired();
+        builder.Property(example => example.TargetLanguageId).HasColumnName("target_language_id").HasColumnType(EntityConfigurationConstants.Uuid);
+        builder.Property(example => example.TranslatedSentence).HasColumnName("translated_sentence").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(example => example.NormalizedTranslatedSentence).HasColumnName("normalized_translated_sentence").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(example => example.DifficultyLevel).HasColumnName("difficulty_level").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(example => example.Note).HasColumnName("note").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(example => example.FeaturesJson).HasColumnName("features_json").HasColumnType(EntityConfigurationConstants.Jsonb);
+        builder.Property(example => example.DisplayOrder).HasColumnName("display_order").IsRequired();
+        builder.Property(example => example.SourceId).HasColumnName("source_id").HasColumnType(EntityConfigurationConstants.Uuid);
+        builder.Property(example => example.CreatedAtUtc).HasColumnName("created_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
+        builder.Property(example => example.UpdatedAtUtc).HasColumnName("updated_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
 
-        builder.Property(exampleSentence => exampleSentence.Id).HasColumnName("id").HasColumnType(EntityConfigurationConstants.Uuid).ValueGeneratedNever();
-        builder.Property(exampleSentence => exampleSentence.SenseId).HasColumnName("sense_id").HasColumnType(EntityConfigurationConstants.Uuid).IsRequired();
-        builder.Property(exampleSentence => exampleSentence.SenseTranslationId).HasColumnName("sense_translation_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(exampleSentence => exampleSentence.SourceLanguageId).HasColumnName("source_language_id").HasColumnType(EntityConfigurationConstants.Uuid).IsRequired();
-        builder.Property(exampleSentence => exampleSentence.SourceSentence).HasColumnName("source_sentence").IsRequired();
-        builder.Property(exampleSentence => exampleSentence.NormalizedSourceSentence).HasColumnName("normalized_source_sentence").IsRequired();
-        builder.Property(exampleSentence => exampleSentence.TargetLanguageId).HasColumnName("target_language_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(exampleSentence => exampleSentence.TranslatedSentence).HasColumnName("translated_sentence");
-        builder.Property(exampleSentence => exampleSentence.NormalizedTranslatedSentence).HasColumnName("normalized_translated_sentence");
-        builder.Property(exampleSentence => exampleSentence.DifficultyLevel).HasColumnName("difficulty_level").HasMaxLength(20);
-        builder.Property(exampleSentence => exampleSentence.Note).HasColumnName("note");
-        builder.Property(exampleSentence => exampleSentence.DisplayOrder).HasColumnName("display_order").HasDefaultValue(0).IsRequired();
-        builder.Property(exampleSentence => exampleSentence.SourceId).HasColumnName("source_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(exampleSentence => exampleSentence.ImportBatchId).HasColumnName("import_batch_id").HasColumnType(EntityConfigurationConstants.Uuid);
-        builder.Property(exampleSentence => exampleSentence.SourceExampleId).HasColumnName("source_example_id").HasMaxLength(240);
-        builder.Property(exampleSentence => exampleSentence.CreatedAtUtc).HasColumnName("created_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
-        builder.Property(exampleSentence => exampleSentence.UpdatedAtUtc).HasColumnName("updated_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
+        builder.HasIndex(example => new { example.WordLexemeId, example.DisplayOrder });
+        builder.HasIndex(example => new { example.SenseId, example.NormalizedSourceSentence, example.TargetLanguageId });
+        builder.HasIndex(example => example.SenseTranslationId);
 
-        builder.HasIndex(exampleSentence => new { exampleSentence.SenseId, exampleSentence.NormalizedSourceSentence, exampleSentence.TargetLanguageId });
-        builder.HasIndex(exampleSentence => exampleSentence.SenseTranslationId);
-
-        builder.HasOne<WordSense>().WithMany(sense => sense.ExampleSentences).HasForeignKey(exampleSentence => exampleSentence.SenseId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<SenseTranslation>().WithMany().HasForeignKey(exampleSentence => exampleSentence.SenseTranslationId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<Language>().WithMany().HasForeignKey(exampleSentence => exampleSentence.SourceLanguageId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Language>().WithMany().HasForeignKey(exampleSentence => exampleSentence.TargetLanguageId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<DictionarySource>().WithMany().HasForeignKey(exampleSentence => exampleSentence.SourceId).OnDelete(DeleteBehavior.SetNull);
-        builder.HasOne<DictionaryImportBatch>().WithMany().HasForeignKey(exampleSentence => exampleSentence.ImportBatchId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(example => example.WordLexeme).WithMany(lexeme => lexeme.ExampleSentences).HasForeignKey(example => example.WordLexemeId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<WordSense>().WithMany().HasForeignKey(example => example.SenseId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<SenseTranslation>().WithMany().HasForeignKey(example => example.SenseTranslationId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<Language>().WithMany().HasForeignKey(example => example.SourceLanguageId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Language>().WithMany().HasForeignKey(example => example.TargetLanguageId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<DictionarySource>().WithMany().HasForeignKey(example => example.SourceId).OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -20,31 +20,30 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(user => user.FirebaseUid)
             .HasColumnName("firebase_uid")
-            .HasMaxLength(128)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .IsRequired();
 
         builder.Property(user => user.Email)
             .HasColumnName("email")
-            .HasMaxLength(255)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .IsRequired();
 
         builder.Property(user => user.DisplayName)
             .HasColumnName("display_name")
-            .HasMaxLength(100);
+            .HasColumnType(EntityConfigurationConstants.Text);
 
         builder.Property(user => user.PhotoUrl)
-            .HasColumnName("photo_url");
+            .HasColumnName("photo_url")
+            .HasColumnType(EntityConfigurationConstants.Text);
 
         builder.Property(user => user.IsEmailVerified)
             .HasColumnName("is_email_verified")
-            .HasDefaultValue(false)
             .IsRequired();
 
         builder.Property(user => user.Role)
             .HasColumnName("role")
-            .HasMaxLength(20)
+            .HasColumnType(EntityConfigurationConstants.Text)
             .HasConversion(EnumConversions.UserRoleConverter)
-            .HasDefaultValue(UserRole.User)
             .IsRequired();
 
         builder.Property(user => user.PreferredSourceLanguageId)

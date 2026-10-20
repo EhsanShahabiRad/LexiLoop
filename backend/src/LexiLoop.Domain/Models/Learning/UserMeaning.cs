@@ -14,14 +14,17 @@ public class UserMeaning : AggregateRoot
         UserLanguagePair languagePair,
         SenseTranslation senseTranslation,
         WordSense sense,
+        WordLexeme wordLexeme,
         Word sourceWord)
     {
         ArgumentNullException.ThrowIfNull(languagePair);
         ArgumentNullException.ThrowIfNull(senseTranslation);
         ArgumentNullException.ThrowIfNull(sense);
+        ArgumentNullException.ThrowIfNull(wordLexeme);
         ArgumentNullException.ThrowIfNull(sourceWord);
 
-        sense.EnsureBelongsToWord(sourceWord);
+        wordLexeme.EnsureBelongsToWord(sourceWord);
+        sense.EnsureBelongsToLexeme(wordLexeme);
         senseTranslation.EnsureBelongsToSense(sense);
 
         if (sourceWord.LanguageId != languagePair.SourceLanguageId)
