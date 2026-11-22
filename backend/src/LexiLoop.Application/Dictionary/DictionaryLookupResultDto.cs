@@ -1,9 +1,9 @@
 namespace LexiLoop.Application.Dictionary;
 
 public sealed record DictionaryLookupResultDto(
-    DictionaryWordDto? Word,
+    string QueryText,
     string SourceLanguage,
     string TargetLanguage,
     bool IsCached,
     bool Found,
-    IReadOnlyList<WordSenseDto> Senses);
+    IReadOnlyList<DictionaryLexemeMatchDto> Matches);

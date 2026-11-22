@@ -129,6 +129,214 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.ToTable("collection_tags", (string)null);
                 });
 
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryAiWorkItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_count");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at_utc");
+
+                    b.Property<string>("CompletenessProfileVersion")
+                        .HasColumnType("text")
+                        .HasColumnName("completeness_profile_version");
+
+                    b.Property<Guid?>("ComponentStateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("component_state_id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("LastFailureCode")
+                        .HasColumnType("text")
+                        .HasColumnName("last_failure_code");
+
+                    b.Property<Guid>("LearningLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("learning_language_id");
+
+                    b.Property<DateTime?>("LeaseExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lease_expires_at_utc");
+
+                    b.Property<Guid?>("LeaseToken")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lease_token");
+
+                    b.Property<string>("NormalizedQueryText")
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_query_text");
+
+                    b.Property<string>("OperationKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("operation_key");
+
+                    b.Property<Guid?>("ProviderSourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("provider_source_id");
+
+                    b.Property<Guid?>("QueryLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("query_language_id");
+
+                    b.Property<Guid>("ReferenceLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reference_language_id");
+
+                    b.Property<int?>("RequestedContentRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("requested_content_revision");
+
+                    b.Property<DateTime?>("RetentionExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("retention_expires_at_utc");
+
+                    b.Property<string>("SchemaVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("schema_version");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("stage");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at_utc");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ComponentStateId", "Status");
+
+                    b.HasIndex("OperationKey")
+                        .IsUnique()
+                        .HasFilter("\"status\" IN ('pending', 'in_progress')");
+
+                    b.HasIndex("RetentionExpiresAtUtc");
+
+                    b.HasIndex("Stage", "Status");
+
+                    b.HasIndex("Status", "LeaseExpiresAtUtc");
+
+                    b.ToTable("dictionary_ai_work_items", (string)null, t =>
+                        {
+                            t.HasCheckConstraint("CK_dictionary_ai_work_items_attempt_count_non_negative", "\"attempt_count\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryComponentState", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CompletenessProfileVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("completeness_profile_version");
+
+                    b.Property<string>("ComponentType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("component_type");
+
+                    b.Property<int>("ContentRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("content_revision");
+
+                    b.Property<string>("CoverageStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("coverage_status");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<DateTime?>("LastReviewedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_reviewed_at_utc");
+
+                    b.Property<Guid?>("LastReviewSourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("last_review_source_id");
+
+                    b.Property<DateTime?>("NextReviewAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_review_at_utc");
+
+                    b.Property<Guid?>("ReferenceLanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reference_language_id");
+
+                    b.Property<int?>("ReviewedRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("reviewed_revision");
+
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("review_status");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("WordLexemeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_lexeme_id");
+
+                    b.Property<Guid?>("WordSenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_sense_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoverageStatus", "ReviewStatus");
+
+                    b.HasIndex("NextReviewAtUtc");
+
+                    b.HasIndex("WordLexemeId", "ComponentType")
+                        .IsUnique()
+                        .HasFilter("\"word_sense_id\" IS NULL AND \"reference_language_id\" IS NULL");
+
+                    b.HasIndex("WordSenseId", "ComponentType")
+                        .IsUnique()
+                        .HasFilter("\"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NULL");
+
+                    b.HasIndex("WordSenseId", "ReferenceLanguageId", "ComponentType")
+                        .IsUnique()
+                        .HasFilter("\"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NOT NULL");
+
+                    b.ToTable("dictionary_component_states", (string)null, t =>
+                        {
+                            t.HasCheckConstraint("CK_dictionary_component_states_content_revision_positive", "\"content_revision\" > 0");
+
+                            t.HasCheckConstraint("CK_dictionary_component_states_reviewed_revision_valid", "\"reviewed_revision\" IS NULL OR (\"reviewed_revision\" > 0 AND \"reviewed_revision\" <= \"content_revision\")");
+
+                            t.HasCheckConstraint("CK_dictionary_component_states_valid_scope", "((\"component_type\" IN ('sense_inventory', 'grammar_morphology', 'pronunciations') AND \"word_sense_id\" IS NULL AND \"reference_language_id\" IS NULL) OR (\"component_type\" IN ('translations', 'examples') AND \"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NOT NULL) OR (\"component_type\" = 'lexical_relations' AND \"reference_language_id\" IS NULL))");
+                        });
+                });
+
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionarySource", b =>
                 {
                     b.Property<Guid>("Id")
@@ -863,7 +1071,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WordLexemeId", "CoverageStatus");
 
-                    b.HasIndex("WordLexemeId", "ProfileType");
+                    b.HasIndex("WordLexemeId", "ProfileType")
+                        .IsUnique();
 
                     b.ToTable("word_grammar_profiles", (string)null);
                 });
@@ -923,7 +1132,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WordId", "DisplayOrder");
 
-                    b.HasIndex("WordId", "LexemeKey");
+                    b.HasIndex("LexemeKey")
+                        .IsUnique();
 
                     b.HasIndex("WordId", "PartOfSpeechId", "EntryKind");
 
@@ -996,7 +1206,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WordLexemeId", "DisplayOrder");
 
-                    b.HasIndex("WordLexemeId", "SenseKey");
+                    b.HasIndex("SenseKey")
+                        .IsUnique();
 
                     b.ToTable("word_senses", (string)null);
                 });
@@ -1253,6 +1464,66 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CollectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryAiWorkItem", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionaryComponentState", "ComponentState")
+                        .WithMany()
+                        .HasForeignKey("ComponentStateId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("LearningLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderSourceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("QueryLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("ReferenceLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ComponentState");
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryComponentState", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
+                        .WithMany()
+                        .HasForeignKey("LastReviewSourceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("ReferenceLanguageId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordLexeme", "WordLexeme")
+                        .WithMany("ComponentStates")
+                        .HasForeignKey("WordLexemeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", "WordSense")
+                        .WithMany()
+                        .HasForeignKey("WordSenseId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("WordLexeme");
+
+                    b.Navigation("WordSense");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.ExampleSentence", b =>
@@ -1537,6 +1808,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordLexeme", b =>
                 {
+                    b.Navigation("ComponentStates");
+
                     b.Navigation("ExampleSentences");
 
                     b.Navigation("Forms");

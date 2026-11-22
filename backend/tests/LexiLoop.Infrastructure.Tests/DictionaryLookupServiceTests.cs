@@ -31,8 +31,8 @@ public sealed class DictionaryLookupServiceTests
 
         Assert.False(result.Found);
         Assert.True(result.IsCached);
-        Assert.Null(result.Word);
-        Assert.Empty(result.Senses);
+        Assert.Equal("house", result.QueryText);
+        Assert.Empty(result.Matches);
         Assert.Empty(await dbContext.Words.ToArrayAsync());
         Assert.Empty(await dbContext.WordLexemes.ToArrayAsync());
         Assert.Empty(await dbContext.WordSenses.ToArrayAsync());
@@ -53,7 +53,8 @@ public sealed class DictionaryLookupServiceTests
         var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "fr", "house"));
 
         Assert.True(result.Found);
-        Assert.Empty(Assert.Single(result.Senses).Translations);
+        var returnedSense = Assert.Single(Assert.Single(result.Matches).Lexeme.Senses);
+        Assert.Empty(returnedSense.Translations);
         Assert.Single(await dbContext.SenseTranslations.ToArrayAsync());
     }
 
@@ -71,15 +72,16 @@ public sealed class DictionaryLookupServiceTests
         var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "de", "house"));
 
         Assert.True(result.Found);
-        Assert.Equal("house", result.Word!.NormalizedText);
-        Assert.Equal("Word", result.Word.EntryKind);
-        var returnedSense = Assert.Single(result.Senses);
-        Assert.Equal(context.Noun.Id, returnedSense.PartOfSpeechId);
-        Assert.Equal("Haus", Assert.Single(returnedSense.Translations).TranslationText);
+        var match = Assert.Single(result.Matches);
+        Assert.Equal("headword", match.MatchType);
+        Assert.Equal("house", match.Word.NormalizedText);
+        Assert.Equal("Word", match.Lexeme.EntryKind);
+        Assert.Equal(context.Noun.Id, match.Lexeme.PartOfSpeechId);
+        Assert.Equal("Haus", Assert.Single(Assert.Single(match.Lexeme.Senses).Translations).TranslationText);
     }
 
     [Fact]
-    public async Task Lookup_ReturnsTranslationsAcrossMultipleLexemes()
+    public async Task Lookup_ReturnsDistinctMatchesAcrossMultipleLexemes()
     {
         await using var dbContext = CreateDbContext();
         var context = await SeedBasicsAsync(dbContext);
@@ -95,12 +97,13 @@ public sealed class DictionaryLookupServiceTests
 
         var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("en", "de", "take"));
 
-        Assert.Equal(2, result.Senses.Count);
-        Assert.Equal(2, result.Senses.Sum(sense => sense.Translations.Count));
+        Assert.Equal(2, result.Matches.Count);
+        Assert.Equal(2, result.Matches.Select(match => match.Lexeme.Id).Distinct().Count());
+        Assert.Equal(2, result.Matches.Sum(match => match.Lexeme.Senses.Sum(sense => sense.Translations.Count)));
     }
 
     [Fact]
-    public async Task Lookup_UsesSearchTextButPrefersExactCaseSensitiveIdentity()
+    public async Task Lookup_UsesSearchTextButOrdersExactCaseSensitiveIdentityFirst()
     {
         await using var dbContext = CreateDbContext();
         var context = await SeedBasicsAsync(dbContext);
@@ -113,7 +116,108 @@ public sealed class DictionaryLookupServiceTests
 
         var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("de", "en", "Gut"));
 
-        Assert.Equal(upper.Id, result.Word!.Id);
+        Assert.Equal(2, result.Matches.Count);
+        Assert.Equal(upper.Id, result.Matches[0].Word.Id);
+        Assert.Equal(lower.Id, result.Matches[1].Word.Id);
+    }
+
+    [Fact]
+    public async Task InflectedForm_ReturnsCanonicalWordAndDeduplicatesLexeme()
+    {
+        await using var dbContext = CreateDbContext();
+        var context = await SeedBasicsAsync(dbContext);
+        var word = new Word("gehen", context.German.Id);
+        var lexeme = word.AddLexeme(context.Verb.Id);
+        var preterite = lexeme.AddForm("preterite", "ging", tense: "preterite", displayOrder: 1);
+        var finite = lexeme.AddForm(
+            "finite_verb_form",
+            "ging",
+            tense: "preterite",
+            grammaticalNumber: "singular",
+            displayOrder: 2);
+        lexeme.AddSense().AddTranslation(context.English.Id, "to go");
+        dbContext.Words.Add(word);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("de", "en", "ging"));
+
+        Assert.True(result.Found);
+        var match = Assert.Single(result.Matches);
+        Assert.Equal("inflected_form", match.MatchType);
+        Assert.Equal(word.Id, match.Word.Id);
+        Assert.Equal("gehen", match.Word.NormalizedText);
+        Assert.Equal(lexeme.Id, match.Lexeme.Id);
+        Assert.Equal(2, match.MatchedFormIds.Count);
+        Assert.Contains(preterite.Id, match.MatchedFormIds);
+        Assert.Contains(finite.Id, match.MatchedFormIds);
+        Assert.Equal(2, match.Lexeme.Forms.Count(form => form.FormText == "ging"));
+    }
+
+    [Fact]
+    public async Task SurfaceTextThatIsHeadwordAndInflectedForm_ReturnsBothLexemes()
+    {
+        await using var dbContext = CreateDbContext();
+        var context = await SeedBasicsAsync(dbContext);
+
+        var directWord = new Word("ging", context.German.Id);
+        var directLexeme = directWord.AddLexeme(context.Noun.Id);
+        directLexeme.AddSense().AddTranslation(context.English.Id, "direct entry");
+
+        var canonicalWord = new Word("gehen", context.German.Id);
+        var formLexeme = canonicalWord.AddLexeme(context.Verb.Id);
+        var matchedForm = formLexeme.AddForm("preterite", "ging", tense: "preterite");
+        formLexeme.AddSense().AddTranslation(context.English.Id, "to go");
+
+        dbContext.Words.AddRange(directWord, canonicalWord);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("de", "en", "ging"));
+
+        Assert.Equal(2, result.Matches.Count);
+        Assert.Equal(directLexeme.Id, result.Matches[0].Lexeme.Id);
+        Assert.Equal("headword", result.Matches[0].MatchType);
+        var formMatch = result.Matches.Single(match => match.Lexeme.Id == formLexeme.Id);
+        Assert.Equal("inflected_form", formMatch.MatchType);
+        Assert.Equal(matchedForm.Id, Assert.Single(formMatch.MatchedFormIds));
+    }
+
+    [Fact]
+    public async Task Lookup_ReturnsLexemeOwnedDataOnceAndKeepsSenseExamplesScoped()
+    {
+        await using var dbContext = CreateDbContext();
+        var context = await SeedBasicsAsync(dbContext);
+        var word = new Word("gehen", context.German.Id);
+        var lexeme = word.AddLexeme(context.Verb.Id);
+        var firstSense = lexeme.AddSense(definitionText: "move on foot", displayOrder: 1);
+        firstSense.AddTranslation(context.English.Id, "to walk");
+        var secondSense = lexeme.AddSense(definitionText: "function", displayOrder: 2);
+        secondSense.AddTranslation(context.English.Id, "to work");
+        lexeme.AddForm("preterite", "ging", tense: "preterite");
+        lexeme.AddGrammarProfile("verb", isIrregular: true);
+        lexeme.AddPronunciation("gehen", context.German.Id, ipa: "/geːən/");
+        lexeme.AddExampleSentence(
+            "Gehen hilft.",
+            translatedSentence: "Walking helps.",
+            targetLanguageId: context.English.Id,
+            displayOrder: 1);
+        lexeme.AddExampleSentence(
+            "Ich gehe.",
+            sense: firstSense,
+            translatedSentence: "I walk.",
+            targetLanguageId: context.English.Id,
+            displayOrder: 2);
+        dbContext.Words.Add(word);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).LookupAsync(new DictionaryLookupRequest("de", "en", "gehen"));
+
+        var returnedLexeme = Assert.Single(result.Matches).Lexeme;
+        Assert.Single(returnedLexeme.Forms);
+        Assert.Single(returnedLexeme.GrammarProfiles);
+        Assert.Single(returnedLexeme.Pronunciations);
+        Assert.Single(returnedLexeme.Examples);
+        Assert.Single(returnedLexeme.Senses.Single(sense => sense.Id == firstSense.Id).Examples);
+        Assert.Empty(returnedLexeme.Senses.Single(sense => sense.Id == secondSense.Id).Examples);
     }
 
     [Fact]
@@ -134,7 +238,7 @@ public sealed class DictionaryLookupServiceTests
         var result = await CreateService(dbContext).LookupAsync(
             new DictionaryLookupRequest("en", "de", "house", context.EnglishGermanPair.Id));
 
-        var translations = Assert.Single(result.Senses).Translations;
+        var translations = Assert.Single(Assert.Single(result.Matches).Lexeme.Senses).Translations;
         Assert.True(translations.Single(translation => translation.Id == savedTranslation.Id).IsSaved);
         Assert.False(translations.Single(translation => translation.Id == unsavedTranslation.Id).IsSaved);
     }
@@ -157,7 +261,8 @@ public sealed class DictionaryLookupServiceTests
         var result = await CreateService(dbContext).LookupAsync(
             new DictionaryLookupRequest("en", "de", "house", context.EnglishGermanPair.Id));
 
-        Assert.False(Assert.Single(Assert.Single(result.Senses).Translations).IsSaved);
+        var returnedTranslation = Assert.Single(Assert.Single(Assert.Single(result.Matches).Lexeme.Senses).Translations);
+        Assert.False(returnedTranslation.IsSaved);
     }
 
     private static LexiLoopDbContext CreateDbContext()

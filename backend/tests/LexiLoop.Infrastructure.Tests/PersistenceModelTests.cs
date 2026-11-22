@@ -13,7 +13,7 @@ namespace LexiLoop.Infrastructure.Tests;
 public sealed class PersistenceModelTests
 {
     [Fact]
-    public void DbContext_MapsExactlyTheEighteenDbmlTables()
+    public void DbContext_MapsExactlyTheTwentyDbmlTables()
     {
         using var dbContext = CreateDbContext();
         var mappedTables = dbContext.Model.GetEntityTypes()
@@ -38,6 +38,8 @@ public sealed class PersistenceModelTests
             "example_sentences",
             "pronunciations",
             "lexical_relations",
+            "dictionary_component_states",
+            "dictionary_ai_work_items",
             "user_meanings",
             "collections",
             "collection_tags",
@@ -50,7 +52,7 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
-    public void DbContext_MapsAllSixDbmlEnums()
+    public void DbContext_MapsAllElevenDbmlEnums()
     {
         using var dbContext = CreateDbContext();
 
@@ -60,6 +62,11 @@ public sealed class PersistenceModelTests
         AssertEnumProperty<WordLexeme>(dbContext, nameof(WordLexeme.EntryKind), typeof(LexicalEntryKind));
         AssertEnumProperty<DictionarySource>(dbContext, nameof(DictionarySource.Kind), typeof(DictionarySourceKind));
         AssertEnumProperty<LexicalRelation>(dbContext, nameof(LexicalRelation.ResolutionStatus), typeof(LexicalRelationResolutionStatus));
+        AssertEnumProperty<DictionaryComponentState>(dbContext, nameof(DictionaryComponentState.ComponentType), typeof(DictionaryComponentType));
+        AssertEnumProperty<DictionaryComponentState>(dbContext, nameof(DictionaryComponentState.CoverageStatus), typeof(DictionaryComponentCoverageStatus));
+        AssertEnumProperty<DictionaryComponentState>(dbContext, nameof(DictionaryComponentState.ReviewStatus), typeof(DictionaryComponentReviewStatus));
+        AssertEnumProperty<DictionaryAiWorkItem>(dbContext, nameof(DictionaryAiWorkItem.Stage), typeof(DictionaryAiStage));
+        AssertEnumProperty<DictionaryAiWorkItem>(dbContext, nameof(DictionaryAiWorkItem.Status), typeof(DictionaryAiWorkStatus));
     }
 
     [Fact]
@@ -115,7 +122,7 @@ public sealed class PersistenceModelTests
     {
         using var dbContext = CreateDbContext();
 
-        Assert.Equal(39, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetIndexes().Count()));
+        Assert.Equal(49, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetIndexes().Count()));
 
         AssertUniqueIndex<User>(dbContext, nameof(User.FirebaseUid));
         AssertUniqueIndex<User>(dbContext, nameof(User.Email));
@@ -124,7 +131,30 @@ public sealed class PersistenceModelTests
         AssertUniqueIndex<DictionarySource>(dbContext, nameof(DictionarySource.Name), nameof(DictionarySource.Version));
         AssertUniqueIndex<PartOfSpeech>(dbContext, nameof(PartOfSpeech.Code));
         AssertUniqueIndex<Word>(dbContext, nameof(Word.LanguageId), nameof(Word.NormalizedText));
+        AssertUniqueIndex<WordLexeme>(dbContext, nameof(WordLexeme.LexemeKey));
+        AssertUniqueIndex<WordSense>(dbContext, nameof(WordSense.SenseKey));
         AssertUniqueIndex<SenseTranslation>(dbContext, nameof(SenseTranslation.SenseId), nameof(SenseTranslation.TargetLanguageId), nameof(SenseTranslation.NormalizedTranslationText));
+        AssertUniqueIndex<WordGrammarProfile>(dbContext, nameof(WordGrammarProfile.WordLexemeId), nameof(WordGrammarProfile.ProfileType));
+        AssertFilteredUniqueIndex<DictionaryComponentState>(
+            dbContext,
+            "\"word_sense_id\" IS NULL AND \"reference_language_id\" IS NULL",
+            nameof(DictionaryComponentState.WordLexemeId),
+            nameof(DictionaryComponentState.ComponentType));
+        AssertFilteredUniqueIndex<DictionaryComponentState>(
+            dbContext,
+            "\"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NULL",
+            nameof(DictionaryComponentState.WordSenseId),
+            nameof(DictionaryComponentState.ComponentType));
+        AssertFilteredUniqueIndex<DictionaryComponentState>(
+            dbContext,
+            "\"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NOT NULL",
+            nameof(DictionaryComponentState.WordSenseId),
+            nameof(DictionaryComponentState.ReferenceLanguageId),
+            nameof(DictionaryComponentState.ComponentType));
+        AssertFilteredUniqueIndex<DictionaryAiWorkItem>(
+            dbContext,
+            "\"status\" IN ('pending', 'in_progress')",
+            nameof(DictionaryAiWorkItem.OperationKey));
         AssertUniqueIndex<UserMeaning>(dbContext, nameof(UserMeaning.LanguagePairId), nameof(UserMeaning.SenseTranslationId));
         AssertUniqueIndex<Collection>(dbContext, nameof(Collection.LanguagePairId), nameof(Collection.NormalizedName));
         AssertUniqueIndex<CollectionTag>(dbContext, nameof(CollectionTag.CollectionId), nameof(CollectionTag.NormalizedName));
@@ -132,13 +162,52 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
-    public void DbContext_HasNoFilteredImportIdentityIndexes()
+    public void DbContext_ConfiguresOnlyTheFourApprovedFilteredIndexes()
     {
         using var dbContext = CreateDbContext();
 
-        Assert.DoesNotContain(
-            dbContext.Model.GetEntityTypes().SelectMany(entityType => entityType.GetIndexes()),
-            index => index.GetFilter() is not null);
+        var filteredIndexes = dbContext.Model.GetEntityTypes()
+            .SelectMany(entityType => entityType.GetIndexes())
+            .Where(index => index.GetFilter() is not null)
+            .ToArray();
+
+        Assert.Equal(4, filteredIndexes.Length);
+        Assert.All(filteredIndexes, index => Assert.True(index.IsUnique));
+    }
+
+    [Fact]
+    public void DbContext_MapsApprovedComponentAndWorkItemConstraints()
+    {
+        using var dbContext = CreateDbContext();
+        var model = dbContext.GetService<IDesignTimeModel>().Model;
+
+        var componentChecks = model.FindEntityType(typeof(DictionaryComponentState))!
+            .GetCheckConstraints()
+            .ToDictionary(check => check.Name, check => check.Sql, StringComparer.Ordinal);
+        var workItemChecks = model.FindEntityType(typeof(DictionaryAiWorkItem))!
+            .GetCheckConstraints()
+            .ToDictionary(check => check.Name, check => check.Sql, StringComparer.Ordinal);
+
+        Assert.Equal(3, componentChecks.Count);
+        Assert.Contains("CK_dictionary_component_states_valid_scope", componentChecks.Keys);
+        Assert.Equal(
+            "\"content_revision\" > 0",
+            componentChecks["CK_dictionary_component_states_content_revision_positive"]);
+        Assert.Contains(
+            "\"reviewed_revision\" <= \"content_revision\"",
+            componentChecks["CK_dictionary_component_states_reviewed_revision_valid"]);
+        Assert.Single(workItemChecks);
+        Assert.Equal(
+            "\"attempt_count\" >= 0",
+            workItemChecks["CK_dictionary_ai_work_items_attempt_count_non_negative"]);
+    }
+
+    [Fact]
+    public void DbContext_MapsAllFiftyThreeDbmlRelationships()
+    {
+        using var dbContext = CreateDbContext();
+
+        Assert.Equal(53, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetForeignKeys().Count()));
     }
 
     [Fact]
@@ -218,7 +287,7 @@ public sealed class PersistenceModelTests
         {
             typeof(Word), typeof(WordLexeme), typeof(WordSense), typeof(SenseTranslation), typeof(WordForm),
             typeof(WordGrammarProfile), typeof(ExampleSentence), typeof(Pronunciation), typeof(LexicalRelation),
-            typeof(DictionarySource)
+            typeof(DictionarySource), typeof(DictionaryComponentState), typeof(DictionaryAiWorkItem)
         })
         {
             Assert.Empty(model.FindEntityType(lexicalType)!.GetSeedData());
@@ -245,6 +314,17 @@ public sealed class PersistenceModelTests
     {
         Assert.Contains(dbContext.Model.FindEntityType(typeof(TEntity))!.GetIndexes(), index =>
             index.IsUnique && index.Properties.Select(property => property.Name).SequenceEqual(propertyNames));
+    }
+
+    private static void AssertFilteredUniqueIndex<TEntity>(
+        DbContext dbContext,
+        string filter,
+        params string[] propertyNames)
+    {
+        Assert.Contains(dbContext.Model.FindEntityType(typeof(TEntity))!.GetIndexes(), index =>
+            index.IsUnique
+            && index.GetFilter() == filter
+            && index.Properties.Select(property => property.Name).SequenceEqual(propertyNames));
     }
 
     private static void AssertPropertyHasNoUniqueIndex<TEntity>(DbContext dbContext, string propertyName)

@@ -29,7 +29,7 @@ public sealed class WordGrammarProfileConfiguration : IEntityTypeConfiguration<W
         builder.Property(profile => profile.CreatedAtUtc).HasColumnName("created_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
         builder.Property(profile => profile.UpdatedAtUtc).HasColumnName("updated_at_utc").HasColumnType(EntityConfigurationConstants.TimestampWithTimeZone).IsRequired();
 
-        builder.HasIndex(profile => new { profile.WordLexemeId, profile.ProfileType });
+        builder.HasIndex(profile => new { profile.WordLexemeId, profile.ProfileType }).IsUnique();
         builder.HasIndex(profile => new { profile.WordLexemeId, profile.CoverageStatus });
 
         builder.HasOne(profile => profile.WordLexeme).WithMany(lexeme => lexeme.GrammarProfiles).HasForeignKey(profile => profile.WordLexemeId).OnDelete(DeleteBehavior.Cascade);

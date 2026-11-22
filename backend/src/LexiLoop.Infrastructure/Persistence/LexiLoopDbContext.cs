@@ -38,6 +38,10 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<LexicalRelation> LexicalRelations => Set<LexicalRelation>();
 
+    public DbSet<DictionaryComponentState> DictionaryComponentStates => Set<DictionaryComponentState>();
+
+    public DbSet<DictionaryAiWorkItem> DictionaryAiWorkItems => Set<DictionaryAiWorkItem>();
+
     public DbSet<UserMeaning> UserMeanings => Set<UserMeaning>();
 
     public DbSet<Collection> Collections => Set<Collection>();

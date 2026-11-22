@@ -30,6 +30,7 @@ public sealed class WordLexemeConfiguration : IEntityTypeConfiguration<WordLexem
         builder.HasMany(lexeme => lexeme.ExampleSentences).WithOne(example => example.WordLexeme).HasForeignKey(example => example.WordLexemeId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(lexeme => lexeme.Pronunciations).WithOne(pronunciation => pronunciation.WordLexeme).HasForeignKey(pronunciation => pronunciation.WordLexemeId).OnDelete(DeleteBehavior.Cascade);
         builder.HasMany(lexeme => lexeme.LexicalRelations).WithOne(relation => relation.SourceWordLexeme).HasForeignKey(relation => relation.SourceWordLexemeId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasMany(lexeme => lexeme.ComponentStates).WithOne(state => state.WordLexeme).HasForeignKey(state => state.WordLexemeId).OnDelete(DeleteBehavior.Cascade);
 
         builder.Navigation(lexeme => lexeme.Senses).HasField("_senses").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Navigation(lexeme => lexeme.Forms).HasField("_forms").UsePropertyAccessMode(PropertyAccessMode.Field);
@@ -37,10 +38,11 @@ public sealed class WordLexemeConfiguration : IEntityTypeConfiguration<WordLexem
         builder.Navigation(lexeme => lexeme.ExampleSentences).HasField("_exampleSentences").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Navigation(lexeme => lexeme.Pronunciations).HasField("_pronunciations").UsePropertyAccessMode(PropertyAccessMode.Field);
         builder.Navigation(lexeme => lexeme.LexicalRelations).HasField("_lexicalRelations").UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Navigation(lexeme => lexeme.ComponentStates).HasField("_componentStates").UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasIndex(lexeme => new { lexeme.WordId, lexeme.DisplayOrder });
         builder.HasIndex(lexeme => new { lexeme.WordId, lexeme.PartOfSpeechId, lexeme.EntryKind });
-        builder.HasIndex(lexeme => new { lexeme.WordId, lexeme.LexemeKey });
+        builder.HasIndex(lexeme => lexeme.LexemeKey).IsUnique();
 
         builder.HasOne(lexeme => lexeme.Word).WithMany(word => word.Lexemes).HasForeignKey(lexeme => lexeme.WordId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<PartOfSpeech>().WithMany().HasForeignKey(lexeme => lexeme.PartOfSpeechId).OnDelete(DeleteBehavior.Restrict);
