@@ -16,6 +16,7 @@ Documents/02_LexiLoop_Technical_Architecture.md
 Documents/03_LexiLoop_Development_Workflow.md
 Documents/04_LexiLoop_Active_Development_Log.md
 Documents/05_LexiLoop_Database_Schema.dbml
+Documents/06_LexiLoop_AI_Dictionary_Specification.md
 ```
 
 Use them according to their roles:
@@ -25,29 +26,23 @@ Use them according to their roles:
 - Development Workflow defines the project development process.
 - Active Development Log defines current implementation status and priorities.
 - Database Schema defines the exact database contract.
+- AI Dictionary Specification defines learner-centered AI dictionary behavior, provider-neutral contracts, enrichment stages, quality rules, and part-of-speech completeness profiles.
 
 If these sources conflict, stop and report the conflict. Do not silently choose one or invent a resolution.
 
 ## Protected Project Files
 
-Codex must treat the following six files as read-only:
+The seven canonical project files are this `AGENTS.md` file and the six canonical project documents listed above. They are protected during repository implementation tasks.
 
-```text
-AGENTS.md
-Documents/01_LexiLoop_Product_Vision.md
-Documents/02_LexiLoop_Technical_Architecture.md
-Documents/03_LexiLoop_Development_Workflow.md
-Documents/04_LexiLoop_Active_Development_Log.md
-Documents/05_LexiLoop_Database_Schema.dbml
-```
+Codex must not modify, regenerate, rename, move, or delete these files while implementing backend, frontend, database, migration, importer, provider, or runtime changes.
 
-Codex must not modify, regenerate, rename, move, or delete any of these files.
+Codex may update these files only during an explicitly requested documentation-only synchronization task. Before doing so, Codex must read all canonical documents completely, preserve their Library identities and version history, modify only the documents required for consistency, and perform a cross-document consistency check.
 
-When implementation reveals that one of these files is incomplete, outdated, or inconsistent, Codex must record the mismatch in the mandatory task report and leave the protected file unchanged.
+A documentation-only synchronization task must not modify source code, migrations, database data, importer behavior, dependencies, credentials, or runtime configuration.
 
-No Codex task prompt, generated implementation plan, or task-specific instruction may override this protection. The user maintains these files outside the Codex implementation workflow.
+AGENTS.md itself may be updated only when the user explicitly requests a governance-rule change.
 
-Files created under `Documents/Reports/` are not canonical project documents and are governed by the Mandatory Task Report section.
+When implementation reveals that a canonical document is incomplete, outdated, or inconsistent, Codex must record the mismatch in the mandatory task report and leave the protected file unchanged unless the user starts a separate documentation-only synchronization task.
 
 ## Task Scope and Preflight
 
@@ -141,7 +136,9 @@ Rules:
 - A new `UserLanguagePair` receives a default system collection named `Leitner`.
 - A `SenseTranslation` saved as `UserMeaning` must match the source and target languages of its `UserLanguagePair`.
 - A `CollectionItem` and its `UserMeaning` must belong to the same language pair.
-- Runtime dictionary lookup reads PostgreSQL-backed LexiLoop dictionary data and must not create fake fallback meanings.
+- Dictionary resolution is PostgreSQL-first. An approved AI dictionary provider may be invoked only when no usable canonical result exists for the requested directed language pair.
+- AI-generated dictionary candidates must be validated, normalized, deduplicated, attributed, persisted atomically, and re-read from PostgreSQL before they are returned.
+- AI-assisted dictionary resolution must not create personal vocabulary or learning state implicitly, and failures must not leave partial canonical rows.
 
 ## Database Rules
 
@@ -173,8 +170,10 @@ Rules:
 - Controllers must not call external providers directly.
 - Define provider abstractions in Application.
 - Implement provider-specific behavior in Infrastructure.
-- Keep translation, audio generation, file storage, authentication, and AI exercise generation as separate concerns.
-- Runtime dictionary lookup must remain database-backed unless the user changes the architecture through the canonical documents.
+- Keep AI dictionary resolution, AI exercise generation, audio generation, file storage, authentication, and other provider integrations as separate concerns.
+- OpenAI is an Infrastructure implementation behind an Application abstraction; Domain and Application must not depend on provider-specific response models or SDKs.
+- Provider credentials remain backend-only, and automated tests must use a fake provider rather than require live external access.
+- Runtime dictionary resolution must remain PostgreSQL-first and follow the cache-miss generation boundary defined by the canonical documents.
 
 ## Verification
 

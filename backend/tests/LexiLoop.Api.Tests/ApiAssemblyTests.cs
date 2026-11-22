@@ -19,43 +19,12 @@ public sealed class ApiAssemblyTests
     public async Task DictionaryLookupEndpoint_ReturnsExpectedDto()
     {
         var expected = new DictionaryLookupResultDto(
-            new DictionaryWordDto(
-                Guid.NewGuid(),
-                "house",
-                "house",
-                "en",
-                "Word"),
+            "house",
             "en",
             "de",
             true,
-            true,
-            [
-                new WordSenseDto(
-                    Guid.NewGuid(),
-                    Guid.NewGuid(),
-                    "unknown",
-                    "Unknown",
-                    null,
-                    null,
-                    null,
-                    null,
-                    0,
-                    [
-                        new SenseTranslationDto(
-                            Guid.NewGuid(),
-                            "de",
-                            "Haus",
-                            "haus",
-                            null,
-                            null,
-                            0,
-                            false)
-                    ],
-                    [],
-                    [],
-                    [],
-                    [])
-            ]);
+            false,
+            []);
         var controller = new DictionaryController(new FakeDictionaryLookupService(expected));
 
         var response = await controller.Lookup("en", "de", "house", null, CancellationToken.None);

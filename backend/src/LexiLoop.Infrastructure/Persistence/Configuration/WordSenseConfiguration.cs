@@ -32,7 +32,7 @@ public sealed class WordSenseConfiguration : IEntityTypeConfiguration<WordSense>
         builder.Navigation(sense => sense.Translations).HasField("_translations").UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasIndex(sense => new { sense.WordLexemeId, sense.DisplayOrder });
-        builder.HasIndex(sense => new { sense.WordLexemeId, sense.SenseKey });
+        builder.HasIndex(sense => sense.SenseKey).IsUnique();
 
         builder.HasOne(sense => sense.WordLexeme).WithMany(lexeme => lexeme.Senses).HasForeignKey(sense => sense.WordLexemeId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<Language>().WithMany().HasForeignKey(sense => sense.DefinitionLanguageId).OnDelete(DeleteBehavior.Restrict);

@@ -10,6 +10,7 @@ public class WordLexeme : AggregateRoot
     private readonly List<ExampleSentence> _exampleSentences = [];
     private readonly List<Pronunciation> _pronunciations = [];
     private readonly List<LexicalRelation> _lexicalRelations = [];
+    private readonly List<DictionaryComponentState> _componentStates = [];
 
     private WordLexeme()
     {
@@ -73,6 +74,8 @@ public class WordLexeme : AggregateRoot
     public IReadOnlyCollection<Pronunciation> Pronunciations => _pronunciations.AsReadOnly();
 
     public IReadOnlyCollection<LexicalRelation> LexicalRelations => _lexicalRelations.AsReadOnly();
+
+    public IReadOnlyCollection<DictionaryComponentState> ComponentStates => _componentStates.AsReadOnly();
 
     public DateTime CreatedAtUtc { get; private set; }
 
@@ -280,6 +283,38 @@ public class WordLexeme : AggregateRoot
         _lexicalRelations.Add(relation);
         Touch();
         return relation;
+    }
+
+    public DictionaryComponentState AddComponentState(
+        DictionaryComponentType componentType,
+        DictionaryComponentCoverageStatus coverageStatus,
+        DictionaryComponentReviewStatus reviewStatus,
+        string completenessProfileVersion,
+        WordSense? wordSense = null,
+        Guid? referenceLanguageId = null,
+        int contentRevision = 1,
+        int? reviewedRevision = null,
+        Guid? lastReviewSourceId = null,
+        DateTime? lastReviewedAtUtc = null,
+        DateTime? nextReviewAtUtc = null)
+    {
+        var componentState = new DictionaryComponentState(
+            this,
+            componentType,
+            coverageStatus,
+            reviewStatus,
+            completenessProfileVersion,
+            wordSense,
+            referenceLanguageId,
+            contentRevision,
+            reviewedRevision,
+            lastReviewSourceId,
+            lastReviewedAtUtc,
+            nextReviewAtUtc);
+
+        _componentStates.Add(componentState);
+        Touch();
+        return componentState;
     }
 
     private void Touch()
