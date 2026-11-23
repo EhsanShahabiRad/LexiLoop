@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LexiLoop.Infrastructure.Services;
 
-public sealed class EfDictionaryLookupService(
+public sealed partial class EfDictionaryLookupService(
     LexiLoopDbContext dbContext,
     ICurrentUserService currentUserService) : IDictionaryLookupService
 {

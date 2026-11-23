@@ -1,4 +1,5 @@
 using LexiLoop.Infrastructure.Persistence;
+using LexiLoop.Infrastructure.Dictionary.Ai;
 using LexiLoop.Infrastructure.Services;
 using LexiLoop.Application.Collections;
 using LexiLoop.Application.Common.Interfaces;
@@ -28,11 +29,16 @@ public static class DependencyInjection
                 npgsqlOptions => npgsqlOptions.MigrationsAssembly(typeof(LexiLoopDbContext).Assembly.FullName));
         });
 
+        services.AddOpenAiDictionaryProvider(configuration);
         services.AddSingleton<ICurrentUserService, FakeCurrentUserService>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddScoped<ILanguageQueryService, EfLanguageQueryService>();
         services.AddScoped<IUserLanguagePairService, EfUserLanguagePairService>();
-        services.AddScoped<IDictionaryLookupService, EfDictionaryLookupService>();
+        services.AddScoped<EfDictionaryLookupService>();
+        services.AddScoped<IDictionaryLookupService>(provider => provider.GetRequiredService<EfDictionaryLookupService>());
+        services.AddScoped<IDictionaryResolutionStore>(provider => provider.GetRequiredService<EfDictionaryLookupService>());
+        services.AddSingleton(new DictionaryResolutionPolicy(256, "de-verb-v1"));
+        services.AddScoped<IDictionaryResolutionService, DictionaryResolutionService>();
         services.AddScoped<IUserVocabularyService, EfUserVocabularyService>();
         services.AddScoped<ICollectionService, EfCollectionService>();
 
