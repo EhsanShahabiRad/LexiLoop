@@ -35,6 +35,8 @@ public static class OpenAiDictionaryRegistration
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiPronunciationProvider>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
+        services.AddScoped<IDictionaryCoreCoverageProvider>(provider =>
+            provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiProviderSession>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         return services;

@@ -1,8 +1,11 @@
+using LexiLoop.Application.Dictionary.Ai;
+
 namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
 internal static class OpenAiDictionaryPrompts
 {
-    internal static string For(string stage) => Common + "\n" + (stage switch
+    internal static string For(string stage, string? schemaVersion = null) =>
+        schemaVersion == DictionaryCoreCoverageContract.SchemaVersion ? Common + "\n" + Coverage : Common + "\n" + (stage switch
     {
         "query_resolution" => """
             Classify the query as word, phrase_or_expression, sentence_or_free_text, or invalid.
@@ -68,6 +71,24 @@ internal static class OpenAiDictionaryPrompts
             """,
         _ => throw OpenAiDictionaryPolicy.Reject("unsupported_stage")
     });
+
+    private const string Coverage = """
+        Assess the entire supplied existing German verb sense inventory and its English translations together.
+        This is core coverage only, not full entry completeness, new POS discovery or grammar/relations/IPA.
+        Account for every existing sense and translation reference exactly once as accepted or a correction.
+        Preserve all existing content, including technical/regional/dated senses. Add common contemporary,
+        reflexive and idiomatic senses that are missing. Give every new sense a unique result-local reference
+        distinct from supplied refs, plus a German definition, and attach English translations to that reference.
+        Also add missing common English translations of supplied senses, without creating duplicates.
+        A successfully assessed common inventory may have empty additions. Set assessmentStatus to assessed
+        only if the complete bounded context is accounted for and mandatory core coverage can be assessed.
+        Every covered sense needs a definition/gloss and at least one accepted or new English translation.
+        If coverage cannot be assessed confidently, return uncertain/insufficient_confidence with null data.
+        If another POS/identity is needed, abstain instead of coercing it into this verb or certifying the word.
+        Never replace/delete/merge existing data. Any correction proposal blocks the entire assessment.
+        Optional targetLookup is minimal English identity/atomic forms only, not English senses or enrichment.
+        Do not emit UUIDs, timestamps, normalization, provenance or personal state.
+        """;
 
     private const string Common = """
         You produce only one versioned LexiLoop dictionary candidate stage as strict JSON.
