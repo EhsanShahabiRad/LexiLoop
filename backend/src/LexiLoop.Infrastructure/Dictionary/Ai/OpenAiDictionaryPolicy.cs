@@ -27,7 +27,9 @@ public static class OpenAiDictionaryPolicy
     internal static DictionaryAiComponentLimits ComponentLimits() =>
         new(4096, 64, 256, 32, 128, 8, 8, 16, 262_144);
 
-    public static (TimeSpan Timeout, int MaxOutputTokens) StageLimits(string stage) => stage switch
+    public static (TimeSpan Timeout, int MaxOutputTokens) StageLimits(string stage, string? schemaVersion = null) =>
+        schemaVersion == DictionaryCoreCoverageContract.SchemaVersion
+            ? (TimeSpan.FromSeconds(45), 16_384) : stage switch
     {
         "query_resolution" => (TimeSpan.FromSeconds(10), 2048),
         "sense_inventory" => (TimeSpan.FromSeconds(20), 8192),

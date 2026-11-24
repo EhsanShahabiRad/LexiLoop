@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using LexiLoop.Application.Common.Exceptions;
 using LexiLoop.Application.Common.Interfaces;
+using LexiLoop.Application.Dictionary.Ai;
 using LexiLoop.Domain.Models.Dictionary;
 
 namespace LexiLoop.Application.Dictionary;
@@ -10,11 +11,15 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
     private readonly IDictionaryResolutionStore store;
     private readonly IDateTimeProvider clock;
     private readonly DictionaryResolutionPolicy policy;
+    private readonly IDictionaryAiResolutionFallback? fallback;
+    private readonly IDictionaryCoreCoverageScheduler? coverage;
 
     public DictionaryResolutionService(
         IDictionaryResolutionStore store,
         IDateTimeProvider clock,
-        DictionaryResolutionPolicy policy)
+        DictionaryResolutionPolicy policy,
+        IDictionaryAiResolutionFallback? fallback = null,
+        IDictionaryCoreCoverageScheduler? coverage = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
@@ -27,6 +32,8 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
         this.store = store;
         this.clock = clock;
         this.policy = policy;
+        this.fallback = fallback;
+        this.coverage = coverage;
     }
 
     public async Task<DictionaryResolutionResultDto> ResolveAsync(
@@ -52,6 +59,14 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
                 normalized.LearningLanguage, normalized.ReferenceLanguage,
                 policy.GermanVerbProfileVersion, utcNow), cancellationToken);
             ValidateCanonicalMatches(normalized, matches);
+            if (matches.Count == 0 && fallback is not null)
+            {
+                var generated = await fallback.ResolveAsync(normalized, cancellationToken);
+                ValidateCanonicalMatches(normalized, generated.Matches);
+                await ScheduleCoverageAsync(normalized, generated.Matches, cancellationToken);
+                return generated;
+            }
+            await ScheduleCoverageAsync(normalized, matches, cancellationToken);
             return new(normalized.Text, normalized.QueryLanguage, normalized.LearningLanguage,
                 normalized.ReferenceLanguage, matches.Count == 0 ? "not_found" : "resolved", matches);
         }
@@ -62,6 +77,26 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
         catch (DictionaryResolutionUnavailableException)
         {
             return DictionaryResolutionResultDto.Empty(normalized, "unavailable");
+        }
+    }
+
+    private async Task ScheduleCoverageAsync(DictionaryResolutionRequest request,
+        IReadOnlyList<DictionaryResolutionMatchDto> matches, CancellationToken token)
+    {
+        if (coverage is null || matches.Count == 0)
+        {
+            return;
+        }
+
+        using var bounded = CancellationTokenSource.CreateLinkedTokenSource(token);
+        bounded.CancelAfter(TimeSpan.FromSeconds(2));
+        try
+        {
+            await coverage.ScheduleAsync(request, matches, bounded.Token)
+                .WaitAsync(TimeSpan.FromSeconds(2), token);
+        }
+        catch (Exception) when (!token.IsCancellationRequested)
+        {
         }
     }
 

@@ -4,6 +4,7 @@ using LexiLoop.Infrastructure.Services;
 using LexiLoop.Application.Collections;
 using LexiLoop.Application.Common.Interfaces;
 using LexiLoop.Application.Dictionary;
+using LexiLoop.Application.Dictionary.Ai;
 using LexiLoop.Application.Languages;
 using LexiLoop.Application.UserLanguagePairs;
 using LexiLoop.Application.UserVocabulary;
@@ -30,6 +31,18 @@ public static class DependencyInjection
         });
 
         services.AddOpenAiDictionaryProvider(configuration);
+        services.AddScoped<EfDictionaryAiRuntimeStore>();
+        services.AddScoped<IDictionaryAiRuntimeStore>(provider => provider.GetRequiredService<EfDictionaryAiRuntimeStore>());
+        services.AddScoped<IDictionaryAiWorkAuthorizer>(provider => provider.GetRequiredService<EfDictionaryAiRuntimeStore>());
+        services.AddSingleton(new DictionaryAiRuntimePolicy());
+        services.AddSingleton(new DictionaryCoreCoveragePolicy());
+        services.AddScoped<IDictionaryCoreCoverageStore>(provider => provider.GetRequiredService<EfDictionaryAiRuntimeStore>());
+        services.AddScoped<DictionaryCoreCoverageService>();
+        services.AddScoped<IDictionaryCoreCoverageScheduler>(provider => provider.GetRequiredService<DictionaryCoreCoverageService>());
+        services.AddScoped<IDictionaryCoreCoverageProcessor>(provider => provider.GetRequiredService<DictionaryCoreCoverageService>());
+        services.AddScoped<DictionaryAiCoordinator>();
+        services.AddScoped<IDictionaryAiResolutionFallback>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
+        services.AddScoped<IDictionaryAiEnrichmentService>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddSingleton<ICurrentUserService, FakeCurrentUserService>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddScoped<ILanguageQueryService, EfLanguageQueryService>();

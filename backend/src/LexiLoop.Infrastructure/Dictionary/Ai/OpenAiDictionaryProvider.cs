@@ -9,7 +9,7 @@ public sealed class OpenAiDictionaryProvider :
     IDictionaryAiQueryResolutionProvider, IDictionaryAiSenseInventoryProvider,
     IDictionaryAiTranslationCompletionProvider, IDictionaryAiGrammarProvider,
     IDictionaryAiLexicalRelationsProvider, IDictionaryAiPronunciationProvider,
-    IDictionaryAiProviderSession
+    IDictionaryAiProviderSession, IDictionaryCoreCoverageProvider
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly OpenAiDictionaryTransport transport;
@@ -24,6 +24,7 @@ public sealed class OpenAiDictionaryProvider :
         OpenAiDictionaryPolicy.Languages, OpenAiDictionaryPolicy.PartsOfSpeech);
     private readonly DictionaryAiEnrichmentContract enrichment = new(new(4096, 64, 8, 256, 262144),
         OpenAiDictionaryPolicy.Languages, OpenAiDictionaryPolicy.PartsOfSpeech);
+    private readonly DictionaryCoreCoverageContract coverage = new();
     private readonly DictionaryAiGrammarContract grammar = new(OpenAiDictionaryPolicy.ComponentLimits(),
         OpenAiDictionaryPolicy.Languages, OpenAiDictionaryPolicy.PartsOfSpeech);
     private readonly DictionaryAiLexicalRelationsContract relations = new(OpenAiDictionaryPolicy.ComponentLimits(),
@@ -141,6 +142,17 @@ public sealed class OpenAiDictionaryProvider :
             payload => pronunciation.ReadResponse(request, payload), cancellationToken);
     }
 
+    public Task<DictionaryCoreCoverageResult> AssessAsync(
+        DictionaryCoreCoverageRequest request, CancellationToken cancellationToken = default)
+    {
+        coverage.ValidateRequest(request);
+        return ExecuteAsync<DictionaryCoreCoverageResult>(request,
+            new(request.Stage, request.SchemaVersion, request.CompletenessProfileVersion,
+                request.QueryText, request.QueryLanguage, request.LearningLanguage, request.ReferenceLanguage,
+                request.ExistingData.LexemeRef),
+            payload => coverage.ReadResponse(request, payload), cancellationToken);
+    }
+
     private async Task<TResult> ExecuteAsync<TResult>(
         object request, DictionaryAiWorkScope scope, Func<string, TResult> read,
         CancellationToken cancellationToken)
@@ -168,7 +180,8 @@ public sealed class OpenAiDictionaryProvider :
             }
 
             identity = current;
-            deadline ??= UtcNow.AddSeconds(OpenAiDictionaryPolicy.IsCore(scope.Stage) ? 60 : 180);
+            var assessment = scope.SchemaVersion == DictionaryCoreCoverageContract.SchemaVersion;
+            deadline ??= UtcNow.AddSeconds(assessment ? 180 : OpenAiDictionaryPolicy.IsCore(scope.Stage) ? 60 : 180);
             var permit = await PermitAsync(scope, null, cancellationToken);
             deadline = EffectiveDeadline(permit);
             var schema = OpenAiDictionarySchema.Create<TResult>(scope.Stage, scope.SchemaVersion);
@@ -177,7 +190,7 @@ public sealed class OpenAiDictionaryProvider :
             var countRequest = new JsonObject
             {
                 ["model"] = OpenAiDictionaryPolicy.Model,
-                ["instructions"] = OpenAiDictionaryPrompts.For(scope.Stage),
+                ["instructions"] = OpenAiDictionaryPrompts.For(scope.Stage, scope.SchemaVersion),
                 ["input"] = context.GetRawText(),
                 ["reasoning"] = new JsonObject { ["effort"] = "none" },
                 ["tools"] = new JsonArray(),
@@ -191,7 +204,7 @@ public sealed class OpenAiDictionaryProvider :
                 }
             };
             var generation = (JsonObject)countRequest.DeepClone();
-            var limits = OpenAiDictionaryPolicy.StageLimits(scope.Stage);
+            var limits = OpenAiDictionaryPolicy.StageLimits(scope.Stage, scope.SchemaVersion);
             generation["max_output_tokens"] = limits.MaxOutputTokens;
             generation["store"] = false;
             generation["service_tier"] = "default";
@@ -230,6 +243,11 @@ public sealed class OpenAiDictionaryProvider :
                 OpenAiDictionaryTransport.Reply reply;
                 try
                 {
+                    if (authorizers[0] is IDictionaryAiWorkAttemptRecorder recorder)
+                    {
+                        await recorder.RecordAttemptAsync(scope, permit, cancellationToken);
+                    }
+
                     reply = await SendAsync(scope, permit, "responses", generationBytes, limits.Timeout,
                         cancellationToken);
                     if (reply.Status != HttpStatusCode.OK)
@@ -276,8 +294,8 @@ public sealed class OpenAiDictionaryProvider :
                     lock (usage)
                     {
                         usage.Add(new(permit.WorkItemId, scope.Stage, OpenAiDictionaryPolicy.Model,
-                            OpenAiDictionaryPolicy.PromptVersion, scope.SchemaVersion,
-                            scope.CompletenessProfileVersion, OpenAiDictionaryPolicy.LimitsVersion,
+                            assessment ? DictionaryCoreCoverageContract.PromptVersion : OpenAiDictionaryPolicy.PromptVersion, scope.SchemaVersion,
+                            scope.CompletenessProfileVersion, assessment ? DictionaryCoreCoverageContract.LimitsVersion : OpenAiDictionaryPolicy.LimitsVersion,
                             scope.LexemeRef, attempt + 1,
                             reservation.IsSettled ? reservation.Input : null,
                             reservation.IsSettled ? reservation.Output : null,
