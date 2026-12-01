@@ -7,6 +7,7 @@ public sealed class OpenAiDictionaryCallLimiter
     private readonly Queue<DateTimeOffset> failures = new();
     private readonly TimeProvider clock;
     private int active;
+    private int reserved;
     private DateTimeOffset? openUntil;
     private bool halfOpen;
     private bool disabled;
@@ -16,7 +17,22 @@ public sealed class OpenAiDictionaryCallLimiter
         clock = timeProvider ?? TimeProvider.System;
     }
 
-    internal IDisposable Enter()
+    internal Escrow? ReserveJob()
+    {
+        lock (sync)
+        {
+            var now = clock.GetUtcNow();
+            Trim(calls, now);
+            if (disabled || openUntil is not null && (now < openUntil || halfOpen)
+                || calls.Count + reserved + 3 > 20) return null;
+            reserved += 3;
+            return new Escrow(this);
+        }
+    }
+
+    internal IDisposable Enter() => Enter(null);
+
+    private IDisposable Enter(Escrow? escrow)
     {
         lock (sync)
         {
@@ -33,7 +49,7 @@ public sealed class OpenAiDictionaryCallLimiter
                 throw OpenAiDictionaryPolicy.Reject("circuit_open");
             }
 
-            if (active >= 2 || calls.Count >= 20)
+            if (active >= 2 || calls.Count + (escrow is null ? reserved : 0) >= 20)
             {
                 throw OpenAiDictionaryPolicy.Reject("rate_limit");
             }
@@ -43,6 +59,12 @@ public sealed class OpenAiDictionaryCallLimiter
                 halfOpen = true;
             }
 
+            if (escrow is not null)
+            {
+                if (escrow.Remaining <= 0 || escrow.Disposed) throw OpenAiDictionaryPolicy.Reject("rate_limit");
+                escrow.Remaining--;
+                reserved--;
+            }
             active++;
             calls.Enqueue(now);
             return new Slot(this);
@@ -103,6 +125,35 @@ public sealed class OpenAiDictionaryCallLimiter
         while (entries.TryPeek(out var timestamp) && now - timestamp >= TimeSpan.FromMinutes(1))
         {
             entries.Dequeue();
+        }
+    }
+
+    internal sealed class Escrow(OpenAiDictionaryCallLimiter owner) : IDisposable
+    {
+        internal int Remaining = 3;
+        internal bool Disposed;
+        internal bool ResizeBeforeDispatch(int permissions)
+        {
+            lock (owner.sync)
+            {
+                if (Disposed || permissions is < 3 or > 4) throw OpenAiDictionaryPolicy.Reject("rate_limit");
+                Trim(owner.calls, owner.clock.GetUtcNow());
+                if (owner.calls.Count + owner.reserved + permissions - Remaining > 20) return false;
+                owner.reserved += permissions - Remaining;
+                Remaining = permissions;
+                return true;
+            }
+        }
+        internal IDisposable Enter() => owner.Enter(this);
+        public void Dispose()
+        {
+            lock (owner.sync)
+            {
+                if (Disposed) return;
+                owner.reserved -= Remaining;
+                Remaining = 0;
+                Disposed = true;
+            }
         }
     }
 

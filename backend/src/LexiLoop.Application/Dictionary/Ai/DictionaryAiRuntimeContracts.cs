@@ -1,12 +1,20 @@
 namespace LexiLoop.Application.Dictionary.Ai;
 
-public sealed record DictionaryAiRuntimePolicy(bool Enabled = false);
+public sealed record DictionaryAiRuntimePolicy(bool Enabled = false, string ProtocolVersion = "v1");
 
 public sealed record DictionaryAiStageWork(
     DictionaryAiWorkScope Scope,
     DictionaryAiWorkPermit Permit,
     object Request,
-    Guid? LexemeId);
+    Guid? LexemeId)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public DictionaryAiCoreQualityApproval? CoreQualityApproval { get; private set; }
+
+    public void ApproveCoreQuality(object candidate, DictionaryAiCoreQualityResult verification,
+        string? expectedCandidate = null, string? expectedRequest = null) =>
+        CoreQualityApproval = DictionaryAiCoreQualityContract.Approve(this, candidate, verification, expectedCandidate, expectedRequest);
+}
 
 public interface IDictionaryAiRuntimeStore : IDictionaryAiWorkAuthorizer
 {

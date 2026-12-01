@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class WordSense : AggregateRoot
+public partial class WordSense : AggregateRoot
 {
     private readonly List<SenseTranslation> _translations = [];
 

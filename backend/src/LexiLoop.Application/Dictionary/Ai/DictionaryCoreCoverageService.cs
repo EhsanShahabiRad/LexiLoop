@@ -5,7 +5,8 @@ namespace LexiLoop.Application.Dictionary.Ai;
 public sealed class DictionaryCoreCoverageService(
     IDictionaryCoreCoverageStore store, IDictionaryAiRuntimeStore runtime,
     IDictionaryCoreCoverageProvider provider, IDateTimeProvider clock,
-    DictionaryCoreCoveragePolicy policy) : IDictionaryCoreCoverageScheduler, IDictionaryCoreCoverageProcessor
+    DictionaryCoreCoveragePolicy policy,
+    IDictionaryAiIdentityProvider? identityProvider = null) : IDictionaryCoreCoverageScheduler, IDictionaryCoreCoverageProcessor
 {
     private readonly DictionaryCoreCoverageContract contract = new();
 
@@ -17,6 +18,8 @@ public sealed class DictionaryCoreCoverageService(
             return;
         }
 
+        if (policy.ProtocolVersion is not ("v1" or "v2"))
+            throw new DictionaryAiProviderException("unsupported_schema");
         var ids = matches.Where(match => match.Word.LanguageCode == "de" && match.Lexeme.PartOfSpeechCode == "verb")
             .Select(match => match.Lexeme.Id).Distinct().Take(16).ToArray();
         if (ids.Length > 0)
@@ -32,6 +35,8 @@ public sealed class DictionaryCoreCoverageService(
             return false;
         }
 
+        if (policy.ProtocolVersion is not ("v1" or "v2"))
+            throw new DictionaryAiProviderException("unsupported_schema");
         if (policy.ReviewIntervalMonths is < 1 or > 12)
         {
             throw new InvalidOperationException("The approved coverage review interval must be bounded.");
@@ -50,15 +55,24 @@ public sealed class DictionaryCoreCoverageService(
                 return false;
             }
 
-            var request = (DictionaryCoreCoverageRequest)work.Request;
-            contract.ValidateRequest(request);
+            var identityRequest = work.Request as DictionaryAiIdentityStageRequest;
+            if (identityRequest is null) contract.ValidateRequest((DictionaryCoreCoverageRequest)work.Request);
+            else new DictionaryAiIdentityContract().ValidateRequest(identityRequest);
             if (await runtime.GetPermitAsync(work.Scope, bounded.Token) is null)
             {
                 throw new DictionaryAiProviderException("work_not_owned");
             }
 
-            var result = await provider.AssessAsync(request, bounded.Token);
-            contract.ValidateResult(request, result);
+            var selectedProvider = identityRequest is null ? (object)provider
+                : identityProvider ?? throw new DictionaryAiProviderException("identity_runtime_required");
+            var result = selectedProvider is IDictionaryAiReviewProvider reviewProvider
+                ? (DictionaryCoreCoverageResult)await DictionaryCorrectionExecution.UnwrapAsync(work,
+                    await reviewProvider.ExecuteForReviewAsync(work, bounded.Token), runtime, bounded.Token)
+                : identityRequest is null
+                    ? await provider.AssessAsync((DictionaryCoreCoverageRequest)work.Request, bounded.Token)
+                    : (DictionaryCoreCoverageResult)await identityProvider!.ExecuteAsync(identityRequest, bounded.Token);
+            if (identityRequest is null) contract.ValidateResult((DictionaryCoreCoverageRequest)work.Request, result);
+            else new DictionaryAiIdentityContract().ValidateResult(identityRequest, result);
             if (result.Status != "completed")
             {
                 throw new DictionaryAiProviderException("assessment_incomplete");

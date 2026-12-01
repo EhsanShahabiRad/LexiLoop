@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class Pronunciation : BaseEntity
+public partial class Pronunciation : BaseEntity
 {
     private Pronunciation()
     {

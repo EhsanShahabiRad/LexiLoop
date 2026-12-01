@@ -13,7 +13,7 @@ namespace LexiLoop.Infrastructure.Tests;
 public sealed class PersistenceModelTests
 {
     [Fact]
-    public void DbContext_MapsExactlyTheTwentyDbmlTables()
+    public void DbContext_MapsExactlyTheThirtyDbmlTables()
     {
         using var dbContext = CreateDbContext();
         var mappedTables = dbContext.Model.GetEntityTypes()
@@ -40,6 +40,16 @@ public sealed class PersistenceModelTests
             "lexical_relations",
             "dictionary_component_states",
             "dictionary_ai_work_items",
+            "dictionary_correction_proposals",
+            "dictionary_correction_proposal_revisions",
+            "dictionary_correction_review_revisions",
+            "dictionary_correction_review_events",
+            "dictionary_query_operations",
+            "dictionary_query_pages",
+            "dictionary_query_candidates",
+            "dictionary_query_jobs",
+            "dictionary_query_attempts",
+            "dictionary_query_results",
             "user_meanings",
             "collections",
             "collection_tags",
@@ -52,7 +62,7 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
-    public void DbContext_MapsAllElevenDbmlEnums()
+    public void DbContext_MapsAllTwentyFourDbmlEnums()
     {
         using var dbContext = CreateDbContext();
 
@@ -67,6 +77,19 @@ public sealed class PersistenceModelTests
         AssertEnumProperty<DictionaryComponentState>(dbContext, nameof(DictionaryComponentState.ReviewStatus), typeof(DictionaryComponentReviewStatus));
         AssertEnumProperty<DictionaryAiWorkItem>(dbContext, nameof(DictionaryAiWorkItem.Stage), typeof(DictionaryAiStage));
         AssertEnumProperty<DictionaryAiWorkItem>(dbContext, nameof(DictionaryAiWorkItem.Status), typeof(DictionaryAiWorkStatus));
+        AssertEnumProperty<DictionaryCorrectionProposal>(dbContext, nameof(DictionaryCorrectionProposal.OperationKind), typeof(DictionaryCorrectionOperationKind));
+        AssertEnumProperty<DictionaryCorrectionProposal>(dbContext, nameof(DictionaryCorrectionProposal.Status), typeof(DictionaryCorrectionStatus));
+        AssertEnumProperty<DictionaryCorrectionProposal>(dbContext, nameof(DictionaryCorrectionProposal.StaleReasonCode), typeof(DictionaryCorrectionStaleReason?));
+        AssertEnumProperty<DictionaryCorrectionReviewRevision>(dbContext, nameof(DictionaryCorrectionReviewRevision.ActorKind), typeof(DictionaryCorrectionReviewerKind));
+        AssertEnumProperty<DictionaryCorrectionReviewEvent>(dbContext, nameof(DictionaryCorrectionReviewEvent.Action), typeof(DictionaryCorrectionReviewAction));
+        AssertEnumProperty<DictionaryQueryOperation>(dbContext, nameof(DictionaryQueryOperation.ExecutionState), typeof(DictionaryQueryExecutionState));
+        AssertEnumProperty<DictionaryQueryOperation>(dbContext, nameof(DictionaryQueryOperation.DiscoveryState), typeof(DictionaryQueryDiscoveryState));
+        AssertEnumProperty<DictionaryQueryPage>(dbContext, nameof(DictionaryQueryPage.State), typeof(DictionaryQueryPageState));
+        AssertEnumProperty<DictionaryQueryCandidate>(dbContext, nameof(DictionaryQueryCandidate.State), typeof(DictionaryQueryCandidateState));
+        AssertEnumProperty<DictionaryQueryJob>(dbContext, nameof(DictionaryQueryJob.Purpose), typeof(DictionaryQueryJobPurpose));
+        AssertEnumProperty<DictionaryQueryJob>(dbContext, nameof(DictionaryQueryJob.State), typeof(DictionaryQueryJobState));
+        AssertEnumProperty<DictionaryQueryAttempt>(dbContext, nameof(DictionaryQueryAttempt.RequestKind), typeof(DictionaryQueryRequestKind));
+        AssertEnumProperty<DictionaryQueryAttempt>(dbContext, nameof(DictionaryQueryAttempt.State), typeof(DictionaryQueryAttemptState));
     }
 
     [Fact]
@@ -122,7 +145,8 @@ public sealed class PersistenceModelTests
     {
         using var dbContext = CreateDbContext();
 
-        Assert.Equal(49, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetIndexes().Count()));
+        Assert.Equal(89, dbContext.Model.GetEntityTypes().Sum(entityType =>
+            entityType.GetIndexes().Count() + entityType.GetKeys().Count(key => !key.IsPrimaryKey())));
 
         AssertUniqueIndex<User>(dbContext, nameof(User.FirebaseUid));
         AssertUniqueIndex<User>(dbContext, nameof(User.Email));
@@ -155,6 +179,12 @@ public sealed class PersistenceModelTests
             dbContext,
             "\"status\" IN ('pending', 'in_progress')",
             nameof(DictionaryAiWorkItem.OperationKey));
+        AssertFilteredUniqueIndex<DictionaryCorrectionProposal>(dbContext, "\"status\" IN ('pending','approved')",
+            nameof(DictionaryCorrectionProposal.WordLexemeId), nameof(DictionaryCorrectionProposal.ReferenceLanguageId),
+            nameof(DictionaryCorrectionProposal.OperationKind));
+        AssertUniqueIndex<DictionaryCorrectionProposalRevision>(dbContext,
+            nameof(DictionaryCorrectionProposalRevision.ProposalId), nameof(DictionaryCorrectionProposalRevision.RevisionNumber));
+        AssertUniqueIndex<DictionaryCorrectionProposalRevision>(dbContext, nameof(DictionaryCorrectionProposalRevision.CaptureId));
         AssertUniqueIndex<UserMeaning>(dbContext, nameof(UserMeaning.LanguagePairId), nameof(UserMeaning.SenseTranslationId));
         AssertUniqueIndex<Collection>(dbContext, nameof(Collection.LanguagePairId), nameof(Collection.NormalizedName));
         AssertUniqueIndex<CollectionTag>(dbContext, nameof(CollectionTag.CollectionId), nameof(CollectionTag.NormalizedName));
@@ -162,7 +192,7 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
-    public void DbContext_ConfiguresOnlyTheFourApprovedFilteredIndexes()
+    public void DbContext_ConfiguresOnlyTheThirteenApprovedFilteredIndexes()
     {
         using var dbContext = CreateDbContext();
 
@@ -171,7 +201,7 @@ public sealed class PersistenceModelTests
             .Where(index => index.GetFilter() is not null)
             .ToArray();
 
-        Assert.Equal(4, filteredIndexes.Length);
+        Assert.Equal(13, filteredIndexes.Length);
         Assert.All(filteredIndexes, index => Assert.True(index.IsUnique));
     }
 
@@ -203,11 +233,11 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
-    public void DbContext_MapsAllFiftyThreeDbmlRelationships()
+    public void DbContext_MapsAllSeventyFourDbmlRelationships()
     {
         using var dbContext = CreateDbContext();
 
-        Assert.Equal(53, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetForeignKeys().Count()));
+        Assert.Equal(79, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetForeignKeys().Count()));
     }
 
     [Fact]
@@ -287,7 +317,8 @@ public sealed class PersistenceModelTests
         {
             typeof(Word), typeof(WordLexeme), typeof(WordSense), typeof(SenseTranslation), typeof(WordForm),
             typeof(WordGrammarProfile), typeof(ExampleSentence), typeof(Pronunciation), typeof(LexicalRelation),
-            typeof(DictionarySource), typeof(DictionaryComponentState), typeof(DictionaryAiWorkItem)
+            typeof(DictionarySource), typeof(DictionaryComponentState), typeof(DictionaryAiWorkItem),
+            typeof(DictionaryCorrectionProposal), typeof(DictionaryCorrectionProposalRevision)
         })
         {
             Assert.Empty(model.FindEntityType(lexicalType)!.GetSeedData());

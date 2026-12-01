@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class WordGrammarProfile : BaseEntity
+public partial class WordGrammarProfile : BaseEntity
 {
     private WordGrammarProfile()
     {

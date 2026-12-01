@@ -11,6 +11,13 @@ namespace LexiLoop.Infrastructure.Dictionary.Ai;
 public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverageStore
 {
     private readonly DictionaryCoreCoverageContract coverageContract = new();
+    private bool IdentityCoverage => coveragePolicy?.ProtocolVersion switch
+    {
+        null or "v1" => false, "v2" => true,
+        _ => throw new DictionaryAiProviderException("unsupported_schema")
+    };
+    private string CoverageSchema => IdentityCoverage ? DictionaryAiIdentityContract.CoverageSchema
+        : DictionaryCoreCoverageContract.SchemaVersion;
 
     public Task EnqueueAsync(IReadOnlyList<Guid> lexemeIds, CancellationToken cancellationToken) =>
         RetryCoverageAsync(async () =>
@@ -21,7 +28,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
             var (learning, reference) = await LanguagesAsync(db, cancellationToken);
             var verb = await db.PartsOfSpeech.Where(part => part.Code == "verb").Select(part => part.Id).SingleAsync(cancellationToken);
             var now = clock.UtcNow;
-            if (await db.DictionaryAiWorkItems.CountAsync(item => item.SchemaVersion == DictionaryCoreCoverageContract.SchemaVersion
+            if (await db.DictionaryAiWorkItems.CountAsync(item => CoverageSchemas.Contains(item.SchemaVersion)
                 && item.Status == DictionaryAiWorkStatus.Pending, cancellationToken) >= 100)
             {
                 return false;
@@ -32,15 +39,18 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
                 var lexeme = await CoverageGraphAsync(db, id, reference, cancellationToken);
                 if (lexeme is null || lexeme.Word.LanguageId != learning || lexeme.PartOfSpeechId != verb
                     || !UsableCore(lexeme, reference) || BlockedCore(lexeme, reference)
-                    || FreshCore(lexeme, reference, now))
+                    || FreshCore(lexeme, reference, now) || IdentityCoverage && ReadIdentity(lexeme) is null)
                 {
                     continue;
                 }
 
+                if (await CorrectionAdmissionAsync(db, lexeme.Id, reference, cancellationToken) is not null)
+                    continue;
                 var key = CoverageKey(id);
                 if (await db.DictionaryAiWorkItems.AnyAsync(item => item.OperationKey == key
                     && (item.Status == DictionaryAiWorkStatus.Pending || item.Status == DictionaryAiWorkStatus.InProgress), cancellationToken)
                     || await CoverageConflictAsync(db, id, null, now, cancellationToken)
+                    || await IdentityQueryConflictAsync(db, id, now, cancellationToken)
                     || await db.DictionaryAiWorkItems.AnyAsync(item => item.OperationKey == key
                         && (item.Status == DictionaryAiWorkStatus.Failed || item.Status == DictionaryAiWorkStatus.Cancelled)
                         && item.CompletedAtUtc > now.AddMinutes(-15), cancellationToken))
@@ -52,7 +62,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
                 var anchor = states.Single(state => state.ComponentType == DictionaryComponentType.SenseInventory);
                 db.DictionaryAiWorkItems.Add(DictionaryAiWorkItem.CreateComponentWork(key,
                     DictionaryAiStage.SenseInventory, anchor, learning, reference, anchor.ContentRevision,
-                    DictionaryCoreCoverageContract.SchemaVersion, "de-verb-v1"));
+                    CoverageSchema, "de-verb-v1"));
                 await db.SaveChangesAsync(cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
                 return true;
@@ -76,7 +86,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
             var verb = await db.PartsOfSpeech.Where(part => part.Code == "verb").Select(part => part.Id).SingleAsync(cancellationToken);
             var now = clock.UtcNow;
             var pending = await db.DictionaryAiWorkItems.AsNoTracking().Where(item =>
-                item.SchemaVersion == DictionaryCoreCoverageContract.SchemaVersion
+                item.SchemaVersion == CoverageSchema
                 && (item.Status == DictionaryAiWorkStatus.Pending
                     || item.Status == DictionaryAiWorkStatus.InProgress && item.LeaseExpiresAtUtc <= now))
                 .OrderBy(item => item.CreatedAtUtc).ThenBy(item => item.Id).Take(100).ToArrayAsync(cancellationToken);
@@ -89,14 +99,21 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
                     || item.Stage != DictionaryAiStage.SenseInventory || item.CompletenessProfileVersion != "de-verb-v1"
                     || lexeme.Word.LanguageId != learning || lexeme.PartOfSpeechId != verb
                     || !UsableCore(lexeme, reference) || BlockedCore(lexeme, reference) || FreshCore(lexeme, reference, now)
-                    || item.AttemptCount >= 2)
+                    || item.AttemptCount >= 2 || IdentityCoverage && ReadIdentity(lexeme) is null)
                 {
                     await CloseQueuedCoverageAsync(db, item.Id, now, item.AttemptCount >= 2
                         ? "assessment_attempt_limit" : "assessment_not_eligible", cancellationToken);
                     continue;
                 }
 
-                if (await CoverageConflictAsync(db, lexeme.Id, item.Id, now, cancellationToken))
+                var correctionAdmission = await CorrectionAdmissionAsync(db, lexeme.Id, reference, cancellationToken);
+                if (correctionAdmission is not null)
+                {
+                    await CloseQueuedCoverageAsync(db, item.Id, now, correctionAdmission, cancellationToken);
+                    continue;
+                }
+                if (await CoverageConflictAsync(db, lexeme.Id, item.Id, now, cancellationToken)
+                    || await IdentityQueryConflictAsync(db, lexeme.Id, now, cancellationToken))
                 {
                     continue;
                 }
@@ -123,12 +140,17 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
                         .SetProperty(row => row.LastFailureCode, (string?)null)
                         .SetProperty(row => row.RequestedContentRevision, anchor.ContentRevision)
                         .SetProperty(row => row.UpdatedAtUtc, now), cancellationToken);
-                var scope = new DictionaryAiWorkScope(request.Stage, request.SchemaVersion, "de-verb-v1",
+                object body = IdentityCoverage
+                    ? DictionaryAiIdentityStageRequest.Create(request, ReadIdentity(lexeme)
+                        ?? throw new DictionaryAiProviderException("unsupported_identity")) : request;
+                var scope = new DictionaryAiWorkScope(request.Stage, CoverageSchema, "de-verb-v1",
                     request.QueryText, "de", "de", "en", request.ExistingData.LexemeRef);
-                var work = new DictionaryAiStageWork(scope, new(item.Id, lease, now.AddSeconds(120), deadlineUtc), request, lexeme.Id);
+                var work = new DictionaryAiStageWork(scope, new(item.Id, lease, now.AddSeconds(120), deadlineUtc), body, lexeme.Id);
                 var binding = new Binding(work, CoreStamp(lexeme, reference), [], states.Select(state => state.Id).ToArray())
                 {
-                    CoreReferenceLanguageId = reference
+                    CoreReferenceLanguageId = reference,
+                    IdentitySiblingStamp = IdentityCoverage ? await IdentitySiblingStampAsync(db, lexeme, cancellationToken) : null,
+                    CorrectionBaseSnapshot = await CorrectionBaseAsync(db, work, reference, cancellationToken)
                 };
                 await transaction.CommitAsync(cancellationToken);
                 if (bindings.TryGetValue(item.Id, out var prior))
@@ -148,15 +170,25 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
     public async Task CommitCoverageAsync(DictionaryAiStageWork work, DictionaryCoreCoverageResult result,
         int reviewIntervalMonths, CancellationToken cancellationToken)
     {
-        if (reviewIntervalMonths is < 1 or > 12 || work.Scope.SchemaVersion != DictionaryCoreCoverageContract.SchemaVersion
-            || work.Request is not DictionaryCoreCoverageRequest request
+        var identityRequest = work.Request as DictionaryAiIdentityStageRequest;
+        var request = (identityRequest?.LegacyRequest ?? work.Request) as DictionaryCoreCoverageRequest;
+        if (reviewIntervalMonths is < 1 or > 12 || work.Scope.SchemaVersion != CoverageSchema
+            || request is null
             || !bindings.TryGetValue(work.Permit.WorkItemId, out var binding)
             || !ReferenceEquals(binding.Work, work) || binding.Finished || binding.Committed)
         {
             throw new DictionaryAiProviderException("work_not_owned");
         }
 
-        coverageContract.ValidateResult(request, result);
+        result = (DictionaryCoreCoverageResult)DictionaryAiCoreQualityContract.FreezeForPersistence(work, result);
+        var semantic = result;
+        if (identityRequest is not null)
+        {
+            identityContract.ValidateResult(identityRequest, result);
+            semantic = (DictionaryCoreCoverageResult)DictionaryAiIdentityContract.SemanticResult(result);
+        }
+        coverageContract.ValidateResult(request, semantic);
+        DictionaryAiCoreQualityContract.RequireApproval(work, result);
         if (result.Status != "completed")
         {
             throw new DictionaryAiProviderException("assessment_incomplete");
@@ -174,7 +206,11 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
 
             var (learning, reference) = await LanguagesAsync(db, cancellationToken);
             var lexeme = (await CoverageGraphAsync(db, work.LexemeId!.Value, reference, cancellationToken))!;
-            coverageContract.ValidateResult(BuildCoverageRequest(lexeme, reference), result);
+            if (identityRequest is not null)
+                identityContract.ValidateResult(DictionaryAiIdentityStageRequest.Create(BuildCoverageRequest(lexeme, reference),
+                    ReadIdentity(lexeme) ?? throw new DictionaryAiProviderException("unsupported_identity")), result);
+            coverageContract.ValidateResult(BuildCoverageRequest(lexeme, reference), semantic);
+            DictionaryAiCoreQualityContract.RequireApproval(work, result);
             var source = await SourceAsync(db, work, cancellationToken);
             var data = result.Data!;
             var newReferences = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -192,7 +228,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
                 ? item with { SenseRef = mapped } : item).ToArray();
             await AddTranslationsAsync(db, lexeme, new(
                 DictionaryAiEnrichmentContract.TranslationCompletionSchemaVersion, "translation_completion",
-                "completed", new(data.AcceptedTranslationRefs, translations), [], null), reference, source.Id, cancellationToken);
+                "completed", new(data.AcceptedTranslationRefs, translations), [], null), reference, source.Id, cancellationToken, identityRequest is not null);
             await db.SaveChangesAsync(cancellationToken);
             var states = await EnsureCoverageStatesAsync(db, lexeme, reference, cancellationToken);
             var changedSenses = translations.Select(item => Id(item.SenseRef)).ToHashSet();
@@ -249,7 +285,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
     }
 
     private static Task<WordLexeme?> CoverageGraphAsync(LexiLoopDbContext db, Guid id, Guid reference, CancellationToken token) =>
-        db.WordLexemes.Include(item => item.Word).Include(item => item.Senses)
+        db.WordLexemes.Include(item => item.Word).Include(item => item.GrammarProfiles).Include(item => item.Senses)
             .ThenInclude(sense => sense.Translations.Where(item => item.TargetLanguageId == reference))
             .Include(item => item.ComponentStates.Where(state => state.ComponentType == DictionaryComponentType.SenseInventory
                 || state.ComponentType == DictionaryComponentType.Translations && state.ReferenceLanguageId == reference))
@@ -262,12 +298,32 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
         return new(source.QueryText, "de", "de", "en", "de-verb-v1", source.ExistingData);
     }
 
+    private DictionaryAiIdentityStageRequest BuildQueryCoverageRequest(WordLexeme lexeme, Guid reference,
+        DictionaryAiLexicalIdentity identity, string schema)
+    {
+        var core = BuildCoverageRequest(lexeme, reference);
+        return schema == DictionaryCoreCoverageDiagnosticsContract.SchemaVersion
+            ? DictionaryCoreCoverageDiagnosticsContract.Create(core, identity,
+                lexeme.Senses.OrderBy(item => item.Id).Select(item => new DictionaryCoverageSenseEvidence(
+                    Ref(item.Id, "sense"), DictionarySenseMetadata.Qualifiers(item))).ToArray())
+            : DictionaryAiIdentityStageRequest.Create(core, identity);
+    }
+
     private static async Task<bool> CoverageConflictAsync(LexiLoopDbContext db, Guid lexeme, Guid? excluded,
         DateTime now, CancellationToken token) =>
         await db.DictionaryAiWorkItems.AnyAsync(item => item.Id != excluded && item.ComponentState != null
             && item.ComponentState.WordLexemeId == lexeme
             && (item.Status == DictionaryAiWorkStatus.Pending
                 || item.Status == DictionaryAiWorkStatus.InProgress && item.LeaseExpiresAtUtc > now), token);
+
+    private static Task<bool> IdentityQueryConflictAsync(
+        LexiLoopDbContext db, Guid lexeme, DateTime now, CancellationToken token)
+    {
+        var marker = $":owner:{lexeme:N}:";
+        return db.DictionaryAiWorkItems.AnyAsync(item => item.Stage == DictionaryAiStage.QueryResolution
+            && item.OperationKey.Contains(marker) && (item.Status == DictionaryAiWorkStatus.Pending
+                || item.Status == DictionaryAiWorkStatus.InProgress && item.LeaseExpiresAtUtc > now), token);
+    }
 
     private static bool UsableCore(WordLexeme lexeme, Guid reference) =>
         lexeme.Senses.Any(sense => sense.Translations.Any(item => item.TargetLanguageId == reference
@@ -303,10 +359,12 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
     private static string CoreStamp(WordLexeme lexeme, Guid reference) => JsonSerializer.Serialize(new
     {
         lexeme.WordId, lexeme.Word.Text, lexeme.Word.NormalizedText, lexeme.Word.LanguageId,
-        lexeme.PartOfSpeechId, lexeme.EntryKind,
+        lexeme.PartOfSpeechId, lexeme.EntryKind, lexeme.LexemeKey, lexeme.FeaturesJson,
         Senses = lexeme.Senses.OrderBy(sense => sense.Id).Select(sense => new
         {
             sense.Id, sense.DefinitionLanguageId, sense.DefinitionText, sense.UsageNote, sense.RegisterLabel, sense.DomainLabel,
+            SemanticLabels = DictionarySenseMetadata.Read(sense),
+            SemanticQualifiers = DictionarySenseMetadata.Qualifiers(sense),
             Translations = sense.Translations.Where(item => item.TargetLanguageId == reference).OrderBy(item => item.Id).Select(item => new
             {
                 item.Id, item.TranslationText, item.TargetLanguageId, item.TargetWordId, item.TargetWordLexemeId,
@@ -321,7 +379,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCoreCoverage
         })
     }, Json);
 
-    private static string CoverageKey(Guid id) => $"ai:coverage:v1:de:en:{id:N}:de-verb-v1";
+    private string CoverageKey(Guid id) => $"ai:coverage:{(IdentityCoverage ? "v2" : "v1")}:de:en:{id:N}:de-verb-v1";
 
     private static Task CloseQueuedCoverageAsync(LexiLoopDbContext db, Guid id, DateTime now,
         string failure, CancellationToken token) =>

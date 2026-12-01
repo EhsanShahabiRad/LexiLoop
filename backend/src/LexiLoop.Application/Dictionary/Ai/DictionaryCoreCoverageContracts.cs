@@ -1,6 +1,6 @@
 namespace LexiLoop.Application.Dictionary.Ai;
 
-public sealed record DictionaryCoreCoveragePolicy(bool Enabled = false, int ReviewIntervalMonths = 6);
+public sealed record DictionaryCoreCoveragePolicy(bool Enabled = false, int ReviewIntervalMonths = 6, string ProtocolVersion = "v1");
 
 public sealed record DictionaryCoreCoverageRequest(
     string QueryText, string QueryLanguage, string LearningLanguage, string ReferenceLanguage,

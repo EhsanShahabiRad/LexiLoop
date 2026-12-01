@@ -6,6 +6,10 @@ namespace LexiLoop.Application.Dictionary.Ai;
 public sealed class DictionaryAiPronunciationContract
 {
     public const string SchemaVersion = "lexiloop-ai-pronunciation-v1";
+    public void ValidateReviewedIpa(string ipa)
+    {
+        if (ipa.Length > 256 || !TryIpaIdentity(ipa, out _)) throw Reject("invalid_pronunciation");
+    }
 
     private const string Diacritics = "\u0303\u0306\u0308\u031a\u031c\u031d\u031e\u031f"
         + "\u0320\u0324\u0325\u0329\u032a\u032c\u032f\u0330\u0334\u0339\u033a\u033b";
@@ -91,7 +95,14 @@ public sealed class DictionaryAiPronunciationContract
         return result;
     }
 
-    public void ValidateResult(DictionaryAiPronunciationRequest request, DictionaryAiPronunciationResult result)
+    public void ValidateResult(DictionaryAiPronunciationRequest request, DictionaryAiPronunciationResult result) =>
+        ValidateResultCore(request, result, false);
+
+    public void ValidateReviewResult(DictionaryAiPronunciationRequest request, DictionaryAiPronunciationResult result) =>
+        ValidateResultCore(request, result, true);
+
+    private void ValidateResultCore(DictionaryAiPronunciationRequest request,
+        DictionaryAiPronunciationResult result, bool reviewOnly)
     {
         ValidateRequest(request);
         if (result is null || result.SchemaVersion != SchemaVersion || result.Stage != request.Stage
@@ -169,7 +180,9 @@ public sealed class DictionaryAiPronunciationContract
             }
         }
 
-        if (lexemeIpas.Count == 0)
+        var flaggedLexeme = reviewOnly && result.CorrectionProposals.Any(proposal =>
+            existing[proposal.TargetRef].FormRef is null);
+        if (lexemeIpas.Count == 0 && !flaggedLexeme)
         {
             throw Reject("missing_lexeme_ipa");
         }
