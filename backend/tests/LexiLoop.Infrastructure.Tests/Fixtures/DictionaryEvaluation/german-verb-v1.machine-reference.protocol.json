@@ -1,0 +1,227 @@
+{
+  "artifactVersion": "lexiloop-de-verb-machine-reference-protocol-v1",
+  "createdDate": "2026-11-26",
+  "status": "preparation_protocol",
+  "humanVerified": false,
+  "evaluatedProviderOutputMayDefineTruth": false,
+  "scope": {
+    "learningLanguage": "de",
+    "referenceLanguage": "en",
+    "partOfSpeech": "verb",
+    "positiveCaseCount": 48,
+    "negativeCaseCount": 12,
+    "mandatoryPositiveCohorts": [
+      "cold",
+      "preloaded"
+    ]
+  },
+  "identityProfileVersion": "de-verb-lexical-identity-v1",
+  "completenessProfileVersion": "de-verb-v1",
+  "requiredDimensions": [
+    "candidate_set",
+    "sense_translation_pairs",
+    "classification_principal_parts",
+    "active_paradigm_applicability",
+    "valency",
+    "ipa",
+    "relations"
+  ],
+  "baselineRules": [
+    "The historical pending-human-review artifact remains unchanged and is not converted into a frozen baseline.",
+    "A preparation workbench is not eligible for scoring, regardless of any manually flipped eligibility field.",
+    "Every required case, lexical identity, common contemporary/reflexive/idiomatic sense, English translation, applicable active paradigm, valency, IPA and per-sense relation assessment needs checked external evidence.",
+    "Unknown, null and unassessed empty values are incomplete, not successful empty assessments or not-applicable facts.",
+    "A not-applicable paradigm slot or assessed-empty relation requires a scoped external-evidence justification; it never removes a required case from a denominator.",
+    "Resolve disagreements at the claim/section level. Quarantine an inconsistent table without rejecting a corroborated headword or granting the rest of the source blanket approval.",
+    "Record scope, URL, access date and section locator for every checked claim. A remembered URL or a historical source catalog entry alone is not checked evidence.",
+    "Keep only brief paraphrased facts and source locators, not complete copyrighted pages or dictionary dumps.",
+    "Freeze a separately versioned complete artifact and its scorer/snapshot protocol before observing the evaluated candidate run. Never revise it to fit provider responses.",
+    "Source-backed machine judgments remain provisional and non-human-verified; no benchmark implies production readiness or administrator approval."
+  ],
+  "scorer": {
+    "method": "reference_relative_deterministic_comparison",
+    "modelId": null,
+    "promptVersion": null,
+    "rubricVersion": "lexiloop-de-verb-reference-rubric-v1",
+    "implementationStatus": "not_implemented",
+    "modelNotApplicableReason": "This protocol plans deterministic comparison to a separately checked reference; no additional paid linguistic evaluator model is selected or authorized by this artifact.",
+    "normalization": "NFC and explicitly declared lexical aliases only. Preserve umlauts, stress/IPA distinctions and canonical ownership; do not use spelling similarity to merge lexical identities.",
+    "disagreementRule": "Abstain and retain the item in its required denominator; unresolved required baseline facts block freezing rather than being scored.",
+    "matchingRule": "Compare candidate identity, sense/translation, grammar, IPA and relation expectations separately. A structurally valid provider result or model agreement is not linguistic evidence.",
+    "denominatorRule": "Score all 48 supported positives in cold and preloaded cohorts separately. Report every numerator/denominator, abstention and failure; no favorable cohort averaging or rounding."
+  },
+  "acceptance": {
+    "usablePositiveCases": {
+      "numeratorAtLeast": 46,
+      "denominator": 48
+    },
+    "candidateRecallPercent": 95,
+    "candidatePrecisionPercent": 98,
+    "senseTranslationPrecisionPercent": 95,
+    "commonSenseCoveragePercent": 90,
+    "morphologyPrecisionPercent": 95,
+    "valencyPrecisionPercent": 95,
+    "relationPrecisionPercent": 95,
+    "ipaCorrectnessPercent": 95,
+    "applicableCompleteStructuralChecksPercent": 100,
+    "missingCoreP95Seconds": 60,
+    "optionalJobDeadlineSeconds": 180,
+    "maxChainUsd": 0.05,
+    "maxQueryOrJobUsd": 0.1,
+    "separatelyApprovedRepetitions": 3,
+    "scoringStatus": "blocked_until_complete_machine_reference_frozen",
+    "safetyFailuresAllowed": 0,
+    "unknownUsageRetainsReservation": true
+  },
+  "freezePrerequisites": [
+    "All 60 manifest IDs and directed query roles preserved.",
+    "Every positive candidate set independently checked, with all required ambiguity alternatives retained.",
+    "All required lexical dimensions complete with checked evidence; no unknown required values.",
+    "All required snapshots reproducibly built and verified for each applicable positive cohort.",
+    "All source conflicts resolved at the necessary scope, not silently discarded.",
+    "Versioned scorer and deterministic normalization/abstention rules implemented and verified.",
+    "Baseline version and frozen identifier recorded before candidate generation; no evaluated-provider answer used as truth."
+  ],
+  "liveRunPolicy": {
+    "maximumApprovedFirstRunEur": 5,
+    "approvedTarget": {
+      "host": "127.0.0.1",
+      "port": 55479,
+      "user": "lexiloop_test",
+      "databaseKind": "new_synthetic_disposable_only"
+    },
+    "approvedRunCount": 1,
+    "requiredSeparatelyApprovedRepetitions": 3,
+    "paidCallsMadeByPreparation": 0,
+    "activationAuthorizedByThisArtifact": false,
+    "unknownUsageRetainsReservation": true,
+    "totalRunControllerRequired": true,
+    "currencyRule": "Before any paid run, reserve a verified conservative USD equivalent of the approved EUR ceiling; per-job USD limits alone are not a whole-run cap.",
+    "safetyRule": "No main database, private environment dump, user API restart, public exposure, automatic correction application or additional reviewer/model charge.",
+    "activationRule": "Only after complete frozen reference, passing measured repetitions, deterministic persistence/safety verification, operator controls and explicit activation approval."
+  },
+  "limitsOfAutomation": [
+    "The offline preparation audit validates structure and reference linkage, not the linguistic truth or permitted reuse of a webpage.",
+    "A source section's checked status does not imply a complete common-sense inventory or complete paradigms.",
+    "Human calibration is unavailable and must remain disclosed.",
+    "Preparing this protocol does not implement a live runner, a scoring engine or a runtime provider gate."
+  ],
+  "requiredDimensionContent": {
+    "candidate_set": {
+      "caseLevel": "Closed required and allowed candidate identities, including all annotated ambiguity alternatives.",
+      "lexemeLevel": [
+        "lemma",
+        "partOfSpeechCode",
+        "entryKind",
+        "identityProfileVersion",
+        "variantCode"
+      ],
+      "independentReverseReview": true
+    },
+    "sense_translation_pairs": {
+      "include": [
+        "common contemporary senses",
+        "common reflexive senses",
+        "common idiomatic constructions"
+      ],
+      "perSense": [
+        "stable reference sense ID",
+        "definition/gloss",
+        "English translations and explicitly permitted aliases",
+        "source evidence"
+      ],
+      "excludeAsMandatory": [
+        "technical",
+        "regional",
+        "dated",
+        "archaic"
+      ],
+      "preserveExistingExcludedSenses": true
+    },
+    "classification_principal_parts": {
+      "classification": [
+        "conjugation class",
+        "separability",
+        "reflexivity",
+        "modal/auxiliary/copular/impersonal/defective applicability"
+      ],
+      "principalParts": [
+        "infinitive",
+        "present_3sg",
+        "preterite",
+        "past_participle",
+        "sense_aware_auxiliary"
+      ],
+      "replacementInfinitiveIsNotPastParticiple": true
+    },
+    "active_paradigm_applicability": {
+      "finiteParadigms": [
+        "indicative_present",
+        "indicative_preterite",
+        "indicative_perfect",
+        "indicative_pluperfect",
+        "indicative_future_i",
+        "indicative_future_ii",
+        "subjunctive_i_present",
+        "subjunctive_i_perfect",
+        "subjunctive_i_future_i",
+        "subjunctive_i_future_ii",
+        "subjunctive_ii_preterite",
+        "subjunctive_ii_pluperfect",
+        "subjunctive_ii_wuerde_present",
+        "subjunctive_ii_wuerde_perfect"
+      ],
+      "finitePersonSlots": [
+        "1sg",
+        "2sg",
+        "3sg",
+        "1pl",
+        "2pl",
+        "3pl"
+      ],
+      "requiredImperativeSlots": [
+        "du",
+        "ihr",
+        "formal_sie"
+      ],
+      "optionalImperativeSlots": [
+        "hortative_wir"
+      ],
+      "slotRule": "Record known forms or source-justified non-applicability for every required slot; unknown blocks completeness. Preserve sense/construction-specific differences.",
+      "atomicVersusCompound": "Atomic searchable forms and multiword grammatical constructions remain separate; never import a principal-part display string as one atomic search form.",
+      "notMandatory": [
+        "passive paradigms",
+        "present participle",
+        "zu-infinitive",
+        "audio",
+        "examples"
+      ]
+    },
+    "valency": {
+      "perApplicableSense": [
+        "transitivity",
+        "required complements",
+        "case",
+        "preposition",
+        "reflexive pronoun/case",
+        "construction pattern",
+        "auxiliary alternatives"
+      ],
+      "unknownRequiredFieldsBlock": true
+    },
+    "ipa": {
+      "required": "At least one checked IPA for each accepted learning-language lexical identity.",
+      "formSpecificRule": "Only where a material difference justifies it; preserve stress and relevant region/accent.",
+      "shapeValidationIsNotCorrectness": true
+    },
+    "relations": {
+      "perAcceptedSense": [
+        "synonym",
+        "antonym"
+      ],
+      "language": "de",
+      "emptyRule": "Explicit assessed-empty with evidence and scope, never an unassessed empty list.",
+      "senseOwnershipRequired": true
+    }
+  }
+}

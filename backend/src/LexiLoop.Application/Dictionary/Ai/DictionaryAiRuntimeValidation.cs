@@ -13,10 +13,37 @@ public static class DictionaryAiRuntimeValidation
     private static readonly DictionaryAiPronunciationContract Pronunciation = new(Limits, 256,
         "abcdefghijklmnopqrstuvwxyzæçðøħŋœɑɐɒɔəɛɜɡɣɦɪɫɲɹɾʀʁʃʊʋʌʎʒʔʕ", Languages, Parts);
 
+    private static void RequireCompleted(string status, int corrections)
+    {
+        if (corrections != 0) throw new DictionaryAiProviderException("correction_required");
+        if (status != "completed") throw new DictionaryAiProviderException(status switch
+        {
+            "not_found" => "not_found", "invalid_input" => "invalid_input",
+            "uncertain" => "insufficient_confidence", "refused" => "provider_refusal",
+            _ => "provider_unavailable"
+        });
+    }
+
     public static void Validate(DictionaryAiStageWork work, object result)
     {
         var status = string.Empty;
         var corrections = 0;
+        if (work.Request is DictionaryAiIdentityQueryRequest identityQuery && result is DictionaryAiIdentityQueryResult identityResult)
+        {
+            new DictionaryAiIdentityContract().ValidateResult(identityQuery, identityResult);
+            RequireCompleted(identityResult.Status, identityResult.CorrectionProposals.Count);
+            return;
+        }
+        if (work.Request is DictionaryAiIdentityStageRequest identityStage)
+        {
+            new DictionaryAiIdentityContract().ValidateResult(identityStage, result);
+            using var envelope = System.Text.Json.JsonSerializer.SerializeToDocument(result, result.GetType(),
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+            RequireCompleted(envelope.RootElement.GetProperty("status").GetString()!,
+                envelope.RootElement.GetProperty("correctionProposals").GetArrayLength());
+            return;
+        }
+
         switch (work.Request, result)
         {
             case (DictionaryAiQueryResolutionRequest request, DictionaryAiQueryResolutionResult response):
@@ -59,19 +86,6 @@ public static class DictionaryAiRuntimeValidation
                 throw new DictionaryAiProviderException("invalid_stage_result");
         }
 
-        if (corrections != 0)
-        {
-            throw new DictionaryAiProviderException("correction_required");
-        }
-
-        if (status != "completed")
-        {
-            throw new DictionaryAiProviderException(status switch
-            {
-                "not_found" => "not_found",
-                "invalid_input" => "invalid_input",
-                _ => "provider_unavailable"
-            });
-        }
+        RequireCompleted(status, corrections);
     }
 }

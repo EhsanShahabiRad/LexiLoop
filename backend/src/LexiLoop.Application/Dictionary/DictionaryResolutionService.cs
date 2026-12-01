@@ -13,13 +13,15 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
     private readonly DictionaryResolutionPolicy policy;
     private readonly IDictionaryAiResolutionFallback? fallback;
     private readonly IDictionaryCoreCoverageScheduler? coverage;
+    private readonly IDictionaryQueryOperations? operations;
 
     public DictionaryResolutionService(
         IDictionaryResolutionStore store,
         IDateTimeProvider clock,
         DictionaryResolutionPolicy policy,
         IDictionaryAiResolutionFallback? fallback = null,
-        IDictionaryCoreCoverageScheduler? coverage = null)
+        IDictionaryCoreCoverageScheduler? coverage = null,
+        IDictionaryQueryOperations? operations = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(clock);
@@ -34,6 +36,7 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
         this.policy = policy;
         this.fallback = fallback;
         this.coverage = coverage;
+        this.operations = operations;
     }
 
     public async Task<DictionaryResolutionResultDto> ResolveAsync(
@@ -55,6 +58,9 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
 
         try
         {
+            if (operations is { Enabled: true } && normalized.LearningLanguage == "de" && normalized.ReferenceLanguage == "en")
+                return await ResolveOperationAsync(normalized, utcNow, cancellationToken);
+
             var matches = await store.FindAsync(new(normalized.Text, normalized.QueryLanguage,
                 normalized.LearningLanguage, normalized.ReferenceLanguage,
                 policy.GermanVerbProfileVersion, utcNow), cancellationToken);
@@ -78,6 +84,76 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
         {
             return DictionaryResolutionResultDto.Empty(normalized, "unavailable");
         }
+    }
+
+    private async Task<DictionaryResolutionResultDto> ResolveOperationAsync(
+        DictionaryResolutionRequest request, DateTime requestedAtUtc, CancellationToken token)
+    {
+        using var wait = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var remaining = requestedAtUtc.AddSeconds(60) - clock.UtcNow;
+        if (remaining <= TimeSpan.Zero) return DictionaryResolutionResultDto.Empty(request, "unavailable");
+        wait.CancelAfter(remaining);
+        using var observation = (operations as IDictionaryQueryObservers)?.TryObserve();
+        try
+        {
+            if (operations is IDictionaryQueryObservers && observation is null)
+                throw new DictionaryResolutionUnavailableException();
+            DictionaryQueryStartResult start;
+            using (var admission = CancellationTokenSource.CreateLinkedTokenSource(wait.Token))
+            {
+                admission.CancelAfter(TimeSpan.FromSeconds(2));
+                try
+                {
+                    start = await operations!.StartAsync(request, requestedAtUtc, admission.Token)
+                        .WaitAsync(TimeSpan.FromSeconds(2), wait.Token);
+                }
+                finally { await admission.CancelAsync(); }
+            }
+            ValidateCanonicalMatches(request, start.Matches);
+            if (start.Matches.Count > 0)
+                return new(request.Text, request.QueryLanguage, request.LearningLanguage,
+                    request.ReferenceLanguage, "resolved", start.Matches);
+            if (start.OperationId is null) return DictionaryResolutionResultDto.Empty(request, "unavailable");
+            while (!wait.IsCancellationRequested)
+            {
+                var current = await operations!.ReadAsync(start.OperationId.Value, null, wait.Token);
+                ValidateCanonicalMatches(request, current.Matches);
+                if (current.Matches.Count > 0)
+                    return new(request.Text, request.QueryLanguage, request.LearningLanguage,
+                        request.ReferenceLanguage, "resolved", current.Matches);
+                if (current.Progress?.ExecutionState == "closed" && current.Progress.SafeReasonCode == "invalid_input")
+                    return DictionaryResolutionResultDto.Empty(request, "invalid_input");
+                if (current.Progress?.ExecutionState is "closed" or "suspended"
+                    || current.Status is "unavailable" or "not_found" or "snapshot_stale")
+                    break;
+                await Task.Delay(100, wait.Token);
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
+        catch (Exception exception) when (exception is OperationCanceledException or TimeoutException
+            or DictionaryResolutionUnavailableException or DictionaryAiProviderException)
+        {
+            remaining = requestedAtUtc.AddSeconds(60) - clock.UtcNow;
+            if (remaining > TimeSpan.Zero && !wait.IsCancellationRequested)
+            {
+                using var fallbackRead = CancellationTokenSource.CreateLinkedTokenSource(wait.Token);
+                var fallbackLimit = remaining < TimeSpan.FromSeconds(1) ? remaining : TimeSpan.FromSeconds(1);
+                fallbackRead.CancelAfter(fallbackLimit);
+                try
+                {
+                    var matches = await store.FindAsync(new(request.Text, request.QueryLanguage, request.LearningLanguage,
+                        request.ReferenceLanguage, policy.GermanVerbProfileVersion, clock.UtcNow), fallbackRead.Token)
+                        .WaitAsync(fallbackLimit, fallbackRead.Token);
+                    ValidateCanonicalMatches(request, matches);
+                    if (matches.Count > 0)
+                        return new(request.Text, request.QueryLanguage, request.LearningLanguage,
+                            request.ReferenceLanguage, "resolved", matches);
+                }
+                catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+                catch (TimeoutException) { }
+            }
+        }
+        return DictionaryResolutionResultDto.Empty(request, "unavailable");
     }
 
     private async Task ScheduleCoverageAsync(DictionaryResolutionRequest request,

@@ -265,6 +265,34 @@ public sealed class DictionaryLookupServiceTests
         Assert.False(returnedTranslation.IsSaved);
     }
 
+    [Fact]
+    public async Task ImportedLabelsReachLookupAndResolveWithoutRewritingStoredRows()
+    {
+        await using var db = CreateDbContext();
+        var context = await SeedBasicsAsync(db);
+        var word = new Word("anrufen", context.German.Id);
+        var sense = word.AddLexeme(context.Verb.Id).AddSense(
+            featuresJson: """{"tags":["literary"],"topics":["religion"]}""");
+        sense.AddTranslation(context.English.Id, "to call upon");
+        db.Words.Add(word);
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        var service = CreateService(db);
+        var lookup = await service.LookupAsync(new("de", "en", "anrufen"));
+        var lookupSense = Assert.Single(Assert.Single(lookup.Matches).Lexeme.Senses);
+        Assert.Equal("literary", lookupSense.RegisterLabel);
+        Assert.Equal("religion", lookupSense.DomainLabel);
+        var resolved = await service.FindAsync(new("anrufen", "de", "de", "en", "de-verb-v1", DateTime.UtcNow));
+        var resolvedSense = Assert.Single(Assert.Single(resolved).Lexeme.Senses);
+        Assert.Equal("literary", resolvedSense.RegisterLabel);
+        Assert.Equal("religion", resolvedSense.DomainLabel);
+        var persisted = await db.WordSenses.AsNoTracking().SingleAsync();
+        Assert.Null(persisted.RegisterLabel);
+        Assert.Null(persisted.DomainLabel);
+        Assert.Equal(sense.FeaturesJson, persisted.FeaturesJson);
+        Assert.Empty(db.ChangeTracker.Entries());
+    }
+
     private static LexiLoopDbContext CreateDbContext()
     {
         return new LexiLoopDbContext(new DbContextOptionsBuilder<LexiLoopDbContext>()

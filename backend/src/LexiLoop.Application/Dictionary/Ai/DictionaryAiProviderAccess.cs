@@ -47,6 +47,8 @@ public interface IDictionaryAiProviderSession
 
 public sealed class DictionaryAiProviderException : Exception
 {
+    public DictionaryCoverageFailureDetails? FailureDetails { get; init; }
+
     public DictionaryAiProviderException(string reasonCode)
         : base("Dictionary AI work could not be completed safely.")
     {

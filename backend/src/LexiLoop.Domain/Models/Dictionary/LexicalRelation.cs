@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class LexicalRelation : BaseEntity
+public partial class LexicalRelation : BaseEntity
 {
     private LexicalRelation()
     {

@@ -5,6 +5,7 @@ namespace LexiLoop.Application.Dictionary.Ai;
 public sealed class DictionaryAiGrammarContract
 {
     public const string SchemaVersion = "lexiloop-ai-grammar-morphology-v1";
+    public void ValidateReviewedForm(DictionaryAiAtomicForm form) => ValidateForm(form);
 
     private readonly DictionaryAiComponentContractGuard guard;
 
@@ -42,7 +43,7 @@ public sealed class DictionaryAiGrammarContract
                 throw Reject("invalid_request");
             }
 
-            ValidateForm(form.Form);
+            ValidateExistingForm(form.Form);
         }
 
         long slots = 0;
@@ -107,6 +108,10 @@ public sealed class DictionaryAiGrammarContract
         guard.ValidateAccounting(formRefs.Concat(profileRefs).ToHashSet(StringComparer.Ordinal),
             data.AcceptedFormRefs.Concat(data.AcceptedGrammarProfileRefs).ToArray(),
             result.CorrectionProposals, request.LearningLanguage, "grammar_mismatch", false);
+
+        if (context.Forms.Any(form => data.AcceptedFormRefs.Contains(form.Reference)
+            && !HasSupportedSlotCompletion(form.Form)))
+            throw Reject("correction_required");
 
         var senses = context.Lexeme.Senses.Select(sense => sense.Reference).ToHashSet(StringComparer.Ordinal);
         ValidateProfile(data.Additions, senses);
@@ -243,6 +248,30 @@ public sealed class DictionaryAiGrammarContract
                 throw Reject("invalid_grammar");
             }
         }
+    }
+
+    private void ValidateExistingForm(DictionaryAiAtomicForm form)
+    {
+        if (form is null || !guard.IsText(form.FormText) || !IsIdentifier(form.FormType)
+            || form.Mood is not (null or "indicative" or "subjunctive_i" or "subjunctive_ii" or "imperative")
+            || form.Tense is not (null or "present" or "preterite" or "perfect" or "pluperfect" or "future_i" or "future_ii" or "wuerde_present" or "wuerde_perfect")
+            || form.Person is not (null or "first" or "second" or "third" or "formal")
+            || form.Number is not (null or "singular" or "plural"))
+            throw Reject("invalid_form");
+    }
+
+    private static bool HasSupportedSlotCompletion(DictionaryAiAtomicForm form)
+    {
+        if (form.Mood is null && form.Tense is null && form.Person is null && form.Number is null) return true;
+        // Partial and contradictory imported evidence reaches review unchanged; a contradiction cannot be accepted.
+        foreach (var mood in new[] { "indicative", "subjunctive_i", "subjunctive_ii", "imperative" })
+        foreach (var tense in new[] { "present", "preterite", "perfect", "pluperfect", "future_i", "future_ii", "wuerde_present", "wuerde_perfect" })
+        foreach (var person in new[] { "first", "second", "third", "formal" })
+        foreach (var number in new string?[] { "singular", "plural", null })
+            if ((form.Mood is null || form.Mood == mood) && (form.Tense is null || form.Tense == tense)
+                && (form.Person is null || form.Person == person) && (form.Number is null || form.Number == number)
+                && IsSlot(mood, tense, person, number)) return true;
+        return false;
     }
 
     private void ValidateForm(DictionaryAiAtomicForm form)

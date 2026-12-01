@@ -24,6 +24,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
     private async Task CommitCoreAsync(DictionaryAiStageWork work, object result, CancellationToken cancellationToken)
     {
         DictionaryAiRuntimeValidation.Validate(work, result);
+        result = DictionaryAiCoreQualityContract.FreezeForPersistence(work, result);
         if (!bindings.TryGetValue(work.Permit.WorkItemId, out var binding)
             || !ReferenceEquals(binding.Work, work) || binding.Finished || binding.Committed)
         {
@@ -53,9 +54,21 @@ public sealed partial class EfDictionaryAiRuntimeStore
             ? BuildRequest(request, (await GraphAsync(db, work.LexemeId.Value, cancellationToken))!, work.Scope.Stage, reference)
             : new DictionaryAiQueryResolutionRequest(work.Scope.QueryText, work.Scope.QueryLanguage,
                 "de", "en", "de-verb-v1", []);
+        if (work.Request is DictionaryAiIdentityStageRequest)
+            freshRequest = BuildIdentityRequest(request,
+                (await GraphAsync(db, work.LexemeId!.Value, cancellationToken))!, work.Scope.Stage, reference);
+        else if (work.Request is DictionaryAiIdentityQueryRequest)
+            freshRequest = work.Request;
         DictionaryAiRuntimeValidation.Validate(work with { Request = freshRequest }, result);
+        DictionaryAiCoreQualityContract.RequireApproval(work, result);
         var source = await SourceAsync(db, work, cancellationToken);
-        if (result is DictionaryAiQueryResolutionResult query)
+        IReadOnlyList<(DictionaryAiIdentityCandidate Candidate, Guid Owner)> identityMappings = [];
+        var identityAware = DictionaryAiIdentityContract.IsIdentity(work.Scope.SchemaVersion);
+        if (result is DictionaryAiIdentityQueryResult identityResult)
+        {
+            identityMappings = await CommitIdentitiesAsync(db, identityResult, work, learning, reference, source.Id, cancellationToken);
+        }
+        else if (result is DictionaryAiQueryResolutionResult query)
         {
             foreach (var candidate in query.Data!.Candidates)
             {
@@ -79,11 +92,12 @@ public sealed partial class EfDictionaryAiRuntimeStore
         {
             var lexeme = await GraphAsync(db, work.LexemeId!.Value, cancellationToken)
                 ?? throw new DictionaryAiProviderException("revision_conflict");
-            var additions = result switch
+            var semantic = identityAware ? DictionaryAiIdentityContract.SemanticResult(result) : result;
+            var additions = semantic switch
             {
                 DictionaryAiSenseInventoryResult response => AddSenses(db, lexeme, response, learning, source.Id),
                 DictionaryAiTranslationCompletionResult response => await AddTranslationsAsync(
-                    db, lexeme, response, reference, source.Id, cancellationToken),
+                    db, lexeme, response, reference, source.Id, cancellationToken, identityAware),
                 DictionaryAiGrammarResult response => await AddGrammarAsync(db, lexeme, response, source.Id, cancellationToken),
                 DictionaryAiLexicalRelationsResult response => AddRelations(db, lexeme, response, learning, source.Id),
                 DictionaryAiPronunciationResult response => AddPronunciations(db, lexeme, response, learning, source.Id),
@@ -100,7 +114,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
             };
             var coverage = type is DictionaryComponentType.SenseInventory or DictionaryComponentType.Translations
                 ? DictionaryComponentCoverageStatus.Usable
-                : Complete(result, lexeme) ? DictionaryComponentCoverageStatus.Complete : DictionaryComponentCoverageStatus.Partial;
+                : Complete(semantic, lexeme) ? DictionaryComponentCoverageStatus.Complete : DictionaryComponentCoverageStatus.Partial;
             var now = clock.UtcNow;
             await db.DictionaryComponentStates.Where(state => binding.OwnedStates.Contains(state.Id))
                 .ExecuteUpdateAsync(set => set.SetProperty(state => state.ContentRevision, state => state.ContentRevision + (additions || state.CompletenessProfileVersion != "de-verb-v1" ? 1 : 0))
@@ -122,13 +136,13 @@ public sealed partial class EfDictionaryAiRuntimeStore
             .ExecuteUpdateAsync(set => set.SetProperty(item => item.ProviderSourceId, source.Id), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         binding.Committed = true;
+        foreach (var mapping in identityMappings) identityOwners[mapping.Candidate] = mapping.Owner;
     }
 
     private static async Task<DictionarySource> SourceAsync(LexiLoopDbContext db, DictionaryAiStageWork work, CancellationToken token)
     {
-        var assessment = work.Scope.SchemaVersion == DictionaryCoreCoverageContract.SchemaVersion;
-        var prompt = assessment ? DictionaryCoreCoverageContract.PromptVersion : OpenAiDictionaryPolicy.PromptVersion;
-        var limits = assessment ? DictionaryCoreCoverageContract.LimitsVersion : OpenAiDictionaryPolicy.LimitsVersion;
+        var prompt = OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion);
+        var limits = OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion);
         var version = $"{OpenAiDictionaryPolicy.Model}|{prompt}|{work.Scope.SchemaVersion}|de-verb-v1|{limits}";
         var source = await db.DictionarySources.SingleOrDefaultAsync(item => item.Name == "OpenAI dictionary" && item.Version == version, token);
         if (source is null)
@@ -202,7 +216,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
     }
 
     private async Task<bool> AddTranslationsAsync(LexiLoopDbContext db, WordLexeme lexeme,
-        DictionaryAiTranslationCompletionResult response, Guid language, Guid source, CancellationToken token)
+        DictionaryAiTranslationCompletionResult response, Guid language, Guid source, CancellationToken token, bool identityAware = false)
     {
         var changed = false;
         foreach (var item in response.Data!.NewTranslations)
@@ -218,7 +232,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
             if (item.TargetLookup is not null)
             {
                 var lookup = item.TargetLookup;
-                if (lookup.PartOfSpeechCode is not null)
+                if (lookup.PartOfSpeechCode is not null && !identityAware)
                 {
                     targetLexeme = await EnsureIdentityAsync(db, lookup.Lemma, language, lookup.PartOfSpeechCode, lookup.EntryKind!, source, token);
                     target = targetLexeme.Word;

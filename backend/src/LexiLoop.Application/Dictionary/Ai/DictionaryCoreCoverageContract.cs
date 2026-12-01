@@ -35,7 +35,14 @@ public sealed class DictionaryCoreCoverageContract
         enrichment.ValidateRequest(SenseRequest(request));
     }
 
-    public DictionaryCoreCoverageResult ReadResponse(DictionaryCoreCoverageRequest request, string responseJson)
+    public DictionaryCoreCoverageResult ReadResponse(DictionaryCoreCoverageRequest request, string responseJson) =>
+        ReadResponseCore(request, responseJson, false);
+
+    public DictionaryCoreCoverageResult ReadReviewResponse(DictionaryCoreCoverageRequest request, string responseJson) =>
+        ReadResponseCore(request, responseJson, true);
+
+    private DictionaryCoreCoverageResult ReadResponseCore(
+        DictionaryCoreCoverageRequest request, string responseJson, bool reviewOnly)
     {
         ValidateRequest(request);
         if (string.IsNullOrWhiteSpace(responseJson) || responseJson.Length > 262144)
@@ -49,7 +56,7 @@ public sealed class DictionaryCoreCoverageContract
             UniqueProperties(document.RootElement);
             var result = document.RootElement.Deserialize<DictionaryCoreCoverageResult>(Json)
                 ?? throw Reject("invalid_response");
-            ValidateResult(request, result);
+            ValidateResultCore(request, result, reviewOnly);
             return result;
         }
         catch (JsonException)
@@ -58,7 +65,14 @@ public sealed class DictionaryCoreCoverageContract
         }
     }
 
-    public void ValidateResult(DictionaryCoreCoverageRequest request, DictionaryCoreCoverageResult result)
+    public void ValidateResult(DictionaryCoreCoverageRequest request, DictionaryCoreCoverageResult result) =>
+        ValidateResultCore(request, result, false);
+
+    public void ValidateReviewResult(DictionaryCoreCoverageRequest request, DictionaryCoreCoverageResult result) =>
+        ValidateResultCore(request, result, true);
+
+    private void ValidateResultCore(
+        DictionaryCoreCoverageRequest request, DictionaryCoreCoverageResult result, bool reviewOnly)
     {
         ValidateRequest(request);
         if (result is null || result.SchemaVersion != SchemaVersion || result.Stage != request.Stage
@@ -67,13 +81,14 @@ public sealed class DictionaryCoreCoverageContract
             throw Reject("invalid_response");
         }
 
-        if (result.CorrectionProposals.Count != 0)
+        if (result.CorrectionProposals.Count != 0 && !reviewOnly)
         {
             throw Reject("correction_required");
         }
 
         if (result.Status != "completed")
         {
+            if (result.CorrectionProposals.Count != 0) throw Reject("invalid_response");
             var reason = result.Status switch
             {
                 "invalid_input" => "invalid_stage_input",
@@ -98,9 +113,18 @@ public sealed class DictionaryCoreCoverageContract
             throw Reject("incomplete_assessment");
         }
 
+        var senseReferences = request.ExistingData.Senses.Select(sense => sense.Reference).ToHashSet(StringComparer.Ordinal);
+        var translationReferences = request.ExistingData.Senses.SelectMany(sense => sense.Translations)
+            .Select(translation => translation.Reference).ToHashSet(StringComparer.Ordinal);
+        if (result.CorrectionProposals.Any(proposal => proposal is null
+            || !senseReferences.Contains(proposal.TargetRef) && !translationReferences.Contains(proposal.TargetRef)))
+            throw Reject("invalid_references");
+        var senseCorrections = result.CorrectionProposals.Where(proposal => senseReferences.Contains(proposal.TargetRef)).ToArray();
+        var translationCorrections = result.CorrectionProposals.Where(proposal => translationReferences.Contains(proposal.TargetRef)).ToArray();
+
         enrichment.ValidateResult(SenseRequest(request), new(
             DictionaryAiEnrichmentContract.SenseInventorySchemaVersion, request.Stage, "completed",
-            new(data.AcceptedSenseRefs, data.NewSenses.Select(item => item.Sense).ToArray()), [], null));
+            new(data.AcceptedSenseRefs, data.NewSenses.Select(item => item.Sense).ToArray()), senseCorrections, null));
         var references = request.ExistingData.Senses.SelectMany(sense =>
             sense.Translations.Select(translation => translation.Reference).Prepend(sense.Reference))
             .Append(request.ExistingData.LexemeRef).ToHashSet(StringComparer.Ordinal);
@@ -125,9 +149,11 @@ public sealed class DictionaryCoreCoverageContract
         var translationRequest = new DictionaryAiTranslationCompletionRequest(request.QueryText,
             request.QueryLanguage, "de", "en", request.CompletenessProfileVersion,
             request.ExistingData with { Senses = senses });
-        enrichment.ValidateResult(translationRequest, new(
+        var translationResult = new DictionaryAiTranslationCompletionResult(
             DictionaryAiEnrichmentContract.TranslationCompletionSchemaVersion, "translation_completion", "completed",
-            new(data.AcceptedTranslationRefs, data.NewTranslations), [], null));
+            new(data.AcceptedTranslationRefs, data.NewTranslations), translationCorrections, null);
+        if (reviewOnly) enrichment.ValidateReviewResult(translationRequest, translationResult);
+        else enrichment.ValidateResult(translationRequest, translationResult);
         if (data.NewTranslations.Any(item => item.TargetLookup is not null
             && (item.TargetLookup.Lemma.Length > 256 || item.TargetLookup.Forms.Count > 32)))
         {

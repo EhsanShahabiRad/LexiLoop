@@ -1,0 +1,46 @@
+{
+  "artifactVersion": "lexiloop-de-verb-reverse-capacity-research-v1",
+  "status": "checked_lower_bound_not_a_frozen_linguistic_baseline",
+  "humanVerified": false,
+  "providerOutputUsedAsReference": false,
+  "accessedDateUtc": "2026-11-26",
+  "caseIds": [
+    "R01",
+    "R02",
+    "R03"
+  ],
+  "source": {
+    "url": "https://www.collinsdictionary.com/dictionary/english-german/go",
+    "section": "Intransitive verb, main meaning 1 (proceed/move): ordinary motion, vehicle, aircraft, travel and road/direction readings.",
+    "scope": "Five distinct ordinary verb lemmas form a checked lower bound, not an exhaustive reverse candidate inventory."
+  },
+  "minimumCandidateLemmas": [
+    "gehen",
+    "fahren",
+    "fliegen",
+    "reisen",
+    "führen"
+  ],
+  "model": "gpt-6-luna",
+  "implementedProtocol": "v2",
+  "emptyStoreMinimumWork": {
+    "queryResolutionStages": 1,
+    "senseInventoryStages": 5,
+    "translationCompletionStages": 5,
+    "tokenCountRequests": 11,
+    "generationRequests": 11,
+    "totalHttpRequests": 22
+  },
+  "approvedBounds": {
+    "maximumHttpRequestsPerSlidingMinute": 20,
+    "coreDeadlineSeconds": 60,
+    "maximumStage0Candidates": 16
+  },
+  "finding": "Even the five-candidate lower bound cannot finish every required cold-core stage inside the current 20-call sliding window and 60-second core deadline. This is an optimistic no-retry/no-error lower bound. It does not authorize truncating ambiguity, changing limits, altering acceptance thresholds, claiming a complete reference or dispatching paid requests.",
+  "additionalDeterministicFindings": [
+    "A preloaded usable spelling owner does not by itself resolve a missing homograph sibling.",
+    "The current canonical store does not match a reflexive display query against its bare verb lemma; no multiword atomic form was inserted to hide this."
+  ],
+  "liveCalls": 0
+}
+

@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class DictionaryComponentState : BaseEntity
+public partial class DictionaryComponentState : BaseEntity
 {
     private DictionaryComponentState()
     {

@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class WordForm : BaseEntity
+public partial class WordForm : BaseEntity
 {
     private WordForm()
     {

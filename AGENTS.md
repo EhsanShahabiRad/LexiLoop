@@ -136,7 +136,7 @@ Rules:
 - A new `UserLanguagePair` receives a default system collection named `Leitner`.
 - A `SenseTranslation` saved as `UserMeaning` must match the source and target languages of its `UserLanguagePair`.
 - A `CollectionItem` and its `UserMeaning` must belong to the same language pair.
-- Dictionary resolution is PostgreSQL-first. An approved AI dictionary provider may be invoked for missing usable canonical core data or for a separately approved, eligibility-based background core-coverage assessment of an existing result. A canonical hit does not authorize an unconditional provider call; fresh assessment state must be reused and usable data must return without waiting for optional assessment.
+- Dictionary resolution is PostgreSQL-first. An approved AI dictionary provider may be invoked for missing usable canonical core data, for a separately approved eligibility-based background core-coverage assessment of an existing owner, or for a separately approved eligibility-based background query-discovery operation under its versioned bounded policy. A canonical hit alone never authorizes an unconditional provider call. Fresh current-context owner assessment and query-discovery state must be reused independently, and usable canonical data must return without waiting for either background operation.
 - AI-generated dictionary candidates must be validated, normalized, deduplicated, attributed, persisted atomically, and re-read from PostgreSQL before they are returned.
 - AI-assisted dictionary resolution must not create personal vocabulary or learning state implicitly, and failures must not leave partial canonical rows.
 
@@ -173,7 +173,7 @@ Rules:
 - Keep AI dictionary resolution, AI exercise generation, audio generation, file storage, authentication, and other provider integrations as separate concerns.
 - OpenAI is an Infrastructure implementation behind an Application abstraction; Domain and Application must not depend on provider-specific response models or SDKs.
 - Provider credentials remain backend-only, and automated tests must use a fake provider rather than require live external access.
-- Runtime dictionary resolution must remain PostgreSQL-first and follow the canonical documents' separate boundaries for missing-core generation and eligibility-based background core-coverage assessment. Assessment approval does not activate a provider, authorize automatic corrections, or expand approved language/POS scope.
+- Runtime dictionary resolution must remain PostgreSQL-first and follow the canonical documents' distinct boundaries for missing-core generation, eligibility-based owner core-coverage assessment and separately approved eligibility-based query discovery. Those approvals do not activate a provider, authorize automatic corrections, broaden approved language/POS scope or waive provider, cost, safety and evaluation gates.
 
 ## Verification
 

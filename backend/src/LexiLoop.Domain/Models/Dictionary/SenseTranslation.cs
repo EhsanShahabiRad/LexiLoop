@@ -2,7 +2,7 @@ using LexiLoop.Domain.Models.Common;
 
 namespace LexiLoop.Domain.Models.Dictionary;
 
-public class SenseTranslation : AggregateRoot
+public partial class SenseTranslation : AggregateRoot
 {
     private SenseTranslation()
     {

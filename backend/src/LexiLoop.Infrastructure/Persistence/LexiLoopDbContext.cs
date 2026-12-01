@@ -42,6 +42,24 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<DictionaryAiWorkItem> DictionaryAiWorkItems => Set<DictionaryAiWorkItem>();
 
+    public DbSet<DictionaryCorrectionProposal> DictionaryCorrectionProposals => Set<DictionaryCorrectionProposal>();
+
+    public DbSet<DictionaryCorrectionProposalRevision> DictionaryCorrectionProposalRevisions => Set<DictionaryCorrectionProposalRevision>();
+    public DbSet<DictionaryCorrectionReviewRevision> DictionaryCorrectionReviewRevisions => Set<DictionaryCorrectionReviewRevision>();
+    public DbSet<DictionaryCorrectionReviewEvent> DictionaryCorrectionReviewEvents => Set<DictionaryCorrectionReviewEvent>();
+
+    public DbSet<DictionaryQueryOperation> DictionaryQueryOperations => Set<DictionaryQueryOperation>();
+
+    public DbSet<DictionaryQueryPage> DictionaryQueryPages => Set<DictionaryQueryPage>();
+
+    public DbSet<DictionaryQueryCandidate> DictionaryQueryCandidates => Set<DictionaryQueryCandidate>();
+
+    public DbSet<DictionaryQueryJob> DictionaryQueryJobs => Set<DictionaryQueryJob>();
+
+    public DbSet<DictionaryQueryAttempt> DictionaryQueryAttempts => Set<DictionaryQueryAttempt>();
+
+    public DbSet<DictionaryQueryResult> DictionaryQueryResults => Set<DictionaryQueryResult>();
+
     public DbSet<UserMeaning> UserMeanings => Set<UserMeaning>();
 
     public DbSet<Collection> Collections => Set<Collection>();

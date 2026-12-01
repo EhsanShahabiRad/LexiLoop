@@ -13,6 +13,14 @@ public sealed class OpenAiDictionaryProviderTests
     public async Task All_six_stages_use_matching_counted_strict_schemas_and_preserve_handoffs()
     {
         using var rig = new OpenAiDictionaryTestRig();
+        rig.Respond = async (call, _) =>
+        {
+            using var reply = rig.DefaultReply(call);
+            if (call.IsCount) return Reply(await reply.Content.ReadAsStringAsync());
+            var envelope = JsonNode.Parse(await reply.Content.ReadAsStringAsync())!;
+            envelope["text"] = JsonNode.Parse(call.Body)!["text"]!.DeepClone();
+            return Reply(envelope.ToJsonString());
+        };
         var batch = rig.Fixture;
         var before = Json(batch);
         var actual = batch with
@@ -250,11 +258,18 @@ public sealed class OpenAiDictionaryProviderTests
         public Microsoft.Extensions.Primitives.IChangeToken GetReloadToken() => throw new NotSupportedException();
     }
 
-    private static void AssertMatches(JsonNode schema, JsonNode? value)
+    private static void AssertMatches(JsonNode schema, JsonNode? value, JsonNode? root = null)
     {
+        root ??= schema;
+        if (schema["$ref"] is { } reference)
+        {
+            Assert.StartsWith("#/$defs/", reference.GetValue<string>());
+            AssertMatches(root["$defs"]![reference.GetValue<string>()["#/$defs/".Length..]]!, value, root);
+            return;
+        }
         if (schema["anyOf"] is JsonArray choices)
         {
-            AssertMatches(choices[value is null ? 1 : 0]!, value);
+            AssertMatches(choices[value is null ? 1 : 0]!, value, root);
             return;
         }
 
@@ -273,7 +288,7 @@ public sealed class OpenAiDictionaryProviderTests
             foreach (var property in properties)
             {
                 Assert.True(value.AsObject().ContainsKey(property.Key));
-                AssertMatches(property.Value!, value[property.Key]);
+                AssertMatches(property.Value!, value[property.Key], root);
             }
         }
         else if (type == "array")
@@ -282,7 +297,7 @@ public sealed class OpenAiDictionaryProviderTests
                 schema["maxItems"]!.GetValue<int>());
             foreach (var item in value.AsArray())
             {
-                AssertMatches(schema["items"]!, item);
+                AssertMatches(schema["items"]!, item, root);
             }
         }
         else if (type == "string")
@@ -296,13 +311,20 @@ public sealed class OpenAiDictionaryProviderTests
         }
     }
 
-    private static void AssertClosed(JsonNode node)
+    private static void AssertClosed(JsonNode node, JsonNode? root = null)
     {
+        root ??= node;
+        if (node["$ref"] is { } reference)
+        {
+            Assert.StartsWith("#/$defs/", reference.GetValue<string>());
+            AssertClosed(root["$defs"]![reference.GetValue<string>()["#/$defs/".Length..]]!, root);
+            return;
+        }
         if (node["anyOf"] is JsonArray options)
         {
             foreach (var option in options)
             {
-                AssertClosed(option!);
+                AssertClosed(option!, root);
             }
 
             return;
@@ -316,14 +338,14 @@ public sealed class OpenAiDictionaryProviderTests
                 node["required"]!.AsArray().Select(item => item!.GetValue<string>()).Order());
             foreach (var property in properties)
             {
-                AssertClosed(property.Value!);
+                AssertClosed(property.Value!, root);
             }
         }
 
         if (node["type"]?.GetValue<string>() == "array")
         {
             Assert.NotNull(node["maxItems"]);
-            AssertClosed(node["items"]!);
+            AssertClosed(node["items"]!, root);
         }
     }
 }

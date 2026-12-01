@@ -3,10 +3,10 @@ using LexiLoop.Application.Dictionary.Ai;
 namespace LexiLoop.Api.BackgroundServices;
 
 public sealed class DictionaryCoreCoverageWorker(
-    IServiceScopeFactory scopes, DictionaryCoreCoveragePolicy policy) : BackgroundService
+    IServiceScopeFactory scopes, DictionaryCoreCoveragePolicy policy, DictionaryQueryRuntimePolicy? queryPolicy = null) : BackgroundService
 {
     protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        policy.Enabled ? Task.WhenAll(RunAsync(stoppingToken), RunAsync(stoppingToken)) : Task.CompletedTask;
+        (policy.Enabled || queryPolicy?.Enabled == true) ? Task.WhenAll(RunAsync(stoppingToken), RunAsync(stoppingToken)) : Task.CompletedTask;
 
     private async Task RunAsync(CancellationToken token)
     {
@@ -16,8 +16,9 @@ public sealed class DictionaryCoreCoverageWorker(
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
-                processed = await scope.ServiceProvider.GetRequiredService<IDictionaryCoreCoverageProcessor>()
-                    .ProcessNextAsync(token);
+                processed = queryPolicy?.Enabled == true
+                    ? await scope.ServiceProvider.GetRequiredService<IDictionaryQueryProcessor>().ProcessNextAsync(token)
+                    : await scope.ServiceProvider.GetRequiredService<IDictionaryCoreCoverageProcessor>().ProcessNextAsync(token);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {

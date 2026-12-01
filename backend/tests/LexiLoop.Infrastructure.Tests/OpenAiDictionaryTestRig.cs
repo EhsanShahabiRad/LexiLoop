@@ -18,6 +18,7 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
     internal readonly OpenAiDictionaryProvider Provider;
     internal readonly List<CapturedRequest> Calls = [];
     internal Func<CapturedRequest, CancellationToken, Task<HttpResponseMessage>>? Respond;
+    internal Func<CapturedRequest, CancellationToken, Task<HttpResponseMessage>>? QualityRespond;
     internal Func<string?> Credential;
     internal int CredentialReads;
     private readonly OpenAiDictionaryTransport transport;
@@ -46,7 +47,25 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
             Calls.Add(captured);
         }
 
+        if (captured.IsQuality)
+            return QualityRespond is null ? DefaultQualityReply(captured) : await QualityRespond(captured, token);
         return Respond is null ? DefaultReply(captured) : await Respond(captured, token);
+    }
+
+    internal async Task<DictionaryAiStageWork> WorkAsync(object request)
+    {
+        var work = DictionaryCorrectionContractTests.Work(request);
+        return work with { Permit = (await Authorizer.GetPermitAsync(work.Scope))! };
+    }
+
+    internal HttpResponseMessage DefaultQualityReply(CapturedRequest call)
+    {
+        if (call.IsCount) return DefaultReply(call);
+        var request = JsonSerializer.Deserialize<DictionaryAiCoreQualityRequest>(
+            JsonNode.Parse(call.Body)!["input"]!.GetValue<string>(), JsonOptions)!;
+        var result = new DictionaryAiCoreQualityResult(request.SchemaVersion, request.Stage, "completed",
+            new(request.Candidates.Select(item => new DictionaryAiCoreQualityAssessment(item.Reference, "pass", [], null)).ToArray()), [], null);
+        return Reply(Envelope(JsonSerializer.Serialize(result, JsonOptions)).ToJsonString());
     }
 
     internal HttpResponseMessage DefaultReply(CapturedRequest call)
@@ -84,6 +103,7 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
         ["usage"] = new JsonObject
         {
             ["input_tokens"] = input, ["output_tokens"] = output,
+            ["total_tokens"] = input + output,
             ["output_tokens_details"] = new JsonObject { ["reasoning_tokens"] = 0 }
         }
     };
@@ -109,6 +129,8 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
     internal sealed record CapturedRequest(string Uri, string Body, string? AuthorizationScheme)
     {
         internal bool IsCount => Uri.EndsWith("/input_tokens", StringComparison.Ordinal);
+        internal bool IsQuality => JsonNode.Parse(JsonNode.Parse(Body)!["input"]!.GetValue<string>())!["schemaVersion"]!
+            .GetValue<string>() == DictionaryAiCoreQualityContract.SchemaVersion;
     }
 
     internal sealed class TestClock : TimeProvider
@@ -118,10 +140,21 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
         internal void Advance(int seconds) => now = now.AddSeconds(seconds);
     }
 
-    internal sealed class TestAuthorizer(TestClock clock) : IDictionaryAiWorkAuthorizer
+    internal sealed class TestAuthorizer(TestClock clock) : IDictionaryAiWorkAuthorizer, IDictionaryAiCoreQualityJournal
     {
         private readonly Dictionary<string, DictionaryAiWorkPermit> permits = [];
         internal int Calls;
+        internal readonly List<(string Candidate, string? Verification)> QualityRecords = [];
+        internal Action<object, DictionaryAiCoreQualityResult?>? QualityObserver;
+        public Task RecordCoreQualityAsync(DictionaryAiStageWork work, object candidate,
+            DictionaryAiCoreQualityResult? verification, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            QualityObserver?.Invoke(candidate, verification);
+            QualityRecords.Add((DictionaryAiCoreQualityContract.Payload(candidate),
+                verification is null ? null : DictionaryAiCoreQualityContract.Payload(verification)));
+            return Task.CompletedTask;
+        }
         internal Func<DictionaryAiWorkScope, int, DictionaryAiWorkPermit, DictionaryAiWorkPermit?>? Change;
 
         public ValueTask<DictionaryAiWorkPermit?> GetPermitAsync(DictionaryAiWorkScope scope,

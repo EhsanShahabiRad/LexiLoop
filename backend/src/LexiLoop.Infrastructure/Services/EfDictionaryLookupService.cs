@@ -3,6 +3,7 @@ using LexiLoop.Application.Common.Interfaces;
 using LexiLoop.Application.Dictionary;
 using LexiLoop.Domain.Models.Dictionary;
 using LexiLoop.Domain.Models.Languages;
+using LexiLoop.Infrastructure.Dictionary;
 using LexiLoop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -350,12 +351,13 @@ public sealed partial class EfDictionaryLookupService(
         Language targetLanguage,
         IReadOnlySet<Guid> savedTranslationIds)
     {
+        var labels = DictionarySenseMetadata.Read(sense);
         return new WordSenseDto(
             sense.Id,
             sense.DefinitionText,
             sense.UsageNote,
-            sense.RegisterLabel,
-            sense.DomainLabel,
+            labels.RegisterLabel,
+            labels.DomainLabel,
             sense.DisplayOrder,
             sense.Translations
                 .Where(translation => translation.TargetLanguageId == targetLanguage.Id)

@@ -22,7 +22,10 @@ public static class OpenAiDictionaryRegistration
         services.TryAddScoped(provider => new OpenAiDictionaryProvider(
             provider.GetRequiredService<OpenAiDictionaryTransport>(),
             provider.GetRequiredService<OpenAiDictionaryCallLimiter>(),
-            provider.GetServices<IDictionaryAiWorkAuthorizer>()));
+            provider.GetServices<IDictionaryAiWorkAuthorizer>(),
+            runBudget: provider.GetService<OpenAiDictionaryRunBudget>()));
+        services.AddScoped<IDictionaryQueryDiscoveryProvider>(provider =>
+            provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiQueryResolutionProvider>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiSenseInventoryProvider>(provider =>
@@ -36,6 +39,8 @@ public static class OpenAiDictionaryRegistration
         services.AddScoped<IDictionaryAiPronunciationProvider>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryCoreCoverageProvider>(provider =>
+            provider.GetRequiredService<OpenAiDictionaryProvider>());
+        services.AddScoped<IDictionaryAiIdentityProvider>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiProviderSession>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());

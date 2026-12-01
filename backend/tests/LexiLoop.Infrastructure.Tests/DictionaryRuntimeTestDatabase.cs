@@ -53,7 +53,7 @@ internal sealed class DictionaryRuntimeTestDatabase
         var configuration = new NpgsqlConnectionStringBuilder
         {
             Host = "127.0.0.1", Port = 55479, Username = "lexiloop_test", Database = "postgres",
-            IncludeErrorDetail = false, Timeout = 5, CommandTimeout = 10
+            IncludeErrorDetail = false, Timeout = 5, CommandTimeout = 10, Pooling = false
         };
         await using var connection = new NpgsqlConnection(configuration.ConnectionString);
         await connection.OpenAsync();
@@ -77,7 +77,7 @@ internal sealed class DictionaryRuntimeTestDatabase
         await db.Database.MigrateAsync();
         var tableCount = await db.Database.SqlQueryRaw<int>(
             """SELECT count(*)::integer AS "Value" FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE' AND table_name <> '__EFMigrationsHistory'""").SingleAsync();
-        Assert.Equal(20, tableCount);
+        Assert.Equal(30, tableCount);
         return result;
     }
 

@@ -156,7 +156,15 @@ public sealed class DictionaryAiEnrichmentContract
 
     public void ValidateResult(
         DictionaryAiTranslationCompletionRequest request,
-        DictionaryAiTranslationCompletionResult result)
+        DictionaryAiTranslationCompletionResult result) => ValidateTranslationResult(request, result, false);
+
+    public void ValidateReviewResult(
+        DictionaryAiTranslationCompletionRequest request,
+        DictionaryAiTranslationCompletionResult result) => ValidateTranslationResult(request, result, true);
+
+    private void ValidateTranslationResult(
+        DictionaryAiTranslationCompletionRequest request,
+        DictionaryAiTranslationCompletionResult result, bool reviewOnly)
     {
         ValidateRequest(request);
         if (result is null || result.SchemaVersion != TranslationCompletionSchemaVersion
@@ -191,6 +199,12 @@ public sealed class DictionaryAiEnrichmentContract
         var coveredSenses = data.AcceptedTranslationRefs
             .Select(reference => knownTranslations[reference].Sense.Reference)
             .ToHashSet(StringComparer.Ordinal);
+        if (reviewOnly)
+        {
+            foreach (var proposal in result.CorrectionProposals)
+                coveredSenses.Add(knownTranslations[proposal.TargetRef].Sense.Reference);
+        }
+
         var identities = knownTranslations.Values
             .Select(item => (item.Sense.Reference, Text: Identity(item.Translation.TranslationText)))
             .ToHashSet();

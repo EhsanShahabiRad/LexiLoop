@@ -3,7 +3,7 @@ using LexiLoop.Domain.Models.Dictionary;
 
 namespace LexiLoop.Application.Dictionary.Ai;
 
-public sealed class DictionaryAiCoordinator(
+public sealed partial class DictionaryAiCoordinator(
     IDictionaryAiRuntimeStore runtime,
     IDictionaryResolutionStore canonical,
     IDictionaryAiQueryResolutionProvider query,
@@ -13,15 +13,26 @@ public sealed class DictionaryAiCoordinator(
     IDictionaryAiLexicalRelationsProvider relations,
     IDictionaryAiPronunciationProvider pronunciation,
     IDateTimeProvider clock,
-    DictionaryAiRuntimePolicy policy) : IDictionaryAiResolutionFallback, IDictionaryAiEnrichmentService
+    DictionaryAiRuntimePolicy policy,
+    DictionaryAiIdentityCoordinator? identityCoordinator = null) : IDictionaryAiResolutionFallback, IDictionaryAiEnrichmentService, IDictionaryQueryOperations, IDictionaryQueryProcessor, IDictionaryQueryObservers
 {
     public async Task<DictionaryResolutionResultDto> ResolveAsync(
         DictionaryResolutionRequest request, CancellationToken cancellationToken)
     {
+        if (Enabled)
+            return await new DictionaryResolutionService(canonical, clock, new(256, "de-verb-v1"), operations: this)
+                .ResolveAsync(request, cancellationToken);
         if (!policy.Enabled)
         {
             return DictionaryResolutionResultDto.Empty(request, "not_found");
         }
+
+        if (policy.ProtocolVersion == "v2")
+        {
+            return await (identityCoordinator ?? throw new DictionaryAiProviderException("identity_runtime_required"))
+                .ResolveAsync(request, cancellationToken);
+        }
+        if (policy.ProtocolVersion != "v1") throw new DictionaryAiProviderException("unsupported_schema");
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TimeSpan.FromSeconds(60));
@@ -133,10 +144,27 @@ public sealed class DictionaryAiCoordinator(
 
     public async Task EnrichAsync(DictionaryResolutionRequest request, CancellationToken cancellationToken = default)
     {
+        if (Enabled)
+        {
+            var started = await StartAsync(request, clock.UtcNow, cancellationToken);
+            if (started.OperationId is null || started.Progress?.SupportedCoreState != "ready")
+                throw new DictionaryAiProviderException("core_required");
+            await RequestOptionalAsync(started.OperationId.Value,
+                ["grammar_morphology", "lexical_relations", "pronunciation"], cancellationToken);
+            return;
+        }
         if (!policy.Enabled)
         {
             throw new DictionaryAiProviderException("provider_disabled");
         }
+
+        if (policy.ProtocolVersion == "v2")
+        {
+            await (identityCoordinator ?? throw new DictionaryAiProviderException("identity_runtime_required"))
+                .EnrichAsync(request, cancellationToken);
+            return;
+        }
+        if (policy.ProtocolVersion != "v1") throw new DictionaryAiProviderException("unsupported_schema");
 
         EnsurePilot(request);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -190,7 +218,19 @@ public sealed class DictionaryAiCoordinator(
                 throw new DictionaryAiProviderException("work_not_owned");
             }
 
-            object result = work.Request switch
+            var stageProvider = stage switch
+            {
+                "sense_inventory" => (object)senses,
+                "translation_completion" => translations,
+                "grammar_morphology" => grammar,
+                "lexical_relations" => relations,
+                "pronunciation" => pronunciation,
+                _ => throw new DictionaryAiProviderException("unsupported_stage")
+            };
+            object result = stageProvider is IDictionaryAiReviewProvider reviewProvider
+                ? await DictionaryCorrectionExecution.UnwrapAsync(work,
+                    await reviewProvider.ExecuteForReviewAsync(work, token), runtime, token)
+                : work.Request switch
             {
                 DictionaryAiSenseInventoryRequest context => await senses.ReviewAsync(context, token),
                 DictionaryAiTranslationCompletionRequest context => await translations.CompleteAsync(context, token),
