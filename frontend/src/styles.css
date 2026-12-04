@@ -69,6 +69,25 @@
   box-sizing: border-box;
 }
 
+.auth-container {
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  min-height: 65vh;
+}
+
+.auth-card {
+  width: min(100%, 440px);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-card button { margin-inline-end: var(--space-2); }
+.auth-card [role="alert"] { color: var(--color-error); }
+
 body {
   background: var(--color-bg);
   color: var(--color-text);
@@ -1026,3 +1045,101 @@ small {
 [dir="rtl"] .status.compact {
   text-align: start;
 }
+
+/* Learning workspace controls use the shared semantic theme tokens. */
+.search-input-row, .recent-chip-group, .profile-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.search-input-row > label { flex: 1; }
+.dictionary-search-form { display: grid; gap: var(--space-3); }
+.dictionary-search-form > label { max-width: 260px; }
+.dictionary-recents .panel-title { width: 100%; }
+.recent-chip-group > button { border-radius: var(--radius-pill); }
+.sense-group { display: grid; gap: var(--space-2); }
+.sense-group + .sense-group { border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
+.lexeme-details { border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
+.lexeme-details summary { cursor: pointer; font-weight: 700; }
+.lexeme-details p, blockquote { margin-block: var(--space-2); }
+.workspace-toolbar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--space-3); }
+.confirm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.data-row > .row-actions { display: flex; }
+.data-row, .dictionary-meaning-card { overflow-wrap: anywhere; }
+.profile-view { grid-template-columns: 1fr 1fr; }
+.profile-card { align-content: start; }
+.profile-avatar { display: grid; place-items: center; border-radius: var(--radius-pill); width: 64px; height: 64px;
+  flex-shrink: 0; background: var(--color-primary-soft); color: var(--color-primary-text); font-size: var(--text-display); }
+.profile-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.profile-card > button { justify-self: start; }
+.tag { display: inline-block; margin-inline-end: var(--space-2); padding: var(--space-1) var(--space-2);
+  background: var(--color-tag-bg); color: var(--color-text); border-radius: var(--radius-pill); }
+.feature-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); position: static; }
+.app-nav { position: relative; }
+@media (max-width: 900px) {
+  .workspace-toolbar, .profile-view { grid-template-columns: 1fr; }
+  .app-nav { grid-template-columns: 1fr; }
+  .nav-actions { grid-column: 1; justify-self: stretch; flex-wrap: wrap; }
+  .pair-selector { grid-column: 1; }
+  .feature-tabs { display: flex; }
+  .feature-tab { width: auto; flex: 0 0 auto; }
+}
+
+[hidden] { display: none !important; }
+.app-nav { grid-template-columns: auto minmax(0, 1fr) auto; }
+@media (max-width: 1100px) {
+  .app-nav { grid-template-columns: 1fr; }
+  .nav-actions { grid-column: 1; justify-self: stretch; flex-wrap: wrap; }
+  .pair-selector { grid-column: 1; justify-self: stretch; width: 100%; }
+}
+
+/* Learning context and request language are separate controls. */
+.active-pair-pill {
+  flex-wrap: wrap;
+  padding-block: var(--space-2);
+}
+.pair-role {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.pair-role bdi { overflow-wrap: anywhere; }
+.pair-role-label { color: var(--color-text-muted); font-weight: 500; }
+.dictionary-search-form .search-input-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr) auto;
+  align-items: end;
+  text-align: start;
+}
+.dictionary-search-form .search-input-row select,
+.dictionary-search-form .search-input-row button { min-height: 62px; }
+.dictionary-search-field input { min-width: 0; border-radius: var(--radius-sm); }
+@media (max-width: 1100px) {
+  .pair-selector .pair-selector-panel {
+    inset-inline: 0;
+    transform: none;
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .dictionary-search-form .search-input-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .query-language-field { grid-column: 1 / -1; }
+  .dictionary-search-form .search-input-row select { min-height: 38px; }
+}
+
+/* Lexical details keep their headings and columns while scrolling locally. */
+.lexeme-details, .detail-tables, .detail-table-scroll { min-width: 0; max-width: 100%; }
+.detail-tables { display: grid; gap: var(--space-4); margin-top: var(--space-3); }
+.detail-table-scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.detail-table-scroll:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.detail-table { width: 100%; border-collapse: collapse; font-size: var(--text-body-sm); text-align: start; }
+.detail-table caption { color: var(--color-heading); font-size: var(--text-title); font-weight: 700;
+  padding: var(--space-3); text-align: start; background: var(--color-surface-muted); }
+.detail-table th, .detail-table td { min-width: 96px; padding: var(--space-3); text-align: start;
+  vertical-align: top; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.detail-table thead th { white-space: nowrap; color: var(--color-text-muted); font-weight: 600; }
+.detail-table tbody th { font-weight: 500; }
+.detail-table tbody tr:last-child > * { border-bottom: 0; }
+.detail-properties tbody th { width: 38%; }
+.missing-detail { color: var(--color-text-muted); }

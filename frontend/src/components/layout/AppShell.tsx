@@ -37,12 +37,14 @@ export function AppShell({
 }
 
 function tabHeading(tab: FeatureTab, t: (key: string) => string): string {
+  if (tab === "profile") return t("nav.profile");
   if (tab === "saved") return t("shell.savedHeading");
   if (tab === "collections") return t("shell.collectionsHeading");
   return t("shell.dictionaryHeading");
 }
 
 function tabDescription(tab: FeatureTab, t: (key: string) => string): string {
+  if (tab === "profile") return t("workspace.profileDescription");
   if (tab === "saved") {
     return t("shell.savedDescription");
   }

@@ -14,6 +14,7 @@ type TopNavbarProps = {
   pairSelectorMessage: string;
   isPairSelectorInvalid: boolean;
   profileActionLabel: string;
+  onSignOut: () => void;
   onTogglePairSelector: () => void;
   onSubmitPairSelector: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   onDraftSourceChange: (languageId: string) => void;
@@ -31,6 +32,7 @@ export function TopNavbar({
   pairSelectorMessage,
   isPairSelectorInvalid,
   profileActionLabel,
+  onSignOut,
   onTogglePairSelector,
   onSubmitPairSelector,
   onDraftSourceChange,
@@ -77,6 +79,7 @@ export function TopNavbar({
         >
           <span aria-hidden="true">P</span>
         </button>
+        <button type="button" onClick={onSignOut}>{t("auth.signOut")}</button>
       </div>
     </nav>
   );

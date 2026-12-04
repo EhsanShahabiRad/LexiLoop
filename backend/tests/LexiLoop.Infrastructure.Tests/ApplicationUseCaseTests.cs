@@ -3,6 +3,7 @@ using LexiLoop.Application.Common.Interfaces;
 using LexiLoop.Application.UserLanguagePairs;
 using LexiLoop.Domain.Models.Collections;
 using LexiLoop.Domain.Models.Languages;
+using LexiLoop.Domain.Models.Users;
 using LexiLoop.Infrastructure.Persistence;
 using LexiLoop.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
@@ -92,7 +93,12 @@ public sealed class ApplicationUseCaseTests
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
-        return new LexiLoopDbContext(options);
+        var dbContext = new LexiLoopDbContext(options);
+        var user = new User("test-authenticated-user", "user@example.test");
+        dbContext.Users.Add(user);
+        dbContext.Entry(user).Property(entity => entity.Id).CurrentValue = UserId;
+        dbContext.SaveChanges();
+        return dbContext;
     }
 
     private static EfUserLanguagePairService CreateUserLanguagePairService(LexiLoopDbContext dbContext)

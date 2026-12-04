@@ -2,6 +2,7 @@ using LexiLoop.Infrastructure.Persistence;
 using LexiLoop.Infrastructure.Dictionary.Ai;
 using LexiLoop.Infrastructure.Services;
 using LexiLoop.Application.Collections;
+using LexiLoop.Application.Authentication;
 using LexiLoop.Application.Common.Interfaces;
 using LexiLoop.Application.Dictionary;
 using LexiLoop.Application.Dictionary.Ai;
@@ -69,7 +70,9 @@ public static class DependencyInjection
         services.AddScoped<IDictionaryAiEnrichmentService>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddScoped<IDictionaryQueryOperations>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddScoped<IDictionaryQueryProcessor>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
-        services.AddSingleton<ICurrentUserService, FakeCurrentUserService>();
+        services.AddScoped<CurrentUserContext>();
+        services.AddScoped<ICurrentUserService>(provider => provider.GetRequiredService<CurrentUserContext>());
+        services.AddScoped<IUserSessionService, EfUserSessionService>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddScoped<ILanguageQueryService, EfLanguageQueryService>();
         services.AddScoped<IUserLanguagePairService, EfUserLanguagePairService>();

@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import { useId, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { LanguageDto, UserLanguagePairDto } from "../../api/types";
 
@@ -32,6 +32,7 @@ export function LanguagePairSelector({
   onClose,
 }: LanguagePairSelectorProps) {
   const { t } = useTranslation();
+  const panelId = useId();
 
   return (
     <div className="pair-selector">
@@ -39,14 +40,20 @@ export function LanguagePairSelector({
         type="button"
         className="active-pair-pill"
         aria-expanded={isOpen}
-        aria-haspopup="dialog"
+        aria-controls={isOpen ? panelId : undefined}
         onClick={onToggle}
       >
         {selectedPair ? (
           <>
-            <span>{selectedPair.sourceLanguage.name}</span>
-            <span aria-hidden="true">&rarr;</span>
-            <span>{selectedPair.targetLanguage.name}</span>
+            <span className="pair-role">
+              <span className="pair-role-label">{t("languagePair.learningShort")}:</span>
+              <bdi>{selectedPair.sourceLanguage.name}</bdi>
+            </span>
+            <span aria-hidden="true">&middot;</span>
+            <span className="pair-role">
+              <span className="pair-role-label">{t("languagePair.referenceShort")}:</span>
+              <bdi>{selectedPair.targetLanguage.name}</bdi>
+            </span>
           </>
         ) : (
           <span>{t("languagePair.selectPair")}</span>
@@ -58,17 +65,19 @@ export function LanguagePairSelector({
 
       {isOpen && (
         <form
+          id={panelId}
+          aria-label={t("languagePair.settings")}
           className="pair-selector-panel"
           onSubmit={(event) => void onSubmit(event)}
         >
           <label>
-            {t("languagePair.source")}
+            {t("languagePair.learning")}
             <select
               value={draftSourceLanguageId}
               onChange={(event) => onSourceChange(event.target.value)}
             >
               <option value="" disabled>
-                {t("languagePair.chooseSource")}
+                {t("languagePair.chooseLearning")}
               </option>
               {languages.map((language) => (
                 <option key={language.id} value={language.id}>
@@ -78,13 +87,13 @@ export function LanguagePairSelector({
             </select>
           </label>
           <label>
-            {t("languagePair.target")}
+            {t("languagePair.reference")}
             <select
               value={draftTargetLanguageId}
               onChange={(event) => onTargetChange(event.target.value)}
             >
               <option value="" disabled>
-                {t("languagePair.chooseTarget")}
+                {t("languagePair.chooseReference")}
               </option>
               {languages.map((language) => (
                 <option
@@ -100,7 +109,7 @@ export function LanguagePairSelector({
           {message && <small className="selector-validation">{message}</small>}
           <div className="pair-selector-actions">
             <button disabled={isInvalid} type="submit">
-              {t("languagePair.usePair")}
+              {t("languagePair.apply")}
             </button>
             <button type="button" className="secondary-button" onClick={onClose}>
               {t("common.buttons.cancel")}
