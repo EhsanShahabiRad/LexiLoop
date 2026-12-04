@@ -1,192 +1,72 @@
-import { type FormEvent, useCallback, useMemo, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../../../api/client";
-import type {
-  DictionaryLookupResultDto,
-  UserLanguagePairDto,
-} from "../../../api/types";
-import type { AsyncRunner } from "../../../shared/useAsyncStatus";
+import type { ApiClient } from "../../../api/client";
+import { ApiError } from "../../../api/transport";
+import type { DictionaryResolutionResultDto, UserLanguagePairDto } from "../../../api/types";
+import { useAsyncStatus } from "../../../shared/useAsyncStatus";
+import { normalizeSearchText, readRecentSearches, recentStorageKey, sameSearch,
+  type RecentDictionarySearch } from "../recentSearches";
 
-export type RecentDictionarySearch = {
-  text: string;
-  sourceLanguageCode: string;
-  targetLanguageCode: string;
-  searchedAt: string;
-};
-
-const recentSearchesStorageKey = "lexiloop.dictionary.recentSearches";
-const maxRecentSearches = 30;
-
-export function useDictionaryLookup(
-  selectedPair: UserLanguagePairDto | null,
-  run: AsyncRunner,
-) {
+export function useDictionaryLookup(pair: UserLanguagePairDto, userId: string, client: ApiClient) {
   const { t } = useTranslation();
+  const state = useAsyncStatus();
   const [lookupText, setLookupText] = useState("");
-  const [lookupResult, setLookupResult] =
-    useState<DictionaryLookupResultDto | null>(null);
+  const [queryLanguage, setQueryLanguage] = useState(pair.sourceLanguage.code);
+  const [lookupResult, setLookupResult] = useState<DictionaryResolutionResultDto | null>(null);
   const [hasLookupAttempted, setHasLookupAttempted] = useState(false);
-  const [recentSearches, setRecentSearches] = useState<RecentDictionarySearch[]>(
-    readRecentSearches,
-  );
+  const [history, setHistory] = useState(() => readRecentSearches(localStorage, userId));
+  const [historyUnavailable, setHistoryUnavailable] = useState(false);
+  const sequence = useRef(0);
+  useEffect(() => () => { sequence.current++; }, []);
 
-  const pairRecentSearches = useMemo(
-    () =>
-      selectedPair
-        ? recentSearches.filter(
-            (search) =>
-              search.sourceLanguageCode === selectedPair.sourceLanguage.code &&
-              search.targetLanguageCode === selectedPair.targetLanguage.code,
-          )
-        : [],
-    [recentSearches, selectedPair],
-  );
+  function updateHistory(next: RecentDictionarySearch[]) {
+    setHistory(next);
+    try {
+      localStorage.setItem(recentStorageKey(userId), JSON.stringify(next));
+      setHistoryUnavailable(false);
+    } catch { setHistoryUnavailable(true); }
+  }
 
-  const resetLookupResult = useCallback(() => {
+  async function search(text = lookupText, language = queryLanguage) {
+    const normalized = normalizeSearchText(text);
+    const invalid = !normalized || normalized.length > 256 || /[\u0000-\u001f\u007f-\u009f]/u.test(normalized);
+    const ticket = ++sequence.current;
+    setLookupText(normalized);
+    setQueryLanguage(language);
+    setHasLookupAttempted(true);
     setLookupResult(null);
-    setLookupText("");
-    setHasLookupAttempted(false);
-  }, []);
-
-  const runLookup = useCallback(
-    async (text: string) => {
-      const normalizedText = normalizeSearchText(text);
-      if (!selectedPair || !normalizedText) return;
-
-      setLookupText(normalizedText);
-      setHasLookupAttempted(true);
-      setRecentSearches((current) => {
-        const nextSearch: RecentDictionarySearch = {
-          text: normalizedText,
-          sourceLanguageCode: selectedPair.sourceLanguage.code,
-          targetLanguageCode: selectedPair.targetLanguage.code,
-          searchedAt: new Date().toISOString(),
-        };
-        const updated = [
-          nextSearch,
-          ...current.filter(
-            (search) => !isMatchingRecentSearch(search, nextSearch),
-          ),
-        ].slice(0, maxRecentSearches);
-
-        persistRecentSearches(updated);
-        return updated;
-      });
-
-      const result = await run(
-        () =>
-          api.lookupDictionary(
-            selectedPair.sourceLanguage.code,
-            selectedPair.targetLanguage.code,
-            normalizedText,
-            selectedPair.id,
-          ),
-        t("status.lookupCompleted"),
-      );
-
-      if (result) setLookupResult(result);
-    },
-    [run, selectedPair, t],
-  );
-
-  const lookupDictionary = useCallback(
-    async (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      await runLookup(lookupText);
-    },
-    [lookupText, runLookup],
-  );
-
-  const lookupRecentSearch = useCallback(
-    async (text: string) => {
-      await runLookup(text);
-    },
-    [runLookup],
-  );
+    const result = await state.run(async () => {
+      if (invalid) throw new Error(t("workspace.invalidSearch"));
+      try { return await client.resolveDictionary({
+      text: normalized, queryLanguage: language,
+      learningLanguage: pair.sourceLanguage.code, referenceLanguage: pair.targetLanguage.code,
+      }); } catch (error) {
+        if (error instanceof ApiError && error.status === 503) throw new Error(t("workspace.searchUnavailable"));
+        if (error instanceof ApiError && error.status === 400) throw new Error(t("workspace.invalidSearch"));
+        throw error;
+      }
+    }, t("status.lookupCompleted"));
+    if (!result || ticket !== sequence.current) return;
+    setLookupResult(result);
+    if (result.status !== "invalid_input" && result.status !== "unavailable") {
+      const recent: RecentDictionarySearch = { text: normalized, queryLanguage: language,
+        sourceLanguageCode: pair.sourceLanguage.code, targetLanguageCode: pair.targetLanguage.code,
+        searchedAtUtc: new Date().toISOString() };
+      // Read storage again so histories from other pairs are retained after workspace remounts.
+      const current = readRecentSearches(localStorage, userId);
+      updateHistory([recent, ...current.filter(item => !sameSearch(item, recent))].slice(0, 30));
+    }
+  }
 
   return {
-    lookupText,
-    lookupResult,
-    hasLookupAttempted,
-    recentSearches: pairRecentSearches,
-    setLookupText,
-    resetLookupResult,
-    lookupDictionary,
-    lookupRecentSearch,
+    ...state, lookupText, setLookupText, queryLanguage, setQueryLanguage, lookupResult,
+    hasLookupAttempted, historyUnavailable,
+    recentSearches: history.filter(item => item.sourceLanguageCode === pair.sourceLanguage.code
+      && item.targetLanguageCode === pair.targetLanguage.code),
+    lookupDictionary: (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); return search(); },
+    lookupRecentSearch: (item: RecentDictionarySearch) => search(item.text, item.queryLanguage),
+    removeRecentSearch: (item: RecentDictionarySearch) => updateHistory(history.filter(other => !sameSearch(other, item))),
+    clearRecentSearches: () => updateHistory(history.filter(item =>
+      item.sourceLanguageCode !== pair.sourceLanguage.code || item.targetLanguageCode !== pair.targetLanguage.code)),
   };
-}
-
-function readRecentSearches(): RecentDictionarySearch[] {
-  try {
-    const storedValue = localStorage.getItem(recentSearchesStorageKey);
-    if (!storedValue) return [];
-
-    const parsed: unknown = JSON.parse(storedValue);
-    if (!Array.isArray(parsed)) return [];
-
-    return normalizeStoredRecentSearches(
-      parsed.filter(isRecentDictionarySearch),
-    ).slice(0, maxRecentSearches);
-  } catch {
-    return [];
-  }
-}
-
-function persistRecentSearches(searches: RecentDictionarySearch[]) {
-  try {
-    localStorage.setItem(recentSearchesStorageKey, JSON.stringify(searches));
-  } catch {
-    // Local storage can be unavailable in restricted browsing contexts.
-  }
-}
-
-function isRecentDictionarySearch(value: unknown): value is RecentDictionarySearch {
-  if (!value || typeof value !== "object") return false;
-
-  const search = value as Record<string, unknown>;
-  return (
-    typeof search.text === "string" &&
-    typeof search.sourceLanguageCode === "string" &&
-    typeof search.targetLanguageCode === "string" &&
-    typeof search.searchedAt === "string"
-  );
-}
-
-function normalizeSearchText(text: string): string {
-  const normalizedText = text.trim().toLocaleLowerCase();
-  if (!normalizedText) return "";
-
-  return normalizedText.charAt(0).toLocaleUpperCase() + normalizedText.slice(1);
-}
-
-function normalizeStoredRecentSearches(
-  searches: RecentDictionarySearch[],
-): RecentDictionarySearch[] {
-  return searches.reduce<RecentDictionarySearch[]>((normalizedSearches, search) => {
-    const normalizedText = normalizeSearchText(search.text);
-    if (!normalizedText) return normalizedSearches;
-
-    const normalizedSearch = { ...search, text: normalizedText };
-    if (
-      normalizedSearches.some((existingSearch) =>
-        isMatchingRecentSearch(existingSearch, normalizedSearch),
-      )
-    ) {
-      return normalizedSearches;
-    }
-
-    normalizedSearches.push(normalizedSearch);
-    return normalizedSearches;
-  }, []);
-}
-
-function isMatchingRecentSearch(
-  search: RecentDictionarySearch,
-  nextSearch: RecentDictionarySearch,
-): boolean {
-  return (
-    search.sourceLanguageCode === nextSearch.sourceLanguageCode &&
-    search.targetLanguageCode === nextSearch.targetLanguageCode &&
-    normalizeSearchText(search.text) === nextSearch.text
-  );
 }

@@ -78,6 +78,23 @@ public class User : AggregateRoot
         Touch();
     }
 
+    public void SynchronizeIdentity(string email, string? displayName, string? photoUrl,
+        bool isEmailVerified, DateTime authenticatedAtUtc)
+    {
+        EnsureUtc(authenticatedAtUtc, nameof(authenticatedAtUtc));
+        var nextEmail = RequireText(email, nameof(email));
+        var nextName = string.IsNullOrWhiteSpace(displayName) ? null : displayName.Trim();
+        var nextPhoto = string.IsNullOrWhiteSpace(photoUrl) ? null : photoUrl.Trim();
+        if (Email == nextEmail && DisplayName == nextName && PhotoUrl == nextPhoto
+            && IsEmailVerified == isEmailVerified && LastLoginAtUtc >= authenticatedAtUtc) return;
+        Email = nextEmail;
+        DisplayName = nextName;
+        PhotoUrl = nextPhoto;
+        IsEmailVerified = isEmailVerified;
+        if (LastLoginAtUtc is null || authenticatedAtUtc > LastLoginAtUtc) LastLoginAtUtc = authenticatedAtUtc;
+        Touch();
+    }
+
     private void Touch()
     {
         UpdatedAtUtc = DateTime.UtcNow;

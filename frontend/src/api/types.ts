@@ -1,3 +1,12 @@
+export type SessionUser = {
+  id: string;
+  email: string;
+  displayName: string | null;
+  photoUrl: string | null;
+  isEmailVerified: boolean;
+  role: string;
+};
+
 export type LanguageDto = {
   id: string;
   code: string;
@@ -19,12 +28,28 @@ export type CreateUserLanguagePairRequest = {
 };
 
 export type DictionaryLookupResultDto = {
-  word: DictionaryWordDto | null;
+  queryText: string;
   sourceLanguage: string;
   targetLanguage: string;
   isCached: boolean;
   found: boolean;
-  senses: WordSenseDto[];
+  matches: DictionaryLexemeMatchDto[];
+};
+
+export type DictionaryResolutionRequest = {
+  text: string;
+  queryLanguage: string;
+  learningLanguage: string;
+  referenceLanguage: string;
+};
+
+export type DictionaryResolutionResultDto = {
+  queryText: string;
+  queryLanguage: string;
+  learningLanguage: string;
+  referenceLanguage: string;
+  status: string;
+  matches: DictionaryLexemeMatchDto[];
 };
 
 export type DictionaryWordDto = {
@@ -32,14 +57,51 @@ export type DictionaryWordDto = {
   text: string;
   normalizedText: string;
   languageCode: string;
-  entryKind: string;
+};
+
+export type DictionaryLexemeMatchDto = {
+  matchType: string;
+  matchedText: string;
+  matchedFormIds: string[];
+  word: DictionaryWordDto;
+  lexeme: {
+    id: string;
+    partOfSpeechId: string | null;
+    partOfSpeechCode: string | null;
+    partOfSpeechName: string | null;
+    entryKind: string;
+    lexemeKey: string | null;
+    displayOrder: number;
+    senses: WordSenseDto[];
+    forms: WordFormDto[];
+    grammarProfiles: GrammarProfileDto[];
+    pronunciations: PronunciationDto[];
+    examples: ExampleSentenceDto[];
+    lexicalRelations?: {
+      id: string;
+      wordSenseId: string | null;
+      relationType: string;
+      targetText: string;
+      targetLanguage: string;
+      targetWordId: string | null;
+      targetWordLexemeId: string | null;
+      targetSenseId: string | null;
+      resolutionStatus: string;
+    }[];
+    componentStates?: {
+      componentType: string;
+      wordSenseId: string | null;
+      referenceLanguage: string | null;
+      coverageStatus: string;
+      reviewStatus: string;
+      isStale: boolean;
+    }[];
+    coverageStatus?: string | null;
+  };
 };
 
 export type WordSenseDto = {
   id: string;
-  partOfSpeechId: string | null;
-  partOfSpeechCode: string | null;
-  partOfSpeechName: string | null;
   definitionText: string | null;
   usageNote: string | null;
   registerLabel: string | null;
@@ -47,9 +109,6 @@ export type WordSenseDto = {
   displayOrder: number;
   translations: SenseTranslationDto[];
   examples: ExampleSentenceDto[];
-  forms: WordFormDto[];
-  grammarProfiles: GrammarProfileDto[];
-  pronunciations: PronunciationDto[];
 };
 
 export type SenseTranslationDto = {
@@ -65,11 +124,9 @@ export type SenseTranslationDto = {
 
 export type WordFormDto = {
   id: string;
-  senseId: string | null;
   formType: string;
   formText: string;
   normalizedFormText: string;
-  partOfSpeechId: string | null;
   tense: string | null;
   mood: string | null;
   grammaticalPerson: string | null;
@@ -84,7 +141,7 @@ export type WordFormDto = {
 
 export type ExampleSentenceDto = {
   id: string;
-  senseId: string;
+  senseId: string | null;
   senseTranslationId: string | null;
   sourceSentence: string;
   normalizedSourceSentence: string;
@@ -97,25 +154,23 @@ export type ExampleSentenceDto = {
 
 export type GrammarProfileDto = {
   id: string;
-  senseId: string | null;
-  partOfSpeechId: string | null;
+  profileType: string;
+  coverageStatus: string | null;
   article: string | null;
   grammaticalGender: string | null;
-  pluralForm: string | null;
-  auxiliaryVerb: string | null;
+  primaryAuxiliaryVerb: string | null;
   isIrregular: boolean | null;
   isReflexive: boolean | null;
   isSeparable: boolean | null;
   transitivity: string | null;
   conjugationClass: string | null;
-  comparative: string | null;
-  superlative: string | null;
   notes: string | null;
   featuresJson: string | null;
 };
 
 export type PronunciationDto = {
   id: string;
+  wordFormId: string | null;
   text: string;
   normalizedText: string;
   ipa: string | null;
@@ -123,6 +178,7 @@ export type PronunciationDto = {
   region: string | null;
   audioUrl: string | null;
   audioFormat: string | null;
+  featuresJson: string | null;
 };
 
 export type SaveUserMeaningRequest = {

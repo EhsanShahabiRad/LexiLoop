@@ -4,46 +4,24 @@ import type {
   CreateCollectionRequest,
   CreateUserLanguagePairRequest,
   DictionaryLookupResultDto,
+  DictionaryResolutionRequest,
+  DictionaryResolutionResultDto,
   LanguageDto,
   RenameCollectionRequest,
   SaveUserMeaningRequest,
   UserLanguagePairDto,
   UserMeaningDto
 } from "./types";
+import type { SessionUser } from "./types";
+import { apiIdentity, currentIdentityId } from "../features/auth/firebaseClient";
+import { createAuthenticatedTransport } from "./transport";
 
 const apiBaseUrl = normalizeBaseUrl(import.meta.env.VITE_API_BASE_URL);
 const shouldUseProxy = import.meta.env.DEV;
+const authenticatedRequest = createAuthenticatedTransport(apiIdentity, currentIdentityId);
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${shouldUseProxy ? "" : apiBaseUrl}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...init?.headers
-    }
-  });
-
-  if (!response.ok) {
-    const message = await readError(response);
-    throw new Error(message);
-  }
-
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return (await response.json()) as T;
-}
-
-async function readError(response: Response): Promise<string> {
-  const fallback = `${response.status} ${response.statusText}`;
-
-  try {
-    const payload = (await response.json()) as { error?: string; title?: string };
-    return payload.error || payload.title || fallback;
-  } catch {
-    return fallback;
-  }
+  return authenticatedRequest<T>(`${shouldUseProxy ? "" : apiBaseUrl}${path}`, init);
 }
 
 function normalizeBaseUrl(value: string | undefined): string {
@@ -61,6 +39,12 @@ function query(params: Record<string, string | undefined>): string {
 }
 
 export const api = {
+  resolveDictionary: (body: DictionaryResolutionRequest) =>
+    request<DictionaryResolutionResultDto>("/api/dictionary/resolve", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  synchronizeSession: () => request<SessionUser>("/api/auth/session", { method: "POST" }),
   getLanguages: () => request<LanguageDto[]>("/api/languages"),
 
   getLanguagePairs: () => request<UserLanguagePairDto[]>("/api/user/language-pairs"),
@@ -133,3 +117,5 @@ export const api = {
       method: "DELETE"
     })
 };
+
+export type ApiClient = typeof api;

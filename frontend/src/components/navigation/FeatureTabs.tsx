@@ -10,12 +10,11 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="feature-tabs" role="tablist" aria-label={t("tabs.label")}>
+    <nav className="feature-tabs" aria-label={t("tabs.label")}>
       <button
         type="button"
         className={activeTab === "dictionary" ? "feature-tab active" : "feature-tab"}
-        role="tab"
-        aria-selected={activeTab === "dictionary"}
+        aria-current={activeTab === "dictionary" ? "page" : undefined}
         onClick={() => onChange("dictionary")}
       >
         {t("tabs.dictionary")}
@@ -23,8 +22,7 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
       <button
         type="button"
         className={activeTab === "saved" ? "feature-tab active" : "feature-tab"}
-        role="tab"
-        aria-selected={activeTab === "saved"}
+        aria-current={activeTab === "saved" ? "page" : undefined}
         onClick={() => onChange("saved")}
       >
         {t("tabs.saved")}
@@ -32,8 +30,7 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
       <button
         type="button"
         className={activeTab === "collections" ? "feature-tab active" : "feature-tab"}
-        role="tab"
-        aria-selected={activeTab === "collections"}
+        aria-current={activeTab === "collections" ? "page" : undefined}
         onClick={() => onChange("collections")}
       >
         {t("tabs.collections")}
@@ -44,6 +41,10 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
       <button type="button" className="feature-tab disabled" disabled>
         {t("tabs.audio")} <span>{t("common.states.soon")}</span>
       </button>
-    </div>
+      <button type="button" className={activeTab === "profile" ? "feature-tab active" : "feature-tab"}
+        aria-current={activeTab === "profile" ? "page" : undefined} onClick={() => onChange("profile")}>
+        {t("nav.profile")}
+      </button>
+    </nav>
   );
 }

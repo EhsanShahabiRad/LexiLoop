@@ -4,7 +4,6 @@ using LexiLoop.Application.Languages;
 using LexiLoop.Application.UserLanguagePairs;
 using LexiLoop.Domain.Models.Collections;
 using LexiLoop.Domain.Models.Languages;
-using LexiLoop.Domain.Models.Users;
 using LexiLoop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -107,13 +106,7 @@ public sealed class EfUserLanguagePairService(
             return;
         }
 
-        var user = new User(
-            firebaseUid: "dev-user",
-            email: "dev-user@lexiloop.local",
-            displayName: "Development User");
-
-        dbContext.Users.Add(user);
-        dbContext.Entry(user).Property(entity => entity.Id).CurrentValue = userId;
+        throw new ApplicationValidationException("An authenticated local user is required.");
     }
 
     private static LanguageDto ToLanguageDto(Language language)

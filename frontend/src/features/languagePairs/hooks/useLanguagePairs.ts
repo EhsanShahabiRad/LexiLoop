@@ -1,15 +1,16 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../../../api/client";
+import type { ApiClient } from "../../../api/client";
 import type { LanguageDto, UserLanguagePairDto } from "../../../api/types";
 import type { AsyncRunner } from "../../../shared/useAsyncStatus";
 
 type UseLanguagePairsOptions = {
+  client: ApiClient;
   run: AsyncRunner;
   setMessage: (message: string) => void;
 };
 
-export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
+export function useLanguagePairs({ run, setMessage, client }: UseLanguagePairsOptions) {
   const { t } = useTranslation();
   const [languages, setLanguages] = useState<LanguageDto[]>([]);
   const [languagePairs, setLanguagePairs] = useState<UserLanguagePairDto[]>([]);
@@ -18,6 +19,9 @@ export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
   const [draftSourceLanguageId, setDraftSourceLanguageId] = useState("");
   const [draftTargetLanguageId, setDraftTargetLanguageId] = useState("");
   const [pairSelectorMessage, setPairSelectorMessage] = useState("");
+  const creating = useRef(false);
+  const reads = useRef(0);
+  useEffect(() => () => { reads.current++; }, []);
 
   const selectedPair = useMemo(
     () => languagePairs.find((pair) => pair.id === selectedPairId) ?? null,
@@ -32,7 +36,7 @@ export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
     !hasDraftSource || !hasDraftTarget || isSameDraftLanguage;
   const visiblePairSelectorMessage =
     pairSelectorMessage ||
-    (isSameDraftLanguage ? t("languagePair.sameLanguage") : "");
+    (isSameDraftLanguage ? t("languagePair.differentLanguages") : "");
 
   useEffect(() => {
     if (selectedPair) {
@@ -49,23 +53,25 @@ export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
   }, [languages, selectedPair]);
 
   const bootstrap = useCallback(async () => {
+    const ticket = ++reads.current;
     const result = await run(async () => {
       const [loadedLanguages, loadedPairs] = await Promise.all([
-        api.getLanguages(),
-        api.getLanguagePairs(),
+        client.getLanguages(),
+        client.getLanguagePairs(),
       ]);
       return { loadedLanguages, loadedPairs };
     }, t("status.loadedLanguagesAndPairs"));
 
-    if (!result) return;
+    if (!result || reads.current !== ticket) return;
 
     setLanguages(result.loadedLanguages);
     setLanguagePairs(result.loadedPairs);
 
     if (result.loadedPairs.length > 0) {
-      setSelectedPairId(result.loadedPairs[0].id);
+      setSelectedPairId(current => result.loadedPairs.some(pair => pair.id === current)
+        ? current : result.loadedPairs[0].id);
     }
-  }, [run, t]);
+  }, [client, run, t]);
 
   const changeDraftSourceLanguage = useCallback(
     (languageId: string) => {
@@ -89,12 +95,12 @@ export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
       setPairSelectorMessage("");
 
       if (!draftSourceLanguageId || !draftTargetLanguageId) {
-        setPairSelectorMessage(t("languagePair.chooseBoth"));
+        setPairSelectorMessage(t("languagePair.chooseLearningAndReference"));
         return;
       }
 
       if (draftSourceLanguageId === draftTargetLanguageId) {
-        setPairSelectorMessage(t("languagePair.sameLanguage"));
+        setPairSelectorMessage(t("languagePair.differentLanguages"));
         return;
       }
 
@@ -111,9 +117,13 @@ export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
         return;
       }
 
+      if (creating.current) return;
+      creating.current = true;
+      reads.current++;
+      try {
       const created = await run(
         () =>
-          api.createLanguagePair({
+          client.createLanguagePair({
             sourceLanguageId: draftSourceLanguageId,
             targetLanguageId: draftTargetLanguageId,
           }),
@@ -129,9 +139,11 @@ export function useLanguagePairs({ run, setMessage }: UseLanguagePairsOptions) {
       );
       setSelectedPairId(created.id);
       setPairSelectorOpen(false);
+      } finally { creating.current = false; }
     },
     [
       draftSourceLanguageId,
+      client,
       draftTargetLanguageId,
       languagePairs,
       run,

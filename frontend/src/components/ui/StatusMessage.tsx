@@ -8,6 +8,7 @@ type StatusMessageProps = {
 
 export function StatusMessage({ status, message, compact = false }: StatusMessageProps) {
   return (
-    <div className={`status ${status}${compact ? " compact" : ""}`}>{message}</div>
+    <div role={status === "error" ? "alert" : "status"} aria-live="polite"
+      className={`status ${status}${compact ? " compact" : ""}`}>{message}</div>
   );
 }
