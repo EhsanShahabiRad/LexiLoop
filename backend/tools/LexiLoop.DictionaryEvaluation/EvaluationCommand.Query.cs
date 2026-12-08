@@ -136,7 +136,7 @@ public static partial class EvaluationCommand
         await using var scope = services.CreateAsyncScope();
         var gate = services.GetRequiredService<DictionaryQueryDispatchGate>();
         await gate.InitializeAsync(scope.ServiceProvider.GetRequiredService<LexiLoopDbContext>(),
-            services.GetRequiredService<IDictionaryQueryAllocation>(), token);
+            services.GetRequiredService<IDictionaryQueryAllocation>(), services.GetRequiredService<OpenAiDictionaryCallLimiter>(), token);
         await scope.ServiceProvider.GetRequiredService<IDictionaryResolutionStore>().FindAsync(
             new(request.Text, request.QueryLanguage, "de", "en", "de-verb-v1", DateTime.UtcNow), token);
         await scope.ServiceProvider.GetRequiredService<IDictionaryAiIdentityRuntimeStore>().DiscoverIdentityAsync(request, token);

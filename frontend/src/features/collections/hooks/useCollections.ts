@@ -113,6 +113,15 @@ export function useCollections(pairId: string, client: ApiClient) {
         if (selectedRef.current === id) selectCollection((remaining.find(item => item.isSystem) ?? remaining[0])?.id ?? "");
       }, t("status.collectionDeleted"));
     },
+    addSavedToCollection: async (collectionId: string, id: string) => {
+      if (!collections.some(c => c.id === collectionId)) return false;
+      return mutate(() => client.addCollectionItem(collectionId, id), added => {
+        if (selectedRef.current === collectionId) {
+          reads.current++;
+          setCollectionItems(current => [...current.filter(item => item.userMeaningId !== id), added]);
+        }
+      }, t("status.meaningAddedToCollection"));
+    },
     addItemToCollection: async (id: string) => {
       const collectionId = selectedRef.current;
       if (!collectionId || itemState.status === "loading" || collectionItems.some(item => item.userMeaningId === id))

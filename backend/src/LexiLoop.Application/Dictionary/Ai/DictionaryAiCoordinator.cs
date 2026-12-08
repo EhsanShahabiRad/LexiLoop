@@ -14,7 +14,7 @@ public sealed partial class DictionaryAiCoordinator(
     IDictionaryAiPronunciationProvider pronunciation,
     IDateTimeProvider clock,
     DictionaryAiRuntimePolicy policy,
-    DictionaryAiIdentityCoordinator? identityCoordinator = null) : IDictionaryAiResolutionFallback, IDictionaryAiEnrichmentService, IDictionaryQueryOperations, IDictionaryQueryProcessor, IDictionaryQueryObservers
+    DictionaryAiIdentityCoordinator? identityCoordinator = null) : IDictionaryAiResolutionFallback, IDictionaryAiEnrichmentService, IDictionaryQueryOperations, IDictionaryQueryProcessor, IDictionaryQueryObservers, IDictionaryDetailsService
 {
     public async Task<DictionaryResolutionResultDto> ResolveAsync(
         DictionaryResolutionRequest request, CancellationToken cancellationToken)

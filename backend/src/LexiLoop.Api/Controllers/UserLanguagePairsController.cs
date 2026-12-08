@@ -1,5 +1,6 @@
 using LexiLoop.Application.Common.Exceptions;
 using LexiLoop.Application.UserLanguagePairs;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LexiLoop.Api.Controllers;
@@ -35,6 +36,23 @@ public sealed class UserLanguagePairsController(IUserLanguagePairService userLan
         catch (ConflictException exception)
         {
             return Conflict(new { error = exception.Message });
+        }
+    }
+
+    [Authorize]
+    [HttpPut("{languagePairId:guid}/preferred")]
+    public async Task<ActionResult<UserLanguagePairDto>> SetPreferredLanguagePair(
+        Guid languagePairId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var pair = await userLanguagePairService.SetPreferredLanguagePairAsync(languagePairId, cancellationToken);
+            return pair is null ? NotFound() : Ok(pair);
+        }
+        catch (ApplicationValidationException exception)
+        {
+            return BadRequest(new { error = exception.Message });
         }
     }
 }

@@ -12,6 +12,8 @@ public sealed partial class EfDictionaryAiRuntimeStore
 {
     public async Task CommitQueryJobAsync(DictionaryAiStageWork work, object result, CancellationToken cancellationToken)
     {
+        if (DictionaryLazyContract.IsLazy(work.Scope.SchemaVersion) || work.Request is DictionaryAiPronunciationRequest)
+        { await CommitLazyJobAsync(work, result, cancellationToken); return; }
         if (!queryWorks.TryGetValue(work.Permit.WorkItemId, out var owned) || !ReferenceEquals(work, owned.Work))
             throw new DictionaryAiProviderException("work_not_owned");
         if (work.Request is DictionaryQueryDiscoveryRequest discovery)
@@ -209,13 +211,13 @@ public sealed partial class EfDictionaryAiRuntimeStore
         var supported = candidates.Where(item => item.PartOfSpeechCode == "verb").ToArray();
         if (root.DiscoveryState == DictionaryQueryDiscoveryState.Exhausted && supported.Length > 0
             && supported.All(item => item.State == DictionaryQueryCandidateState.Usable) && root.LastFailureCode is null)
-            root.MarkCoreReady(clock.UtcNow);
+            root.MarkCompactCoreReady(clock.UtcNow);
         var pending = await db.DictionaryQueryJobs.AnyAsync(item => item.OperationId == root.Id
             && (item.State == DictionaryQueryJobState.Pending || item.State == DictionaryQueryJobState.WaitingExternal
                 || item.State == DictionaryQueryJobState.InProgress), token);
         pending |= db.DictionaryQueryJobs.Local.Any(item => item.OperationId == root.Id
             && item.State is DictionaryQueryJobState.Pending or DictionaryQueryJobState.WaitingExternal or DictionaryQueryJobState.InProgress);
-        if (!pending && root.DiscoveryState is not (DictionaryQueryDiscoveryState.Pending or DictionaryQueryDiscoveryState.Running)
+        if (!pending && root.DiscoveryState != DictionaryQueryDiscoveryState.Running
             && supported.All(item => item.State is not (DictionaryQueryCandidateState.Pending or DictionaryQueryCandidateState.Working)))
         {
             if (root.OptionalRequestedAtUtc.HasValue && root.LastFailureCode is null) root.CompleteOptional(clock.UtcNow);
@@ -290,7 +292,14 @@ public sealed partial class EfDictionaryAiRuntimeStore
                     {
                         root.RecordFailure(failure, clock.UtcNow);
                         if (job.Purpose == DictionaryQueryJobPurpose.Discovery)
+                        {
                             root.StopDiscovery(DictionaryQueryDiscoveryState.Failed, failure, clock.UtcNow);
+                            if (DictionaryLazyContract.IsCorePage(job.SchemaVersion))
+                                foreach (var pending in await db.DictionaryQueryCandidates.Where(c => c.OperationId == root.Id
+                                    && (c.State == DictionaryQueryCandidateState.Pending || c.State == DictionaryQueryCandidateState.Working))
+                                    .ToArrayAsync(cancellationToken))
+                                    pending.Fail(failure, failure is "pending_review" or "correction_required", clock.UtcNow);
+                        }
                         if (failure is "pending_review" or "correction_required")
                             root.AdvanceContext(await QueryContextAsync(db, RootRequest(root), cancellationToken), clock.UtcNow);
                     }

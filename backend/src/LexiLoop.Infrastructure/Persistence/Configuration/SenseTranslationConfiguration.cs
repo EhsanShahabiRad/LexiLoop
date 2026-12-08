@@ -9,7 +9,12 @@ public sealed class SenseTranslationConfiguration : IEntityTypeConfiguration<Sen
 {
     public void Configure(EntityTypeBuilder<SenseTranslation> builder)
     {
-        builder.ToTable("sense_translations");
+        builder.ToTable("sense_translations", table=>table.HasCheckConstraint("CK_sense_translations_reference_definition",
+            "((reference_definition_text IS NULL AND reference_definition_source_id IS NULL) OR (reference_definition_text IS NOT NULL AND reference_definition_source_id IS NOT NULL AND reference_definition_text = btrim(reference_definition_text) AND char_length(reference_definition_text) BETWEEN 1 AND 512))"));
+        builder.Property(t=>t.ReferenceDefinitionText).HasColumnName("reference_definition_text").HasColumnType(EntityConfigurationConstants.Text);
+        builder.Property(t=>t.ReferenceDefinitionSourceId).HasColumnName("reference_definition_source_id").HasColumnType(EntityConfigurationConstants.Uuid);
+        builder.HasIndex(t=>t.ReferenceDefinitionSourceId).HasDatabaseName("IX_sense_translations_reference_definition_source_id");
+        builder.HasOne<DictionarySource>().WithMany().HasForeignKey(t=>t.ReferenceDefinitionSourceId).HasConstraintName("FK_sense_translations_reference_definition_source").OnDelete(DeleteBehavior.Restrict);
         builder.HasKey(translation => translation.Id);
 
         builder.Property(translation => translation.Id).HasColumnName("id").HasColumnType(EntityConfigurationConstants.Uuid).ValueGeneratedNever();

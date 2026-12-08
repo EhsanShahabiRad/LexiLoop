@@ -109,6 +109,15 @@ public sealed class DictionaryQueryOperation : BaseEntity
         UpdatedAtUtc = nowUtc;
     }
 
+    public void MarkCompactCoreReady(DateTime nowUtc)
+    {
+        EnsureOpen(nowUtc);
+        if (DiscoveryState != DictionaryQueryDiscoveryState.Exhausted || FirstUsableAtUtc is null || LastFailureCode is not null)
+            throw new InvalidOperationException("Exhausted usable compact core is required.");
+        CoreCompletedAtUtc ??= nowUtc;
+        UpdatedAtUtc = nowUtc;
+    }
+
     public void RequestOptional(DateTime nowUtc)
     {
         DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));
@@ -122,6 +131,37 @@ public sealed class DictionaryQueryOperation : BaseEntity
             ? nowUtc.AddSeconds(DictionaryQueryCapacity.OptionalBundleSeconds) : ExpiresAtUtc;
         ClosedAtUtc = null;
         ExecutionState = DictionaryQueryExecutionState.Running;
+        UpdatedAtUtc = nowUtc;
+    }
+
+    public void RequestFocusedOptional(DateTime nowUtc, bool allowPartialCoreReview = false)
+    {
+        DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));
+        if (LimitsVersion != DictionaryQueryCapacity.LimitsVersion || nowUtc < UpdatedAtUtc
+            || nowUtc >= ExpiresAtUtc || FirstUsableAtUtc is null
+            || LastFailureCode is not null && !(allowPartialCoreReview && LastFailureCode == "pending_review")
+            || ExecutionState == DictionaryQueryExecutionState.Suspended
+            || OptionalDeadlineAtUtc <= nowUtc)
+            throw new InvalidOperationException("A live usable query with remaining allowance is required.");
+        OptionalRequestedAtUtc ??= nowUtc;
+        OptionalDeadlineAtUtc ??= nowUtc.AddSeconds(DictionaryQueryCapacity.OptionalBundleSeconds) < ExpiresAtUtc
+            ? nowUtc.AddSeconds(DictionaryQueryCapacity.OptionalBundleSeconds) : ExpiresAtUtc;
+        OptionalCompletedAtUtc = null;
+        ClosedAtUtc = null;
+        ExecutionState = DictionaryQueryExecutionState.Running;
+        UpdatedAtUtc = nowUtc;
+    }
+
+    public void ContinueExplicitly(DateTime nowUtc)
+    {
+        DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));
+        if (LimitsVersion != DictionaryQueryCapacity.LimitsVersion || nowUtc < UpdatedAtUtc
+            || nowUtc >= ExpiresAtUtc || LastFailureCode is not null
+            || DiscoveryState != DictionaryQueryDiscoveryState.Pending
+            || ExecutionState != DictionaryQueryExecutionState.Closed)
+            throw new InvalidOperationException("A live explicit continuation is required.");
+        ClosedAtUtc = null;
+        ExecutionState = DictionaryQueryExecutionState.Queued;
         UpdatedAtUtc = nowUtc;
     }
 

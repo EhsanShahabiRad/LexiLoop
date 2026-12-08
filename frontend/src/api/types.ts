@@ -17,6 +17,7 @@ export type LanguageDto = {
 
 export type UserLanguagePairDto = {
   id: string;
+  isPreferred: boolean;
   sourceLanguage: LanguageDto;
   targetLanguage: LanguageDto;
   createdAtUtc: string;
@@ -44,6 +45,7 @@ export type DictionaryResolutionRequest = {
 };
 
 export type DictionaryResolutionResultDto = {
+  corePage?: DictionaryCorePage | null;
   queryText: string;
   queryLanguage: string;
   learningLanguage: string;
@@ -102,6 +104,8 @@ export type DictionaryLexemeMatchDto = {
 
 export type WordSenseDto = {
   id: string;
+  referenceDefinition?: { languageCode: string; text: string } | null;
+  referenceDefinitionStatus?: "ready" | "missing" | "pending" | "needs_review" | "unavailable";
   definitionText: string | null;
   usageNote: string | null;
   registerLabel: string | null;
@@ -112,6 +116,8 @@ export type WordSenseDto = {
 };
 
 export type SenseTranslationDto = {
+  referenceDefinition?: { languageCode: string; text: string } | null;
+  referenceDefinitionStatus?: "ready" | "missing" | "pending" | "needs_review" | "unavailable";
   id: string;
   targetLanguageCode: string;
   translationText: string;
@@ -250,4 +256,33 @@ export type CollectionItemDto = {
   normalizedTranslationText: string;
   learningStatus: LearningStatusValue;
   addedAtUtc: string;
+};
+
+
+export type DictionaryGrammarSelector = {
+  section: "classification" | "principal_parts" | "active_slot" | "sense_valency";
+  mood?: string | null; tense?: string | null; person?: string | null; number?: string | null;
+};
+export type DictionaryDetailsRequest = {
+  wordLexemeId: string; wordSenseId: string | null; referenceLanguage: string;
+  component: "sense_details" | "grammar_morphology" | "pronunciation";
+  selector: DictionaryGrammarSelector | null;
+};
+export type DictionaryGrammarFeature = { key: string; assessmentStatus: string; values: string[]; note: string | null };
+export type DictionaryGrammarSection = {
+  classification: DictionaryGrammarFeature[]; principalParts: DictionaryGrammarFeature[];
+  activeParadigms: { mood: string; tense: string; person: string; number: string | null;
+    assessmentStatus: string; forms: string[]; note: string | null }[];
+  senseValency: { senseRef: string; assessmentStatus: string; transitivity: string | null;
+    auxiliaries: string[]; complements: {kind: string; requirement: string; case: string | null;
+      preposition: string | null; pattern: string | null}[]; note: string | null }[];
+};
+export type DictionaryDetailsResult = {
+  status: string; wordLexemeId: string; wordSenseId: string | null; component: string;
+  match: DictionaryLexemeMatchDto | null; requestId: string | null; reasonCode: string | null;
+  grammarSection?: DictionaryGrammarSection | null;
+};
+export type DictionaryCorePage = {
+  operationId: string; membershipRevision: number; nextPageNumber: number;
+  hasMore: boolean; coverageStatus: string; reasonCode: string | null;
 };

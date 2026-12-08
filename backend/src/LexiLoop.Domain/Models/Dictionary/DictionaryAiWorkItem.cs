@@ -199,7 +199,7 @@ public class DictionaryAiWorkItem : AggregateRoot
             DictionaryComponentType.SenseInventory => DictionaryAiStage.SenseInventory,
             DictionaryComponentType.Translations => DictionaryAiStage.TranslationCompletion,
             DictionaryComponentType.GrammarMorphology => DictionaryAiStage.GrammarMorphology,
-            DictionaryComponentType.LexicalRelations => DictionaryAiStage.LexicalRelations,
+            DictionaryComponentType.LexicalRelations or DictionaryComponentType.SenseDetails => DictionaryAiStage.LexicalRelations,
             DictionaryComponentType.Pronunciations => DictionaryAiStage.Pronunciation,
             DictionaryComponentType.Examples => DictionaryAiStage.Examples,
             _ => throw new ArgumentOutOfRangeException(nameof(componentType))

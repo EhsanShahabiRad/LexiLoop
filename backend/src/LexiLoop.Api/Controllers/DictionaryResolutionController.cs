@@ -22,7 +22,7 @@ public sealed class DictionaryResolutionController(
     {
         try
         {
-            var result = await resolutionService.ResolveAsync(request, cancellationToken);
+            var result = (await resolutionService.ResolveAsync(request, cancellationToken)).CompactCore();
             return result.Status switch
             {
                 "resolved" or "not_found" => Ok(result),

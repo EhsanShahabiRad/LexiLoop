@@ -23,102 +23,82 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryOperati
     public async Task<DictionaryQueryStartResult> StartAsync(DictionaryResolutionRequest request,
         DateTime requestedAtUtc, CancellationToken cancellationToken)
     {
-        IReadOnlyList<DictionaryResolutionMatchDto> matches = [];
-        var reuseDiscovery = false;
         if (!ValidQueryRequest(request) || requestedAtUtc.Kind != DateTimeKind.Utc || requestedAtUtc > clock.UtcNow)
             return new(QueryContract, "invalid_input", null, [], null, "invalid_input");
+        IReadOnlyList<DictionaryResolutionMatchDto> matches = [];
         try
         {
             await using var db = Open();
-            await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+            await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
             await LockAsync(db, cancellationToken);
             matches = await QueryMatchesAsync(db, request, cancellationToken);
-            RequireQueryAllocation();
-            var now = clock.UtcNow;
-            if (now >= requestedAtUtc.AddSeconds(DictionaryQueryCapacity.RootLifetimeSeconds))
-                return new(QueryContract, "not_admitted", null, matches, null, "deadline_exceeded");
+            if (matches.Count == 0)
+            {
+                await ReconcilePrincipalFormsAsync(db,request,cancellationToken);
+                matches = await QueryMatchesAsync(db,request,cancellationToken);
+            }
             var (learning, reference) = await LanguagesAsync(db, cancellationToken);
-            if (matches.Count != 0)
-            {
-                var allPendingReview = true;
-                foreach (var ownerId in matches.Select(match => match.Lexeme.Id).Distinct())
-                    if (!await HasPendingUncertaintyAsync(db, ownerId, reference, cancellationToken))
-                    { allPendingReview = false; break; }
-                if (allPendingReview)
-                {
-                    await transaction.CommitAsync(cancellationToken);
-                    return new(QueryContract, "not_admitted", null, matches, null, "pending_review");
-                }
-            }
             var queryLanguage = request.QueryLanguage == "de" ? learning : reference;
+            var prior = await db.DictionaryQueryOperations.Where(r => r.NormalizedQueryText == request.Text
+                && r.QueryLanguageId == queryLanguage && r.LearningLanguageId == learning
+                && r.ReferenceLanguageId == reference && r.ContractVersion == QueryContract
+                && r.LimitsVersion == DictionaryQueryCapacity.LimitsVersion)
+                .OrderByDescending(r => r.CreatedAtUtc).ToArrayAsync(cancellationToken);
+            var now = clock.UtcNow;
             var context = await QueryContextAsync(db, request, cancellationToken);
-            var prior = await db.DictionaryQueryOperations.Where(item => item.NormalizedQueryText == request.Text
-                && item.QueryLanguageId == queryLanguage && item.LearningLanguageId == learning
-                && item.ReferenceLanguageId == reference && item.ContractVersion == QueryContract)
-                .OrderByDescending(item => item.CreatedAtUtc).ToArrayAsync(cancellationToken);
-            var reusable = prior.FirstOrDefault(item => item.LimitsVersion == DictionaryQueryCapacity.LimitsVersion
-                && SameJson(item.ContextJson, context)
-                && (item.ExecutionState is DictionaryQueryExecutionState.Queued or DictionaryQueryExecutionState.Running
-                    && item.ExpiresAtUtc > now
-                    || item.DiscoveryState == DictionaryQueryDiscoveryState.Limited
-                    || item.NextDiscoveryReviewAtUtc > now
-                    || item.LastFailureCode != null && item.ClosedAtUtc > now.AddMinutes(-15)));
-            if (reusable is not null)
+            var current = prior.FirstOrDefault(r => r.ExpiresAtUtc > now && SameJson(r.ContextJson, context));
+            if (matches.Count > 0)
             {
-                var due = reusable.ExecutionState == DictionaryQueryExecutionState.Closed
-                    && reusable.NextDiscoveryReviewAtUtc > now
-                    && (await EligibleQueryAssessmentIdsAsync(db, reference, matches, cancellationToken, reusable.Id)).Count > 0;
-                if (!due)
-                    return new(QueryContract, "reused", reusable.Id, matches,
-                        await QueryProgressAsync(db, reusable, matches.Count, null, cancellationToken), reusable.LastFailureCode);
-                reuseDiscovery = true;
+                await tx.CommitAsync(cancellationToken);
+                return new(QueryContract, "cached", current?.Id, matches,
+                    current is null ? null : await QueryProgressAsync(db,current,matches.Count,null,cancellationToken), null);
             }
-            if (prior.Any(item => item.AllocationId == queryAllocation!.AllocationId
-                && item.LastFailureCode is "unknown_billing" or "chain_budget_limit" or "job_cost_limit" or "run_cost_limit"))
-                return new(QueryContract, "not_admitted", null, matches, null, "allocation_inactive");
-            if (queryGate is null || !queryGate.Ready)
-                return new(QueryContract, "not_admitted", null, matches, null, "provider_suspended");
-            var active = await db.DictionaryQueryOperations.Where(item =>
-                item.ExecutionState == DictionaryQueryExecutionState.Queued
-                || item.ExecutionState == DictionaryQueryExecutionState.Running).ToArrayAsync(cancellationToken);
-            foreach (var expired in active.Where(item => item.ExpiresAtUtc <= now))
+            RequireQueryAllocation();
+            if (current is not null && (current.ExecutionState is DictionaryQueryExecutionState.Queued or DictionaryQueryExecutionState.Running
+                || current.LastFailureCode is not null && current.ClosedAtUtc > now.AddMinutes(-15)
+                    && !(queryAllocation!.CanResumeAfterRestart && current.LastFailureCode == "cancelled")))
+                return new(QueryContract,"reused",current.Id,matches,
+                    await QueryProgressAsync(db,current,0,null,cancellationToken),current.LastFailureCode);
+            if (prior.Any(r => r.AllocationId == queryAllocation!.AllocationId
+                && (r.LastFailureCode == "unknown_billing" || queryPolicy?.EnforceCostLimits != false
+                    && r.LastFailureCode is "chain_budget_limit" or "job_cost_limit" or "run_cost_limit")))
+                return new(QueryContract,"not_admitted",null,matches,null,"allocation_inactive");
+            if (queryGate?.Ready != true) return new(QueryContract,"not_admitted",null,matches,null,"provider_suspended");
+            if (now >= requestedAtUtc.AddSeconds(60)) return new(QueryContract,"not_admitted",null,matches,null,"deadline_exceeded");
+            foreach (var expired in await db.DictionaryQueryOperations.Where(r => r.ExpiresAtUtc <= now
+                && (r.ExecutionState == DictionaryQueryExecutionState.Queued || r.ExecutionState == DictionaryQueryExecutionState.Running))
+                .ToArrayAsync(cancellationToken))
                 await StopQueryAsync(db, expired, "deadline_exceeded", cancellationToken);
-            if (active.Any(item => item.ExpiresAtUtc > now))
-                return new(QueryContract, "not_admitted", null, matches, null, "queue_capacity");
-            if (await db.DictionaryQueryOperations.CountAsync(cancellationToken) >= 100
-                || matches.Count > 4096 || await db.DictionaryQueryResults.CountAsync(cancellationToken) + matches.Count > 100000
-                || !await QueryStorageFitsAsync(db, context, cancellationToken))
-                return new(QueryContract, "not_admitted", null, matches, null, "retention_capacity");
-            if (!reuseDiscovery)
+            var mappedOwners = await CachedOwnerMappingsAsync(db, request, cancellationToken);
+            var shared = await SharedOwnerOperationAsync(db, mappedOwners, learning, reference, cancellationToken);
+            if (shared is not null)
             {
-                var existing = await QueryExistingDataAsync(db, request, cancellationToken);
-                pageContract.ValidateRequest(new(request.Text, request.QueryLanguage, "de", "en", "de-verb-v1",
-                    "page_1", 1, 4, DictionaryQueryCapacity.MaximumCandidates, [], existing));
+                await tx.CommitAsync(cancellationToken);
+                return new(QueryContract, "reused", shared.Id, matches,
+                    await QueryProgressAsync(db, shared, 0, null, cancellationToken), null);
             }
-            var root = new DictionaryQueryOperation(request.Text, queryLanguage, learning, reference,
-                queryAllocation!.AllocationId, context, requestedAtUtc, clock.UtcNow);
+            if (await db.DictionaryQueryOperations.AnyAsync(r => r.ExpiresAtUtc > now
+                && (r.ExecutionState == DictionaryQueryExecutionState.Queued || r.ExecutionState == DictionaryQueryExecutionState.Running),cancellationToken))
+                return new(QueryContract,"not_admitted",null,matches,null,"queue_capacity");
+            if (await db.DictionaryQueryOperations.CountAsync(cancellationToken)>=100
+                || !await QueryStorageFitsAsync(db,context,cancellationToken))
+                return new(QueryContract,"not_admitted",null,matches,null,"retention_capacity");
+            var root = new DictionaryQueryOperation(request.Text,queryLanguage,learning,reference,
+                queryAllocation!.AllocationId,context,requestedAtUtc,clock.UtcNow);
             db.DictionaryQueryOperations.Add(root);
-            await PublishQueryMatchesAsync(db, root, matches, cancellationToken);
-            if (reuseDiscovery) root.SkipDiscovery(clock.UtcNow);
-            else if (!await AddQueryPageAsync(db, root, 1, cancellationToken))
-                throw new DictionaryAiProviderException("queue_capacity");
-            await AddEligibleQueryAssessmentsAsync(db, root, matches, cancellationToken);
-            var finalContext = await QueryContextAsync(db, request, cancellationToken);
-            if (!await QueryStorageFitsAsync(db, finalContext, cancellationToken,
-                db.Entry(root).State == EntityState.Added ? null : root.ContextJson))
-                throw new DictionaryAiProviderException("retention_capacity");
-            root.AdvanceContext(finalContext, clock.UtcNow);
+            var firstPage = await AddLazyPageAsync(db,root,1,cancellationToken,mappedOwners.Count > 0);
+            await SeedMappedOwnersAsync(db, root, firstPage, mappedOwners, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
-            return new(QueryContract, "admitted", root.Id, matches,
-                await QueryProgressAsync(db, root, matches.Count, null, cancellationToken), null);
+            await tx.CommitAsync(cancellationToken);
+            return new(QueryContract,"admitted",root.Id,matches,
+                await QueryProgressAsync(db,root,0,null,cancellationToken),null);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
-        catch (Exception exception) when (exception is DictionaryAiProviderException or DictionaryAiContractException
-            or DictionaryResolutionUnavailableException or DbUpdateException || FindDatabaseException(exception) is not null)
+        catch(OperationCanceledException) when(cancellationToken.IsCancellationRequested){throw;}
+        catch(Exception e) when(e is DictionaryAiProviderException or DictionaryAiContractException
+            or DictionaryResolutionUnavailableException or DbUpdateException || FindDatabaseException(e) is not null)
         {
-            return new(QueryContract, "not_admitted", null, matches, null,
-                exception is DictionaryAiProviderException safe ? SafeQueryFailure(safe.ReasonCode) : "persistence_unavailable");
+            return new(QueryContract,"not_admitted",null,matches,null,
+                e is DictionaryAiProviderException p ? SafeQueryFailure(p.ReasonCode) : "persistence_unavailable");
         }
     }
 
@@ -170,38 +150,8 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryOperati
             members.Length > size ? new(root.Id, watermark, page[^1].Ordinal, size) : null, null);
     }
 
-    public async Task RequestOptionalAsync(Guid operationId, IReadOnlyList<string> stages, CancellationToken cancellationToken)
-    {
-        RequireQueryAllocation(true);
-        if (stages is null || stages.Count is < 1 or > 3 || stages.Distinct(StringComparer.Ordinal).Count() != stages.Count
-            || stages.Any(stage => stage is not ("grammar_morphology" or "lexical_relations" or "pronunciation")))
-            throw new DictionaryAiProviderException("invalid_input");
-        await using var db = Open();
-        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
-        await LockAsync(db, cancellationToken);
-        var root = await OwnedQueryRootAsync(db, operationId, cancellationToken);
-        if (root.LimitsVersion != DictionaryQueryCapacity.LimitsVersion
-            || !SameJson(root.ContextJson, await QueryContextAsync(db, RootRequest(root), cancellationToken)))
-            throw new DictionaryAiProviderException("context_changed");
-        if (await db.DictionaryQueryOperations.AnyAsync(item => item.Id != root.Id
-            && (item.ExecutionState == DictionaryQueryExecutionState.Queued || item.ExecutionState == DictionaryQueryExecutionState.Running), cancellationToken))
-            throw new DictionaryAiProviderException("queue_capacity");
-        root.RequestOptional(clock.UtcNow);
-        var candidates = await db.DictionaryQueryCandidates.Where(item => item.OperationId == root.Id
-            && item.State == DictionaryQueryCandidateState.Usable).OrderBy(item => item.WordLexemeId).ToArrayAsync(cancellationToken);
-        foreach (var candidate in candidates)
-        {
-            var owner = await GraphAsync(db, candidate.WordLexemeId!.Value, cancellationToken)
-                ?? throw new DictionaryAiProviderException("context_changed");
-            await QueryEffectiveIdentityAsync(db, root.Id, owner, candidate, cancellationToken);
-            foreach (var stage in stages)
-                if (!await AddQueryJobAsync(db, root, DictionaryQueryJobPurpose.Optional, Stage(stage),
-                    DictionaryAiIdentityContract.Schema(stage), null, candidate.Id, owner.Id, cancellationToken))
-                    throw new DictionaryAiProviderException("queue_capacity");
-        }
-        await db.SaveChangesAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
-    }
+    public Task RequestOptionalAsync(Guid operationId, IReadOnlyList<string> stages, CancellationToken cancellationToken) =>
+        Task.FromException(new DictionaryAiProviderException("unsupported_schema"));
 
     public async Task CancelAsync(Guid operationId, CancellationToken cancellationToken)
     {
@@ -251,10 +201,12 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryOperati
         var ready = root.CoreCompletedAtUtc.HasValue && root.DiscoveryState == DictionaryQueryDiscoveryState.Exhausted
             && root.LastFailureCode is not ("pending_review" or "correction_required" or "context_changed")
             && supported.Length > 0 && supported.All(item => item.State == DictionaryQueryCandidateState.Usable);
+        var partialReview = available > 0 && root.LastFailureCode == "pending_review"
+            && await HasPartialCoreQualityAsync(db, root.Id, token);
         return new(root.Id, root.ContractVersion, root.NormalizedQueryText,
             root.QueryLanguageId == root.LearningLanguageId ? "de" : "en", "de", "en", root.ProfileVersion,
             KindText(root.ExecutionState), KindText(root.DiscoveryState),
-            root.DiscoveryState == DictionaryQueryDiscoveryState.NotRequested ? "not_requested" : ready ? "ready" : root.LastFailureCode is "pending_review" or "correction_required" ? "blocked" : supported.Any(item => item.State is DictionaryQueryCandidateState.Blocked or DictionaryQueryCandidateState.Failed)
+            root.DiscoveryState == DictionaryQueryDiscoveryState.NotRequested ? "not_requested" : ready ? "ready" : partialReview ? "partial" : root.LastFailureCode is "pending_review" or "correction_required" ? "blocked" : supported.Any(item => item.State is DictionaryQueryCandidateState.Blocked or DictionaryQueryCandidateState.Failed)
                 ? "blocked" : supported.Any(item => item.State == DictionaryQueryCandidateState.Usable) ? "partial" : "pending",
             root.ResultRevision, root.LastResultOrdinal, available, candidates.Length, supported.Length,
             candidates.Count(item => item.State == DictionaryQueryCandidateState.Unsupported),
@@ -264,8 +216,16 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryOperati
             root.RequestedAtUtc, root.CreatedAtUtc, root.ExpiresAtUtc, root.FirstUsableAtUtc,
             root.DiscoveryCompletedAtUtc, root.CoreCompletedAtUtc, root.OptionalRequestedAtUtc,
             root.OptionalDeadlineAtUtc, root.OptionalCompletedAtUtc, root.LastFailureCode,
-            new(reserved, settled, unknown, Math.Max(0, 0.10m - reserved - settled), queryAllocation?.IsActive != true),
-            cursor is not null && root.ResultRevision > cursor.MembershipWatermark);
+            new(reserved, settled, unknown, queryPolicy?.EnforceCostLimits == false
+                ? null : Math.Max(0, 0.10m - reserved - settled), queryAllocation?.IsActive != true),
+            cursor is not null && root.ResultRevision > cursor.MembershipWatermark)
+        {
+            NextPageNumber = root.NextPageNumber,
+            IsCorePending = await db.DictionaryQueryJobs.AnyAsync(j => j.OperationId == root.Id
+                && j.Purpose == DictionaryQueryJobPurpose.Discovery
+                && (j.State == DictionaryQueryJobState.Pending || j.State == DictionaryQueryJobState.InProgress
+                    || j.State == DictionaryQueryJobState.WaitingExternal), token)
+        };
     }
 
     private static bool ValidQueryRequest(DictionaryResolutionRequest? request)

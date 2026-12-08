@@ -12,7 +12,6 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
     private readonly IDateTimeProvider clock;
     private readonly DictionaryResolutionPolicy policy;
     private readonly IDictionaryAiResolutionFallback? fallback;
-    private readonly IDictionaryCoreCoverageScheduler? coverage;
     private readonly IDictionaryQueryOperations? operations;
 
     public DictionaryResolutionService(
@@ -35,7 +34,7 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
         this.clock = clock;
         this.policy = policy;
         this.fallback = fallback;
-        this.coverage = coverage;
+        _ = coverage; // Retained constructor compatibility; search does not schedule coverage.
         this.operations = operations;
     }
 
@@ -69,10 +68,8 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
             {
                 var generated = await fallback.ResolveAsync(normalized, cancellationToken);
                 ValidateCanonicalMatches(normalized, generated.Matches);
-                await ScheduleCoverageAsync(normalized, generated.Matches, cancellationToken);
                 return generated;
             }
-            await ScheduleCoverageAsync(normalized, matches, cancellationToken);
             return new(normalized.Text, normalized.QueryLanguage, normalized.LearningLanguage,
                 normalized.ReferenceLanguage, matches.Count == 0 ? "not_found" : "resolved", matches);
         }
@@ -112,15 +109,19 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
             ValidateCanonicalMatches(request, start.Matches);
             if (start.Matches.Count > 0)
                 return new(request.Text, request.QueryLanguage, request.LearningLanguage,
-                    request.ReferenceLanguage, "resolved", start.Matches);
+                    request.ReferenceLanguage, "resolved", start.Matches) { CorePage = DictionaryCorePageDto.From(start.Progress) };
             if (start.OperationId is null) return DictionaryResolutionResultDto.Empty(request, "unavailable");
             while (!wait.IsCancellationRequested)
             {
                 var current = await operations!.ReadAsync(start.OperationId.Value, null, wait.Token);
-                ValidateCanonicalMatches(request, current.Matches);
-                if (current.Matches.Count > 0)
+                var currentMatches = current.Progress is not null && current.Progress.NormalizedQueryText != request.Text
+                    ? await store.FindAsync(new(request.Text, request.QueryLanguage, request.LearningLanguage,
+                        request.ReferenceLanguage, policy.GermanVerbProfileVersion, clock.UtcNow), wait.Token)
+                    : current.Matches;
+                ValidateCanonicalMatches(request, currentMatches);
+                if (currentMatches.Count > 0)
                     return new(request.Text, request.QueryLanguage, request.LearningLanguage,
-                        request.ReferenceLanguage, "resolved", current.Matches);
+                        request.ReferenceLanguage, "resolved", currentMatches) { CorePage = DictionaryCorePageDto.From(current.Progress) };
                 if (current.Progress?.ExecutionState == "closed" && current.Progress.SafeReasonCode == "invalid_input")
                     return DictionaryResolutionResultDto.Empty(request, "invalid_input");
                 if (current.Progress?.ExecutionState is "closed" or "suspended"
@@ -154,26 +155,6 @@ public sealed class DictionaryResolutionService : IDictionaryResolutionService
             }
         }
         return DictionaryResolutionResultDto.Empty(request, "unavailable");
-    }
-
-    private async Task ScheduleCoverageAsync(DictionaryResolutionRequest request,
-        IReadOnlyList<DictionaryResolutionMatchDto> matches, CancellationToken token)
-    {
-        if (coverage is null || matches.Count == 0)
-        {
-            return;
-        }
-
-        using var bounded = CancellationTokenSource.CreateLinkedTokenSource(token);
-        bounded.CancelAfter(TimeSpan.FromSeconds(2));
-        try
-        {
-            await coverage.ScheduleAsync(request, matches, bounded.Token)
-                .WaitAsync(TimeSpan.FromSeconds(2), token);
-        }
-        catch (Exception) when (!token.IsCancellationRequested)
-        {
-        }
     }
 
     private DictionaryResolutionRequest? Normalize(DictionaryResolutionRequest? request)

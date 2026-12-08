@@ -8,4 +8,10 @@ public sealed record WordSenseDto(
     string? DomainLabel,
     int DisplayOrder,
     IReadOnlyList<SenseTranslationDto> Translations,
-    IReadOnlyList<ExampleSentenceDto> Examples);
+    IReadOnlyList<ExampleSentenceDto> Examples)
+{
+    public ReferenceDefinitionDto? ReferenceDefinition { get; init; }
+    public string ReferenceDefinitionStatus { get; init; } = "missing";
+}
+
+public sealed record ReferenceDefinitionDto(string LanguageCode, string Text);

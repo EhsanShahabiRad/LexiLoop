@@ -21,6 +21,9 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
     private async Task<(DictionaryQueryOperation Root, DictionaryQueryJob Job)> ValidateQueryWorkAsync(
         LexiLoopDbContext db, QueryOwnedWork owned, CancellationToken token)
     {
+        if (DictionaryLazyContract.IsLazy(owned.Work.Scope.SchemaVersion)
+            || owned.Work.Request is DictionaryAiPronunciationRequest)
+            return await ValidateLazyWorkAsync(db, owned, token);
         RequireQueryAllocation();
         if (queryGate?.Ready != true) throw new DictionaryAiProviderException("provider_suspended");
         var root = await OwnedQueryRootAsync(db, owned.RootId, token);
@@ -130,7 +133,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         await EnsureQueryAttemptCapacityAsync(db, root, token);
         var attempt = new DictionaryQueryAttempt(root.Id, job.Id, DictionaryQueryRequestKind.InputCount,
             number, null, null, 0, 0, OpenAiDictionaryPolicy.Model,
-            quality ? DictionaryAiCoreQualityContract.LimitsVersion : DictionaryQueryDiscoveryContract.LimitsVersion, clock.UtcNow);
+            quality ? DictionaryAiCoreQualityContract.LimitsFor(scope.SchemaVersion) : DictionaryQueryDiscoveryContract.LimitsVersion, clock.UtcNow);
         db.DictionaryQueryAttempts.Add(attempt);
         await db.SaveChangesAsync(token);
         await tx.CommitAsync(token);
@@ -172,7 +175,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         await EnsureQueryAttemptCapacityAsync(db, root, token);
         var attempt = new DictionaryQueryAttempt(root.Id, job.Id, DictionaryQueryRequestKind.Generation,
             number, count.Id, inputTokens, maximumOutputTokens, usd, OpenAiDictionaryPolicy.Model,
-            quality ? DictionaryAiCoreQualityContract.LimitsVersion : DictionaryQueryDiscoveryContract.LimitsVersion, clock.UtcNow);
+            quality ? DictionaryAiCoreQualityContract.LimitsFor(scope.SchemaVersion) : DictionaryQueryDiscoveryContract.LimitsVersion, clock.UtcNow);
         db.DictionaryQueryAttempts.Add(attempt);
         await db.SaveChangesAsync(token);
         await tx.CommitAsync(token);
@@ -275,6 +278,8 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
             DictionaryQueryCandidate? candidate = null;
             if (historicalJob.CandidateId.HasValue)
                 candidates.TryGetValue(historicalJob.CandidateId.Value, out candidate);
+            else if (historicalJob.WordLexemeId.HasValue)
+                candidate = candidates.Values.FirstOrDefault(c => c.WordLexemeId == historicalJob.WordLexemeId);
             historicalChains.Add(historicalJob.Id, HistoricalQueryChain(historicalJob,
                 rootsById[historicalJob.OperationId], candidate, chargedJobIds.Contains(historicalJob.Id)));
         }
@@ -285,8 +290,22 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
             && item.QueryLanguageId == root.QueryLanguageId && item.LearningLanguageId == root.LearningLanguageId
             && item.ReferenceLanguageId == root.ReferenceLanguageId && item.ContractVersion == root.ContractVersion)
             .Select(item => item.Id).ToHashSet();
-        if (attempts.Where(item => sameQueryRoots.Contains(item.OperationId)).Sum(Cost) + usd > 0.10m)
+        if (queryPolicy?.EnforceCostLimits != false
+            && attempts.Where(item => sameQueryRoots.Contains(item.OperationId)).Sum(Cost) + usd > 0.10m)
             throw new DictionaryAiProviderException("job_cost_limit");
+        // Resolution and compact content are discovery-shaped jobs. Link their retained charges to
+        // committed owners as soon as binding is known, including aliases in other roots.
+        foreach (var ownerId in candidates.Values.Where(c => c.OperationId == root.Id && c.WordLexemeId.HasValue)
+            .Select(c => c.WordLexemeId!.Value).Distinct())
+        {
+            var linkedRoots = candidates.Values.Where(c => c.WordLexemeId == ownerId).Select(c => c.OperationId).ToHashSet();
+            var linkedJobs = jobs.Where(j => j.WordLexemeId == ownerId
+                || j.Purpose == DictionaryQueryJobPurpose.Discovery && linkedRoots.Contains(j.OperationId)).Select(j => j.Id).ToHashSet();
+            var retained = attempts.Where(a => linkedJobs.Contains(a.JobId)).ToArray();
+            if (queryPolicy?.EnforceCostLimits != false && retained.Sum(Cost) + usd > 0.05m
+                || retained.Sum(Input) + input > 49152 || retained.Sum(Output) + output > 65536)
+                throw new DictionaryAiProviderException("chain_budget_limit");
+        }
         var currentChain = Chain(job);
         var chains = currentChain is null ? jobs.Where(item => item.OperationId == root.Id).Select(Chain).Where(value => value is not null).Distinct().ToArray() : [currentChain];
         if (chains.Length == 0) chains = ["discovery"];
@@ -294,11 +313,15 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         {
             var ownerJobs = jobs.Where(item => Chain(item) == chain).ToArray();
             var chargedRoots = ownerJobs.Select(item => item.OperationId).Append(root.Id).ToHashSet();
+            var ownerIds = ownerJobs.Where(j => j.WordLexemeId.HasValue).Select(j => j.WordLexemeId!.Value).ToHashSet();
+            foreach (var boundRoot in candidates.Values.Where(c => c.WordLexemeId.HasValue && ownerIds.Contains(c.WordLexemeId.Value)))
+                chargedRoots.Add(boundRoot.OperationId);
             var selected = jobs.Where(item => Chain(item) == chain
                 || item.Purpose == DictionaryQueryJobPurpose.Discovery && chargedRoots.Contains(item.OperationId))
                 .Select(item => item.Id).ToHashSet();
             var prior = attempts.Where(item => selected.Contains(item.JobId)).ToArray();
-            if (prior.Sum(Cost) + usd > 0.05m || prior.Sum(Input) + input > 49152 || prior.Sum(Output) + output > 65536)
+            if (queryPolicy?.EnforceCostLimits != false && prior.Sum(Cost) + usd > 0.05m
+                || prior.Sum(Input) + input > 49152 || prior.Sum(Output) + output > 65536)
                 throw new DictionaryAiProviderException("chain_budget_limit");
         }
     }
@@ -329,7 +352,12 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
             RejectAmbiguousMetadata(context, "usage_mismatch");
             var binding = context.GetProperty("binding");
             var request = context.GetProperty("request");
-            if (context.GetProperty("schemaVersion").GetString() != "lexiloop-query-job-context-v3"
+            var definitionWire=DictionaryLazyContract.IsReferenceDefinition(job.SchemaVersion);
+            var expectedDefinitionProfile = DictionaryLazyContract.IsTranslationDefinition(job.SchemaVersion)
+                ? DictionaryLazyContract.TranslationDefinitionProfile : DictionaryLazyContract.DefinitionProfile;
+            if (context.GetProperty("schemaVersion").GetString() != (definitionWire?"lexiloop-query-job-context-v4":"lexiloop-query-job-context-v3")
+                || definitionWire && (!context.TryGetProperty("definitionProfile",out var definitionProfile)
+                    || definitionProfile.GetString()!=expectedDefinitionProfile)
                 || binding.GetProperty("learningLanguageId").GetGuid() != root.LearningLanguageId
                 || binding.GetProperty("referenceLanguageId").GetGuid() != root.ReferenceLanguageId
                 || request.GetProperty("schemaVersion").GetString() != job.SchemaVersion
@@ -345,6 +373,30 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
                     || binding.GetProperty("candidateId").ValueKind != JsonValueKind.Null)
                     throw new DictionaryAiProviderException("usage_mismatch");
                 return null;
+            }
+            if (DictionaryLazyContract.IsLazy(job.SchemaVersion)
+                || root.LimitsVersion == DictionaryQueryCapacity.LimitsVersion && job.Stage == DictionaryAiStage.Pronunciation)
+            {
+                if (job.WordLexemeId is null || binding.GetProperty("wordLexemeId").GetGuid() != job.WordLexemeId)
+                    throw new DictionaryAiProviderException("usage_mismatch");
+                var lazyData = request.GetProperty("existingData");
+                var lazyOwner = lazyData.TryGetProperty("lexeme", out var nestedOwner) ? nestedOwner : lazyData;
+                if (lazyOwner.GetProperty("partOfSpeechCode").GetString() != "verb")
+                    throw new DictionaryAiProviderException("usage_mismatch");
+                var lazyLemma = Word.Normalize(lazyOwner.GetProperty("lemma").GetString()!);
+                var lazyKind = Enum.Parse<LexicalEntryKind>(lazyOwner.GetProperty("entryKind").GetString()!, true);
+                var identityElement = binding.GetProperty("expectedLexicalIdentity");
+                var lazyIdentity = identityElement.ValueKind == JsonValueKind.Null ? null
+                    : identityElement.Deserialize<DictionaryAiLexicalIdentity>(IdentityJson);
+                if (lazyIdentity is null && candidate?.WordLexemeId == job.WordLexemeId
+                    && candidate.IdentityProfile is not null)
+                    lazyIdentity = new(candidate.IdentityProfile, candidate.VariantCode!);
+                if (lazyIdentity is not null)
+                {
+                    lazyIdentity.Validate();
+                    return Identity(lazyLemma, "verb", lazyKind, lazyIdentity.ProfileVersion, lazyIdentity.VariantCode);
+                }
+                return JsonSerializer.Serialize(new { Owner = job.WordLexemeId, root.LearningLanguageId, root.ReferenceLanguageId }, Json);
             }
             var expected = binding.GetProperty("expectedLexicalIdentity")
                 .Deserialize<DictionaryAiLexicalIdentity>(IdentityJson)

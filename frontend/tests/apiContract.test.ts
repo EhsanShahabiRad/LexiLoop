@@ -24,3 +24,17 @@ it("sends authenticated resolve and save requests using current API contracts", 
   expect(JSON.parse(send.mock.calls[1][1].body)).toEqual({ languagePairId: "pair-a", senseTranslationId: "translation-a" });
   vi.unstubAllGlobals();
 });
+
+it("persists the selected pair through an authenticated PUT without a client user ID", async () => {
+  const preferred = { id: "pair-a", isPreferred: true };
+  const send = vi.fn().mockResolvedValue(new Response(JSON.stringify(preferred), { status: 200 }));
+  vi.stubGlobal("fetch", send); vi.resetModules();
+  try {
+    const { api } = await import("../src/api/client");
+    expect(await api.setPreferredLanguagePair("pair-a")).toEqual(preferred);
+    expect(send.mock.calls[0][0]).toBe("/api/user/language-pairs/pair-a/preferred");
+    expect(send.mock.calls[0][1].method).toBe("PUT");
+    expect(send.mock.calls[0][1].body).toBeUndefined();
+    expect(send.mock.calls[0][1].headers.get("Authorization")).toBe("Bearer fixture-token-not-a-credential");
+  } finally { vi.unstubAllGlobals(); }
+});

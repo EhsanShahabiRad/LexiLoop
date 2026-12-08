@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using LexiLoop.Application.Dictionary.Ai;
 using LexiLoop.Infrastructure.Dictionary.Ai;
+using Microsoft.Extensions.Logging;
 
 namespace LexiLoop.Infrastructure.Tests;
 
@@ -24,7 +25,8 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
     private readonly OpenAiDictionaryTransport transport;
 
     internal OpenAiDictionaryTestRig(bool enabled = true, TestClock? clock = null,
-        OpenAiDictionaryCallLimiter? limiter = null, bool withAuthorizer = true)
+        OpenAiDictionaryCallLimiter? limiter = null, bool withAuthorizer = true,
+        ILogger<OpenAiDictionaryProvider>? logger = null)
     {
         Clock = clock ?? new();
         Authorizer = new(Clock);
@@ -35,7 +37,7 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
             CredentialReads++;
             return Credential();
         });
-        Provider = new(transport, Limiter, withAuthorizer ? [Authorizer] : [], enabled, Clock);
+        Provider = new(transport, Limiter, withAuthorizer ? [Authorizer] : [], enabled, Clock, logger: logger);
     }
 
     private async Task<HttpResponseMessage> HandleAsync(HttpRequestMessage request, CancellationToken token)
@@ -130,7 +132,7 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
     {
         internal bool IsCount => Uri.EndsWith("/input_tokens", StringComparison.Ordinal);
         internal bool IsQuality => JsonNode.Parse(JsonNode.Parse(Body)!["input"]!.GetValue<string>())!["schemaVersion"]!
-            .GetValue<string>() == DictionaryAiCoreQualityContract.SchemaVersion;
+            .GetValue<string>() is DictionaryAiCoreQualityContract.SchemaVersion or DictionaryAiCoreQualityContract.ReferenceSchemaVersion or DictionaryAiCoreQualityContract.TranslationDefinitionSchema;
     }
 
     internal sealed class TestClock : TimeProvider

@@ -1,6 +1,7 @@
 using LexiLoop.Infrastructure;
 using LexiLoop.Api.BackgroundServices;
 using LexiLoop.Api.Authentication;
+using LexiLoop.Infrastructure.Dictionary.Ai;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 builder.Services.AddInfrastructure(builder.Configuration, builder.Environment.ContentRootPath);
+builder.Services.AddDevelopmentDictionaryAi(builder.Environment.EnvironmentName,
+    builder.Configuration["urls"] ?? Environment.GetEnvironmentVariable("ASPNETCORE_URLS") ?? "");
 builder.Services.AddFirebaseAuthentication(Environment.GetEnvironmentVariable("FIREBASE_PROJECT_ID")
     ?? builder.Configuration["Firebase:ProjectId"] ?? "");
 builder.Services.AddHostedService<DictionaryCoreCoverageWorker>();
@@ -15,6 +18,15 @@ builder.Services.AddHostedService<DictionaryCoreCoverageWorker>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+if (app.Services.GetService<DevelopmentDictionaryAi>() is not null)
+{
+    app.Logger.LogInformation("Development dictionary AI enabled across restarts; no local monetary ceiling or activation expiry.");
+    app.Use(async (context, next) =>
+    {
+        context.Response.Headers["X-LexiLoop-Quality"] = "unverified";
+        await next(context);
+    });
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

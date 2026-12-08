@@ -142,6 +142,14 @@ public sealed class DictionaryAiGrammarContract
             data.Additions.SenseValency.Select(valency => valency.SenseRef));
     }
 
+    public static bool IsSupportedSlot(string? mood, string? tense, string? person, string? number) => IsSlot(mood, tense, person, number);
+
+    internal void ValidateSectionData(DictionaryAiGrammarContext context, DictionaryAiGrammarData data)
+    {
+        ValidateProfile(data.Additions, context.Lexeme.Senses.Select(sense => sense.Reference).ToHashSet(StringComparer.Ordinal));
+        foreach (var form in data.AtomicForms) ValidateForm(form);
+    }
+
     private void ValidateProfile(DictionaryAiGrammarProfile profile, HashSet<string> senses)
     {
         if (profile is null || profile.Classification is null || profile.PrincipalParts is null
@@ -178,7 +186,7 @@ public sealed class DictionaryAiGrammarContract
         {
             if (slot is null || !IsSlot(slot.Mood, slot.Tense, slot.Person, slot.Number))
             {
-                throw Reject("invalid_paradigm");
+                throw new DictionaryAiContractException("invalid_paradigm", "grammar_paradigm_slot");
             }
 
             ValidateAssessment(slot.AssessmentStatus, slot.Forms, slot.Note);
@@ -276,38 +284,36 @@ public sealed class DictionaryAiGrammarContract
 
     private void ValidateForm(DictionaryAiAtomicForm form)
     {
-        if (form is null || !guard.IsText(form.FormText) || form.FormText.Any(char.IsWhiteSpace)
-            || !IsIdentifier(form.FormType))
-        {
-            throw Reject("invalid_form");
-        }
+        GrammarRule(form is not null && guard.IsText(form.FormText), "invalid_form", "grammar_atomic_text");
+        GrammarRule(!form.FormText.Any(char.IsWhiteSpace), "invalid_form", "grammar_atomic_whitespace");
+        GrammarRule(IsIdentifier(form.FormType), "invalid_form", "grammar_atomic_type");
 
         var hasSlot = form.Mood is not null || form.Tense is not null || form.Person is not null || form.Number is not null;
         if (hasSlot && !IsSlot(form.Mood, form.Tense, form.Person, form.Number))
         {
-            throw Reject("invalid_form");
+            throw new DictionaryAiContractException("invalid_form", "grammar_atomic_slot");
         }
     }
 
     private void ValidateValency(DictionaryAiSenseValency valency, HashSet<string> senses)
     {
-        if (valency is null || valency.SenseRef is null || !senses.Contains(valency.SenseRef)
-            || valency.AssessmentStatus is not ("known" or "unknown" or "not_applicable")
-            || valency.Auxiliaries is null || valency.Auxiliaries.Count > guard.Limits.MaxAlternatives
-            || valency.Auxiliaries.Any(auxiliary => auxiliary is not ("haben" or "sein"))
-            || valency.Auxiliaries.Distinct(StringComparer.Ordinal).Count() != valency.Auxiliaries.Count
-            || valency.Complements is null || valency.Complements.Count > guard.Limits.MaxComplements
-            || !guard.IsOptionalText(valency.Note)
-            || (valency.AssessmentStatus == "not_applicable" && valency.Note is null))
-        {
-            throw Reject("invalid_valency");
-        }
+        GrammarRule(valency is not null, "invalid_valency", "grammar_valency_shape");
+        GrammarRule(valency.SenseRef is not null && senses.Contains(valency.SenseRef), "invalid_valency", "grammar_valency_sense_ref");
+        GrammarRule(valency.AssessmentStatus is "known" or "unknown" or "not_applicable", "invalid_valency", "grammar_valency_assessment");
+        GrammarRule(valency.Auxiliaries is not null && valency.Auxiliaries.Count <= guard.Limits.MaxAlternatives
+            && valency.Complements is not null && valency.Complements.Count <= guard.Limits.MaxComplements,
+            "invalid_valency", "grammar_valency_collections");
+        GrammarRule(valency.Auxiliaries.All(auxiliary => auxiliary is "haben" or "sein")
+            && valency.Auxiliaries.Distinct(StringComparer.Ordinal).Count() == valency.Auxiliaries.Count,
+            "invalid_valency", "grammar_valency_auxiliaries");
+        GrammarRule(guard.IsOptionalText(valency.Note) && (valency.AssessmentStatus != "not_applicable" || valency.Note is not null),
+            "invalid_valency", "grammar_valency_note");
 
         if (valency.AssessmentStatus != "known")
         {
             if (valency.Transitivity is not null || valency.Auxiliaries.Count != 0 || valency.Complements.Count != 0)
             {
-                throw Reject("invalid_valency");
+                throw new DictionaryAiContractException("invalid_valency", "grammar_valency_unassessed_content");
             }
 
             return;
@@ -316,7 +322,7 @@ public sealed class DictionaryAiGrammarContract
         if (valency.Transitivity is not ("intransitive" or "transitive" or "ditransitive"
             or "ambitransitive" or "impersonal" or "copular"))
         {
-            throw Reject("invalid_valency");
+            throw new DictionaryAiContractException("invalid_valency", "grammar_valency_transitivity");
         }
 
         var complements = new HashSet<DictionaryAiComplement>();
@@ -325,7 +331,7 @@ public sealed class DictionaryAiGrammarContract
             if (complement is null || complement.Requirement is not ("required" or "optional" or "unknown")
                 || !guard.IsOptionalText(complement.Preposition) || !guard.IsOptionalText(complement.Pattern))
             {
-                throw Reject("invalid_valency");
+                throw new DictionaryAiContractException("invalid_valency", "grammar_complement_fields");
             }
 
             var valid = complement.Kind switch
@@ -342,15 +348,21 @@ public sealed class DictionaryAiGrammarContract
                     && complement.Preposition is null && complement.Pattern is not null,
                 _ => false
             };
-            if (!valid || !complements.Add(complement with
+            GrammarRule(valid, "invalid_valency", "grammar_complement_shape");
+            if (!complements.Add(complement with
                 {
                     Preposition = complement.Preposition is null ? null : Identity(complement.Preposition),
                     Pattern = complement.Pattern is null ? null : Identity(complement.Pattern)
                 }))
             {
-                throw Reject("invalid_valency");
+                throw new DictionaryAiContractException("invalid_valency", "grammar_complement_duplicate");
             }
         }
+    }
+
+    private static void GrammarRule([System.Diagnostics.CodeAnalysis.DoesNotReturnIf(false)] bool valid, string code, string rule)
+    {
+        if (!valid) throw new DictionaryAiContractException(code, rule);
     }
 
     private static bool IsSlot(string? mood, string? tense, string? person, string? number)

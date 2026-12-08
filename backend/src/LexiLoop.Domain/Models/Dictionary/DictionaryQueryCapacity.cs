@@ -2,7 +2,8 @@ namespace LexiLoop.Domain.Models.Dictionary;
 
 public static class DictionaryQueryCapacity
 {
-    public const string LimitsVersion = "lexiloop-ai-query-operation-limits-v3-r4";
+    public const string LimitsVersion = "lexiloop-ai-query-operation-limits-v3-r5";
+    public const string PriorLifecycleLimitsVersion = "lexiloop-ai-query-operation-limits-v3-r4";
     public const string PriorOptionalLimitsVersion = "lexiloop-ai-query-operation-limits-v3-r3";
     public const int RootLifetimeSeconds = 4800;
     public const int FullCoreDeadlineSeconds = 2400;

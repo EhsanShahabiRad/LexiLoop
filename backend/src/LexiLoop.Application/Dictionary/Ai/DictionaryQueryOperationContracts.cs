@@ -1,18 +1,19 @@
 namespace LexiLoop.Application.Dictionary.Ai;
 
-public sealed record DictionaryQueryRuntimePolicy(bool Enabled = false);
+public sealed record DictionaryQueryRuntimePolicy(bool Enabled = false, bool EnforceCostLimits = true);
 
 public interface IDictionaryQueryAllocation
 {
     Guid AllocationId { get; }
     bool IsActive { get; }
     bool IsOperator { get; }
+    bool CanResumeAfterRestart => false;
     void Stop();
 }
 
 public sealed record DictionaryQueryBudget(
     decimal ReservedUsd, decimal SettledUsd, decimal UnknownReservedUsd,
-    decimal RemainingQueryUsd, bool AllocationStopped);
+    decimal? RemainingQueryUsd, bool AllocationStopped);
 
 public sealed record DictionaryQueryProgress(
     Guid OperationId, string ContractVersion, string NormalizedQueryText,
@@ -24,7 +25,11 @@ public sealed record DictionaryQueryProgress(
     DateTime RequestedAtUtc, DateTime CreatedAtUtc, DateTime ExpiresAtUtc,
     DateTime? FirstUsableAtUtc, DateTime? DiscoveryCompletedAtUtc, DateTime? CoreCompletedAtUtc,
     DateTime? OptionalRequestedAtUtc, DateTime? OptionalDeadlineAtUtc, DateTime? OptionalCompletedAtUtc,
-    string? SafeReasonCode, DictionaryQueryBudget Budget, bool HasNewerResults);
+    string? SafeReasonCode, DictionaryQueryBudget Budget, bool HasNewerResults)
+{
+    public int NextPageNumber { get; init; }
+    public bool IsCorePending { get; init; }
+}
 
 public sealed record DictionaryQueryStartResult(
     string ContractVersion, string Admission, Guid? OperationId,

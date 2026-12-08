@@ -7,11 +7,12 @@ public sealed class DictionaryQueryJob : BaseEntity
     private DictionaryQueryJob() { }
 
     public DictionaryQueryJob(Guid operationId, DictionaryQueryJobPurpose purpose, DictionaryAiStage stage,
-        string schemaVersion, Guid? pageId, Guid? candidateId, Guid? wordLexemeId, DateTime nowUtc)
+        string schemaVersion, Guid? pageId, Guid? candidateId, Guid? wordLexemeId, DateTime nowUtc,
+        Guid? wordSenseId = null, string requestKey = "owner")
     {
         OperationId = DomainGuard.RequireId(operationId, nameof(operationId));
         if (!Enum.IsDefined(purpose) || !Enum.IsDefined(stage)) throw new ArgumentOutOfRangeException(nameof(purpose));
-        foreach (var value in new[] { pageId, candidateId, wordLexemeId })
+        foreach (var value in new[] { pageId, candidateId, wordLexemeId, wordSenseId })
             if (value.HasValue) DomainGuard.RequireId(value.Value, nameof(value));
         var valid = purpose switch
         {
@@ -27,6 +28,9 @@ public sealed class DictionaryQueryJob : BaseEntity
             _ => false
         };
         if (!valid) throw new ArgumentException("The job purpose and owned stage must match.");
+        ValidateFocus(purpose, stage, schemaVersion, wordSenseId, requestKey);
+        WordSenseId = wordSenseId;
+        RequestKey = requestKey;
         Purpose = purpose;
         Stage = stage;
         SchemaVersion = DictionaryQueryValue.Ascii(schemaVersion, 64);
@@ -58,6 +62,8 @@ public sealed class DictionaryQueryJob : BaseEntity
         var maximum = Purpose == DictionaryQueryJobPurpose.Optional
             ? optionalDeadlineUtc ?? throw new ArgumentException("The root optional deadline is required.")
             : nowUtc.AddSeconds(Purpose == DictionaryQueryJobPurpose.Assessment ? 180 : 60);
+        if ((RequestKey != "owner" || Purpose == DictionaryQueryJobPurpose.Optional && SchemaVersion == "lexiloop-ai-pronunciation-v1")
+            && maximum > nowUtc.AddSeconds(60)) maximum = nowUtc.AddSeconds(60);
         DomainGuard.RequireUtc(maximum, nameof(optionalDeadlineUtc));
         var deadline = maximum < rootExpiryUtc ? maximum : rootExpiryUtc;
         if (DeadlineAtUtc.HasValue) deadline = DeadlineAtUtc.Value;
@@ -77,6 +83,13 @@ public sealed class DictionaryQueryJob : BaseEntity
         State = DictionaryQueryJobState.WaitingExternal;
     }
 
+    public void RecordDefinitionEvidence(string contextJson)
+    {
+        if (State != DictionaryQueryJobState.InProgress || SchemaVersion is not ("lexiloop-ai-verb-core-v2" or "lexiloop-ai-sense-details-v2" or "lexiloop-ai-verb-core-v3" or "lexiloop-ai-sense-details-v3"))
+            throw new InvalidOperationException("Definition evidence requires a current versioned job.");
+        ContextJson = DictionaryQueryValue.JsonObject(contextJson, 262144);
+    }
+
     public void Finish(DateTime nowUtc, string? reason = null, bool cancelled = false)
     {
         DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));
@@ -89,10 +102,25 @@ public sealed class DictionaryQueryJob : BaseEntity
         CompletedAtUtc = nowUtc;
     }
 
+    private static void ValidateFocus(DictionaryQueryJobPurpose purpose, DictionaryAiStage stage,
+        string schema, Guid? sense, string key)
+    {
+        if (key == "owner" && sense is null) return;
+        var valid = purpose == DictionaryQueryJobPurpose.Optional && key.Length <= 128 &&
+            (stage == DictionaryAiStage.LexicalRelations && schema is "lexiloop-ai-sense-details-v1" or "lexiloop-ai-sense-details-v2" or "lexiloop-ai-sense-details-v3"
+                && sense.HasValue && key == "details"
+            || stage == DictionaryAiStage.GrammarMorphology && schema == "lexiloop-ai-verb-grammar-section-v1"
+                && (sense.HasValue ? key == "sense_valency" : key is "classification" or "principal_parts"
+                    || System.Text.RegularExpressions.Regex.IsMatch(key, "\\Aactive_slot:[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+\\z")));
+        if (!valid) throw new ArgumentException("A supported exact component selector is required.");
+    }
+
     public Guid OperationId { get; private set; }
     public Guid? PageId { get; private set; }
     public Guid? CandidateId { get; private set; }
     public Guid? WordLexemeId { get; private set; }
+    public Guid? WordSenseId { get; private set; }
+    public string RequestKey { get; private set; } = "owner";
     public DictionaryQueryJobPurpose Purpose { get; private set; }
     public DictionaryAiStage Stage { get; private set; }
     public string SchemaVersion { get; private set; } = string.Empty;

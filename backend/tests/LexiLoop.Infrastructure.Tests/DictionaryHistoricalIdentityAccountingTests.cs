@@ -5,6 +5,9 @@ using System.Text.Json.Nodes;
 using LexiLoop.Application.Dictionary.Ai;
 using LexiLoop.Domain.Models.Dictionary;
 using LexiLoop.Infrastructure.Dictionary.Ai;
+using LexiLoop.Infrastructure.Persistence;
+using LexiLoop.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace LexiLoop.Infrastructure.Tests;
 
@@ -97,6 +100,118 @@ public sealed class DictionaryHistoricalIdentityAccountingTests
         if (failure == "wrong_lemma") node["request"]!["existingData"]!["lemma"] = "gehen";
         SetContext(fixture.Job, failure == "invalid_json" ? "{" : node.ToJsonString());
         Assert.Equal("usage_mismatch", Assert.Throws<DictionaryAiProviderException>(() => Read(fixture, true)).ReasonCode);
+    }
+
+    [Theory]
+    [InlineData(DictionaryLazyContract.CoreV2Schema, DictionaryLazyContract.DefinitionProfile)]
+    [InlineData(DictionaryLazyContract.DetailsV2Schema, DictionaryLazyContract.DefinitionProfile)]
+    [InlineData(DictionaryLazyContract.CoreV3Schema, DictionaryLazyContract.TranslationDefinitionProfile)]
+    [InlineData(DictionaryLazyContract.DetailsV3Schema, DictionaryLazyContract.TranslationDefinitionProfile)]
+    public async Task WrittenDefinitionContextsKeepTheirAccountingAfterFailure(string schema, string profile)
+    {
+        var fixture = await DefinitionFixtureAsync(schema);
+        var context = JsonNode.Parse(fixture.Job.ContextJson!)!;
+        Assert.Equal("lexiloop-query-job-context-v4", context["schemaVersion"]!.GetValue<string>());
+        Assert.Equal(profile, context["definitionProfile"]!.GetValue<string>());
+        var chain = Read(fixture, true);
+        if (fixture.Job.Purpose == DictionaryQueryJobPurpose.Discovery) Assert.Null(chain);
+        else Assert.NotNull(chain);
+        fixture.Job.Finish(fixture.Now, "usage_mismatch");
+        Assert.Equal(chain, Read(fixture, true));
+    }
+
+    [Theory]
+    [InlineData(DictionaryLazyContract.CoreV2Schema)]
+    [InlineData(DictionaryLazyContract.DetailsV2Schema)]
+    [InlineData(DictionaryLazyContract.CoreV3Schema)]
+    [InlineData(DictionaryLazyContract.DetailsV3Schema)]
+    public async Task DefinitionHistoryRejectsTheOtherProfileAndMalformedBindings(string schema)
+    {
+        var fixture = await DefinitionFixtureAsync(schema);
+        var original = fixture.Job.ContextJson!;
+        foreach (var failure in new[] { "other_profile", "missing_profile", "wrong_context", "wrong_language", "wrong_schema" })
+        {
+            var context = JsonNode.Parse(original)!;
+            if (failure == "other_profile") context["definitionProfile"] = DictionaryLazyContract.IsTranslationDefinition(schema)
+                ? DictionaryLazyContract.DefinitionProfile : DictionaryLazyContract.TranslationDefinitionProfile;
+            if (failure == "missing_profile") context.AsObject().Remove("definitionProfile");
+            if (failure == "wrong_context") context["schemaVersion"] = "lexiloop-query-job-context-v3";
+            if (failure == "wrong_language") context["binding"]!["referenceLanguageId"] = Guid.NewGuid();
+            if (failure == "wrong_schema") context["request"]!["schemaVersion"] = DictionaryLazyContract.ResolutionSchema;
+            SetContext(fixture.Job, context.ToJsonString());
+            Assert.Equal("usage_mismatch", Assert.Throws<DictionaryAiProviderException>(() => Read(fixture, true)).ReasonCode);
+        }
+    }
+
+    [Fact]
+    public async Task FailedTranslationDefinitionHistoryDoesNotBlockALaterResolutionBudgetCheck()
+    {
+        var fixture = await DefinitionFixtureAsync(DictionaryLazyContract.CoreV3Schema);
+        var attempt = new DictionaryQueryAttempt(fixture.Root.Id, fixture.Job.Id,
+            DictionaryQueryRequestKind.Generation, 1, Guid.NewGuid(), 10, 100, 0.01m, "test-model", "test-rate", fixture.Now);
+        attempt.Dispatch(fixture.Now);
+        attempt.SettleGeneration(10, 20, 0, 0.001m, fixture.Now);
+        fixture.Job.Finish(fixture.Now, "usage_mismatch");
+        var root = new DictionaryQueryOperation("gehen", fixture.Root.QueryLanguageId, fixture.Root.LearningLanguageId,
+            fixture.Root.ReferenceLanguageId, fixture.Root.AllocationId, "{}", fixture.Now, fixture.Now);
+        var job = new DictionaryQueryJob(root.Id, DictionaryQueryJobPurpose.Discovery, DictionaryAiStage.QueryResolution,
+            DictionaryLazyContract.ResolutionSchema, Guid.NewGuid(), null, null, fixture.Now);
+        var options = new DbContextOptionsBuilder<LexiLoopDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new LexiLoopDbContext(options);
+        var store = new EfDictionaryAiRuntimeStore(options, new SystemDateTimeProvider());
+        job.Acquire(Guid.NewGuid(), await WriteContextAsync(store, db, root, job, null,
+            new DictionaryVerbResolutionRequest("gehen", "de", "de", "en", "de-verb-v1")), fixture.Now, root.ExpiresAtUtc);
+        db.AddRange(fixture.Root, fixture.Job, attempt, root, job);
+        await db.SaveChangesAsync();
+        var method = typeof(EfDictionaryAiRuntimeStore).GetMethod("CheckQueryBudgetAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        await (Task)method.Invoke(store, [db, root, job, 0.001m, 10, 20, CancellationToken.None])!;
+        Assert.Equal(DictionaryQueryAttemptState.Settled, attempt.State);
+        Assert.Equal(0.001m, attempt.ActualUsd);
+        Assert.Equal(DictionaryQueryJobState.Failed, fixture.Job.State);
+        Assert.Equal(DictionaryQueryJobState.InProgress, job.State);
+    }
+
+    private static async Task<HistoryFixture> DefinitionFixtureAsync(string schema)
+    {
+        object request = schema switch
+        {
+            DictionaryLazyContract.CoreV2Schema => DictionaryReferenceDefinitionTests.CoreRequest(),
+            DictionaryLazyContract.CoreV3Schema => TranslationDefinitionTests.CoreRequest(),
+            DictionaryLazyContract.DetailsV2Schema => DictionaryReferenceDefinitionTests.Focus(),
+            DictionaryLazyContract.DetailsV3Schema => TranslationDefinitionTests.Focus(),
+            _ => throw new ArgumentOutOfRangeException(nameof(schema))
+        };
+        var now = new DateTime(2026, 12, 8, 10, 0, 0, DateTimeKind.Utc);
+        var query = JsonSerializer.SerializeToNode(request, request.GetType(), Json)!["queryText"]!.GetValue<string>();
+        var learning = Guid.NewGuid();
+        var root = new DictionaryQueryOperation(query, learning, learning, Guid.NewGuid(), Guid.NewGuid(), "{}", now, now);
+        var options = new DbContextOptionsBuilder<LexiLoopDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new LexiLoopDbContext(options);
+        WordLexeme? owner = null;
+        WordSense? sense = null;
+        if (DictionaryLazyContract.IsSenseDetails(schema))
+        {
+            var word = new Word(query, root.LearningLanguageId);
+            owner = word.AddLexeme(Guid.NewGuid());
+            sense = owner.AddSense(root.LearningLanguageId, "Synthetic meaning");
+            db.Words.Add(word);
+            await db.SaveChangesAsync();
+        }
+        var job = new DictionaryQueryJob(root.Id, owner is null ? DictionaryQueryJobPurpose.Discovery : DictionaryQueryJobPurpose.Optional,
+            owner is null ? DictionaryAiStage.QueryResolution : DictionaryAiStage.LexicalRelations, schema,
+            owner is null ? Guid.NewGuid() : null, null, owner?.Id, now, sense?.Id, owner is null ? "owner" : "details");
+        var store = new EfDictionaryAiRuntimeStore(options, new SystemDateTimeProvider());
+        job.Acquire(Guid.NewGuid(), await WriteContextAsync(store, db, root, job, owner, request), now, root.ExpiresAtUtc, now.AddSeconds(300));
+        var candidate = new DictionaryQueryCandidate(root.Id, Guid.NewGuid(), 1, "candidate_1", query, "verb",
+            LexicalEntryKind.Word, Simple.ProfileVersion, Simple.VariantCode, now);
+        return new(root, job, candidate, now);
+    }
+
+    private static async Task<string> WriteContextAsync(EfDictionaryAiRuntimeStore store, LexiLoopDbContext db,
+        DictionaryQueryOperation root, DictionaryQueryJob job, WordLexeme? owner, object request)
+    {
+        var method = typeof(EfDictionaryAiRuntimeStore).GetMethod("LazyJobContextAsync", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        return await (Task<string>)method.Invoke(store, [db, root, job, owner, request, CancellationToken.None])!;
     }
 
     private static string ExpectedChain() => JsonSerializer.Serialize(new

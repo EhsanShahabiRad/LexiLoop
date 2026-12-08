@@ -2,6 +2,7 @@ using LexiLoop.Application.Dictionary.Ai;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
@@ -23,7 +24,11 @@ public static class OpenAiDictionaryRegistration
             provider.GetRequiredService<OpenAiDictionaryTransport>(),
             provider.GetRequiredService<OpenAiDictionaryCallLimiter>(),
             provider.GetServices<IDictionaryAiWorkAuthorizer>(),
-            runBudget: provider.GetService<OpenAiDictionaryRunBudget>()));
+            enabled: provider.GetService<DevelopmentDictionaryAi>() is not null,
+            runBudget: provider.GetService<DevelopmentDictionaryAi>() is null
+                ? provider.GetService<OpenAiDictionaryRunBudget>() : null,
+            enforceCostLimits: provider.GetService<DevelopmentDictionaryAi>() is null,
+            logger: provider.GetService<ILogger<OpenAiDictionaryProvider>>()));
         services.AddScoped<IDictionaryQueryDiscoveryProvider>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiQueryResolutionProvider>(provider =>

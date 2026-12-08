@@ -17,6 +17,28 @@ public sealed record DictionaryResolutionResultDto(
     string Status,
     IReadOnlyList<DictionaryResolutionMatchDto> Matches)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LexiLoop.Application.Dictionary.Ai.DictionaryCorePageDto? CorePage { get; init; }
+
+    public DictionaryResolutionResultDto CompactCore() => Matches.Count == 0 ? this : this with
+    {
+        Matches = Matches.Select(match => LearningLanguage != "de" || ReferenceLanguage != "en"
+            || match.Lexeme.PartOfSpeechCode != "verb" ? match : match with
+        {
+            Lexeme = match.Lexeme with
+            {
+                Senses = match.Lexeme.Senses.Select(sense => sense with
+                {
+                    UsageNote = null, Examples = [],
+                    Translations = sense.Translations.Select(t => t with { UsageNote = null }).ToArray()
+                }).ToArray(),
+                Forms = match.Lexeme.Forms.Where(f => match.MatchedFormIds.Contains(f.Id)).ToArray(),
+                GrammarProfiles = [], Pronunciations = [], LexicalRelations = [], Examples = [],
+                ComponentStates = match.Lexeme.ComponentStates.Where(s => s.ComponentType is "sense_inventory" or "translations").ToArray()
+            }
+        }).ToArray()
+    };
+
     public static DictionaryResolutionResultDto Empty(DictionaryResolutionRequest? request, string status) =>
         new(request?.Text ?? string.Empty, request?.QueryLanguage ?? string.Empty,
             request?.LearningLanguage ?? string.Empty, request?.ReferenceLanguage ?? string.Empty, status, []);

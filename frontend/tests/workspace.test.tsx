@@ -9,6 +9,7 @@ import type { ApiClient } from "../src/api/client";
 import { recentStorageKey } from "../src/features/dictionary/recentSearches";
 import { useDictionaryLookup } from "../src/features/dictionary/hooks/useDictionaryLookup";
 import { renderHook } from "@testing-library/react";
+import { useVocabulary } from "../src/features/vocabulary/hooks/useVocabulary";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -43,7 +44,7 @@ describe("learning workspace", () => {
     await mount(client);
     await search("  Geht  ");
     expect(resolve).toHaveBeenLastCalledWith({ text: "Geht", queryLanguage: "de", learningLanguage: "de", referenceLanguage: "en" });
-    expect(screen.getByText("Verb")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 4, name: "Verb" })).toBeTruthy();
     expect(screen.getByText("geht is a form of gehen.")).toBeTruthy();
     fireEvent.click(screen.getByText("Word details"));
     const forms = within(screen.getByRole("table", { name: "Verb forms" }));
@@ -60,14 +61,17 @@ describe("learning workspace", () => {
     expect(resolve).toHaveBeenLastCalledWith({ text: "go", queryLanguage: "en", learningLanguage: "de", referenceLanguage: "en" });
   });
 
-  it("saves once, synchronizes Leitner and removes membership across all views", async () => {
-    const { client } = await mount();
+  it("preserves deduplicated saving and existing saved membership outside the compact cards", async () => {
+    const client = fixtureClient();
     const save = vi.spyOn(client, "saveMeaning");
-    await search();
-    const button = screen.getByRole("button", { name: "Save" });
-    fireEvent.click(button); fireEvent.click(button);
-    await screen.findByRole("button", { name: "saved" });
-    expect(save).toHaveBeenCalledTimes(1);
+    const hook = renderHook(() => useVocabulary(pair.id, client));
+    await waitFor(() => expect(hook.result.current.status).toBe("ready"));
+    await act(async () => {
+      await Promise.all([hook.result.current.saveMeaning(result.matches[0].lexeme.senses[0].translations[0]),
+        hook.result.current.saveMeaning(result.matches[0].lexeme.senses[0].translations[0])]);
+    });
+    expect(save).toHaveBeenCalledTimes(1); hook.unmount();
+    await mount(client);
     fireEvent.click(feature("Saved"));
     expect(await screen.findByText("to go", { selector: "span > bdi" })).toBeTruthy();
     await waitFor(() => expect(screen.getByRole("button", { name: "Added" }).hasAttribute("disabled")).toBe(true));
@@ -78,15 +82,15 @@ describe("learning workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
     await screen.findByText("No saved words yet.");
     fireEvent.click(feature("Dictionary"));
-    expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(false);
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     fireEvent.click(feature("Collections"));
     expect(await screen.findByText("No items here yet.")).toBeTruthy();
   });
 
   it("creates, renames, adds/removes items and deletes a collection without deleting saved vocabulary", async () => {
-    const { client } = await mount();
-    await search(); fireEvent.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByRole("button", { name: "saved" });
+    const client = fixtureClient();
+    await client.saveMeaning({ languagePairId: pair.id, senseTranslationId: meaning.senseTranslationId });
+    await mount(client);
     fireEvent.click(feature("Collections"));
     expect(screen.queryByRole("button", { name: "Delete Selected Collection" })).toBeNull();
     expect(screen.getByRole("button", { name: "Create Collection" }).hasAttribute("disabled")).toBe(true);
@@ -130,6 +134,8 @@ describe("learning workspace", () => {
     localStorage.setItem(recentStorageKey("another-user"), JSON.stringify([{ text: "secret" }]));
     await mount();
     await search(); await search();
+    fireEvent.click(screen.getByRole("button", { name: "Back to search" }));
+    await screen.findByRole("region", { name: "Recent searches" });
     const recent = screen.getByRole("region", { name: "Recent searches" });
     expect(within(recent).getAllByRole("button", { name: /geht de/ })).toHaveLength(1);
     fireEvent.click(within(recent).getByRole("button", { name: "Remove geht from recent searches" }));

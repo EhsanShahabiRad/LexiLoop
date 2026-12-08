@@ -79,6 +79,8 @@ internal static class EnumConversions
             DictionaryComponentType.SenseInventory => "sense_inventory",
             DictionaryComponentType.GrammarMorphology => "grammar_morphology",
             DictionaryComponentType.LexicalRelations => "lexical_relations",
+            DictionaryComponentType.SenseDetails => "sense_details",
+            DictionaryComponentType.SenseDefinitions => "sense_definitions",
             _ => value.ToString().ToLowerInvariant()
         };
     }
@@ -90,6 +92,8 @@ internal static class EnumConversions
             "sense_inventory" => DictionaryComponentType.SenseInventory,
             "grammar_morphology" => DictionaryComponentType.GrammarMorphology,
             "lexical_relations" => DictionaryComponentType.LexicalRelations,
+            "sense_details" => DictionaryComponentType.SenseDetails,
+            "sense_definitions" => DictionaryComponentType.SenseDefinitions,
             _ => Enum.Parse<DictionaryComponentType>(value, ignoreCase: true)
         };
     }

@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using LexiLoop.Application.Dictionary.Ai;
+using Microsoft.Extensions.Logging;
 
 namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
@@ -18,6 +19,8 @@ public sealed partial class OpenAiDictionaryProvider :
     private readonly OpenAiDictionaryCallLimiter limiter;
     private readonly IDictionaryAiWorkAuthorizer[] authorizers;
     private readonly bool enabled;
+    private readonly bool enforceCostLimits;
+    private readonly ILogger<OpenAiDictionaryProvider>? logger;
     private readonly TimeProvider clock;
     private readonly SemaphoreSlim operation = new(1, 1);
     private OpenAiDictionaryBudget budget = new();
@@ -44,7 +47,9 @@ public sealed partial class OpenAiDictionaryProvider :
         IEnumerable<IDictionaryAiWorkAuthorizer> authorizers,
         bool enabled = false,
         TimeProvider? timeProvider = null,
-        OpenAiDictionaryRunBudget? runBudget = null)
+        OpenAiDictionaryRunBudget? runBudget = null,
+        bool enforceCostLimits = true,
+        ILogger<OpenAiDictionaryProvider>? logger = null)
     {
         ArgumentNullException.ThrowIfNull(transport);
         ArgumentNullException.ThrowIfNull(limiter);
@@ -53,6 +58,9 @@ public sealed partial class OpenAiDictionaryProvider :
         this.limiter = limiter;
         this.authorizers = authorizers.ToArray();
         this.enabled = enabled;
+        this.enforceCostLimits = enforceCostLimits;
+        this.logger = logger;
+        budget = new(enforceCostLimits);
         clock = timeProvider ?? TimeProvider.System;
         this.runBudget = runBudget;
     }
@@ -170,7 +178,7 @@ public sealed partial class OpenAiDictionaryProvider :
     {
         cancellationToken.ThrowIfCancellationRequested();
         var wireSchema = wireSchemaVersion ?? scope.SchemaVersion;
-        if (wireSchemaVersion is not null && (wireSchema != DictionaryAiCoreQualityContract.SchemaVersion
+        if (wireSchemaVersion is not null && (wireSchema != DictionaryAiCoreQualityContract.WireFor(scope.SchemaVersion)
             || request is not DictionaryAiCoreQualityRequest quality || quality.ParentSchemaVersion != scope.SchemaVersion
             || quality.Stage != scope.Stage))
             throw OpenAiDictionaryPolicy.Reject("invalid_request");
@@ -199,7 +207,7 @@ public sealed partial class OpenAiDictionaryProvider :
                 identity = null;
                 deadline = null;
                 protocol = null;
-                budget = new();
+                budget = new(enforceCostLimits);
             }
             var current = (scope.QueryText, scope.QueryLanguage, scope.LearningLanguage,
                 scope.ReferenceLanguage, scope.CompletenessProfileVersion);
@@ -220,13 +228,13 @@ public sealed partial class OpenAiDictionaryProvider :
             deadline ??= UtcNow.AddSeconds(assessment ? 180 : OpenAiDictionaryPolicy.IsCore(scope.Stage) ? 60 : 180);
             var permit = await PermitAsync(scope, null, cancellationToken);
             deadline = EffectiveDeadline(permit);
-            var schema = OpenAiDictionarySchema.Create<TWire>(scope.Stage, wireSchema);
+            var schema = OpenAiDictionarySchema.ForRequest<TWire>(scope.Stage, wireSchema, request);
             var context = JsonSerializer.SerializeToElement(request, request.GetType(), JsonOptions);
             ValidateContextStrings(context);
             var countRequest = new JsonObject
             {
                 ["model"] = OpenAiDictionaryPolicy.Model,
-                ["instructions"] = OpenAiDictionaryPrompts.For(scope.Stage, wireSchema),
+                ["instructions"] = OpenAiDictionaryPrompts.ForRequest(scope.Stage, wireSchema, request),
                 ["input"] = context.GetRawText(),
                 ["reasoning"] = new JsonObject { ["effort"] = "none" },
                 ["tools"] = new JsonArray(),
@@ -244,7 +252,7 @@ public sealed partial class OpenAiDictionaryProvider :
             generation["max_output_tokens"] = limits.MaxOutputTokens;
             generation["store"] = false;
             generation["service_tier"] = "default";
-            if (runBudget is not null)
+            if (runBudget is not null || journal is not null)
                 generation["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
             var countBytes = Bytes(countRequest);
             var generationBytes = Bytes(generation);
@@ -270,6 +278,8 @@ public sealed partial class OpenAiDictionaryProvider :
                 await journal!.SettleCountAsync(countAttemptId.Value, input, settlement.Token);
             }
 
+            if (DictionaryLazyContract.IsLazy(scope.SchemaVersion) && input > 4096)
+                throw OpenAiDictionaryPolicy.Reject("context_limit");
             for (var attempt = 0; attempt < 2; attempt++)
             {
                 OpenAiDictionaryBudget.Reservation reservation;
@@ -376,7 +386,8 @@ public sealed partial class OpenAiDictionaryProvider :
                 }
                 catch (Exception exception)
                 {
-                    ReportGenerationFailure(scope.Stage, failurePhase, billingSettled, permit.WorkItemId, runBudget?.RunId, exception);
+                    ReportGenerationFailure(scope.Stage, failurePhase, billingSettled, permit.WorkItemId, runBudget?.RunId, exception,
+                        wireSchema);
                     throw;
                 }
                 finally
@@ -632,9 +643,38 @@ public sealed partial class OpenAiDictionaryProvider :
         }
     }
 
-    private static void ReportGenerationFailure(string stage, string phase, bool billingSettled,
-        Guid workItemId, Guid? runId, Exception exception)
+    private void ReportGenerationFailure(string stage, string phase, bool billingSettled,
+        Guid workItemId, Guid? runId, Exception exception, string schemaVersion)
     {
+        try
+        {
+            // Never attach the exception itself: messages may contain HTTP bodies or connection details.
+            logger?.LogWarning("Dictionary AI failure: Stage={Stage}, Schema={SchemaVersion}, Phase={Phase}, "
+                + "WorkItemId={WorkItemId}, BillingSettled={BillingSettled}, FailureKind={FailureKind}, ReasonCode={ReasonCode}, ExceptionType={ExceptionType}, "
+                + "ValidationRule={ValidationRule}, ProviderStatus={ProviderStatus}, IncompleteReason={IncompleteReason}, OutputItemCount={OutputItemCount}, OutputKinds={OutputKinds}, OutputPhases={OutputPhases}",
+                stage, schemaVersion, phase, workItemId, billingSettled,
+                exception is DictionaryAiContractException ? "invalid_candidate"
+                    : exception is DictionaryAiProviderException { ReasonCode: "insufficient_confidence" } ? "linguistic_uncertainty"
+                    : exception is DictionaryAiProviderException ? "provider_rejection" : "unexpected_failure",
+                exception switch
+                {
+                    DictionaryAiProviderException provider => provider.ReasonCode,
+                    DictionaryAiContractException contract => contract.ReasonCode,
+                    _ => "unexpected_failure"
+                },
+                exception.GetType().Name, (exception as DictionaryAiContractException)?.ValidationRule
+                    ?? (exception is DictionaryAiContractException ? schemaVersion switch
+                    {
+                        DictionaryLazyContract.ResolutionSchema => "resolution_envelope_or_json",
+                        DictionaryLazyContract.GrammarSchema => "grammar_envelope_or_json",
+                        DictionaryLazyContract.DetailsSchema => "details_envelope_or_json",
+                        DictionaryLazyContract.CoreSchema or DictionaryLazyContract.CoreV2Schema or DictionaryLazyContract.CoreV3Schema => "core_envelope_or_json",
+                        DictionaryLazyContract.DetailsV2Schema or DictionaryLazyContract.DetailsV3Schema => "details_envelope_or_json",
+                        _ => null
+                    } : null),
+                exception.Data["ProviderStatus"], exception.Data["IncompleteReason"], exception.Data["OutputItemCount"], exception.Data["OutputKinds"], exception.Data["OutputPhases"]);
+        }
+        catch { }
         try
         {
             if (!Diagnostics.IsEnabled("GenerationRejected")) return;
@@ -645,43 +685,13 @@ public sealed partial class OpenAiDictionaryProvider :
                 WorkItemId = workItemId, RunId = runId,
                 ReasonCode = (exception as DictionaryAiProviderException)?.ReasonCode,
                 ExceptionType = exception.GetType().Name,
+                ValidationRule = (exception as DictionaryAiContractException)?.ValidationRule,
+                ProviderStatus = exception.Data["ProviderStatus"], IncompleteReason = exception.Data["IncompleteReason"],
+                OutputItemCount = exception.Data["OutputItemCount"], OutputKinds = exception.Data["OutputKinds"], OutputPhases = exception.Data["OutputPhases"],
                 DatabaseErrorCode = database?.SqlState, ConstraintName = database?.ConstraintName
             });
         }
         catch { }
-    }
-
-    private string Payload(JsonElement root)
-    {
-        ValidateModel(root);
-
-        if (!root.TryGetProperty("status", out var status) || status.GetString() != "completed"
-            || (root.TryGetProperty("error", out var error) && error.ValueKind != JsonValueKind.Null)
-            || (root.TryGetProperty("incomplete_details", out var incomplete)
-                && incomplete.ValueKind != JsonValueKind.Null)
-            || !root.TryGetProperty("output", out var output) || output.ValueKind != JsonValueKind.Array
-            || output.GetArrayLength() != 1)
-        {
-            throw OpenAiDictionaryPolicy.Reject("incomplete_provider_response");
-        }
-
-        var message = output[0];
-        if (message.GetProperty("type").GetString() != "message"
-            || message.GetProperty("role").GetString() != "assistant"
-            || message.GetProperty("status").GetString() != "completed")
-        {
-            throw OpenAiDictionaryPolicy.Reject("unexpected_provider_output");
-        }
-
-        var content = message.GetProperty("content");
-        if (content.ValueKind != JsonValueKind.Array || content.GetArrayLength() != 1
-            || content[0].GetProperty("type").GetString() != "output_text")
-        {
-            throw OpenAiDictionaryPolicy.Reject("provider_refusal");
-        }
-
-        return content[0].GetProperty("text").GetString()
-            ?? throw OpenAiDictionaryPolicy.Reject("invalid_provider_response");
     }
 
     private static byte[] Bytes(JsonObject request)

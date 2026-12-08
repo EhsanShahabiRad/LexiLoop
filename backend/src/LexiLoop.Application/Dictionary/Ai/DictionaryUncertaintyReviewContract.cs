@@ -44,11 +44,12 @@ public static class DictionaryUncertaintyReviewContract
     public static string Payload(DictionaryAiStageWork work, DictionaryCoverageFailureDetails details)
     {
         if (work.LexemeId is null || work.LexemeId == Guid.Empty
-            || work.Request is not DictionaryAiIdentityStageRequest request
-            || request.SchemaVersion != DictionaryCoreCoverageDiagnosticsContract.SchemaVersion)
+            || work.Request is not (DictionarySenseDetailsV2Request or DictionarySenseDetailsRequest or DictionaryVerbGrammarSectionRequest)
+                && work.Request is not DictionaryAiIdentityStageRequest { SchemaVersion: DictionaryCoreCoverageDiagnosticsContract.SchemaVersion })
             throw new DictionaryAiContractException("unsupported_stage");
-        new DictionaryCoreCoverageDiagnosticsContract().ValidateResult(request,
-            new(request.SchemaVersion, request.Stage, "uncertain", null, [], "insufficient_confidence", details), true);
+        if (work.Request is DictionaryAiIdentityStageRequest request)
+            new DictionaryCoreCoverageDiagnosticsContract().ValidateResult(request,
+                new(request.SchemaVersion, request.Stage, "uncertain", null, [], "insufficient_confidence", details), true);
         var payload = JsonSerializer.Serialize(new DictionaryUncertaintyObservation(Version, "insufficient_confidence",
             details with
             {

@@ -140,6 +140,8 @@ public sealed partial class EfDictionaryLookupService(
             .Include(lexeme => lexeme.Senses)
                 .ThenInclude(sense => sense.Translations.Where(
                     translation => translation.TargetLanguageId == targetLanguageId))
+            .Include(lexeme => lexeme.Senses).ThenInclude(sense => sense.Definitions.Where(d => d.LanguageId == targetLanguageId))
+            .Include(lexeme => lexeme.ComponentStates.Where(s => s.ComponentType == DictionaryComponentType.SenseDefinitions && s.ReferenceLanguageId == targetLanguageId))
             .Include(lexeme => lexeme.ExampleSentences.Where(
                 example => example.TargetLanguageId == null
                     || example.TargetLanguageId == targetLanguageId))
@@ -352,6 +354,13 @@ public sealed partial class EfDictionaryLookupService(
         IReadOnlySet<Guid> savedTranslationIds)
     {
         var labels = DictionarySenseMetadata.Read(sense);
+        var definition = sense.Definitions.SingleOrDefault(d => d.LanguageId == targetLanguage.Id);
+        var state = sense.WordLexeme.ComponentStates.SingleOrDefault(s => s.ComponentType == DictionaryComponentType.SenseDefinitions
+            && s.WordSenseId == sense.Id && s.ReferenceLanguageId == targetLanguage.Id);
+        var current = definition is not null && (state is null || state.CoverageStatus == DictionaryComponentCoverageStatus.Complete
+            && state.ReviewedRevision == state.ContentRevision && state.CompletenessProfileVersion == "reference-definition-v1"
+            && state.ReviewStatus is DictionaryComponentReviewStatus.AiReviewed or DictionaryComponentReviewStatus.HumanVerified
+            && (state.NextReviewAtUtc is null || state.NextReviewAtUtc > DateTime.UtcNow));
         return new WordSenseDto(
             sense.Id,
             sense.DefinitionText,
@@ -372,7 +381,14 @@ public sealed partial class EfDictionaryLookupService(
                     translation.UsageNote,
                     translation.RegisterLabel,
                     translation.DisplayOrder,
-                    savedTranslationIds.Contains(translation.Id)))
+                    savedTranslationIds.Contains(translation.Id))
+                {
+                    ReferenceDefinition = TranslationDefinitionCurrent(sense,translation,targetLanguage.Id)
+                        ? new(targetLanguage.Code,translation.ReferenceDefinitionText!) : null,
+                    ReferenceDefinitionStatus = TranslationDefinitionCurrent(sense,translation,targetLanguage.Id) ? "ready"
+                        : translation.ReferenceDefinitionText is not null || state?.CompletenessProfileVersion=="translation-definition-v1"
+                            && state.ReviewStatus is DictionaryComponentReviewStatus.NeedsReview or DictionaryComponentReviewStatus.Rejected ? "needs_review" : "missing"
+                })
                 .ToArray(),
             examples
                 .Where(example => example.SenseId == sense.Id
@@ -381,7 +397,24 @@ public sealed partial class EfDictionaryLookupService(
                 .ThenBy(example => example.SourceSentence)
                 .ThenBy(example => example.Id)
                 .Select(ToExampleSentenceDto)
-                .ToArray());
+                .ToArray())
+        {
+            ReferenceDefinition = current ? new(targetLanguage.Code, definition!.DefinitionText) : null,
+            ReferenceDefinitionStatus = current ? "ready" : definition is not null || state?.ReviewStatus is DictionaryComponentReviewStatus.NeedsReview or DictionaryComponentReviewStatus.Rejected
+                ? "needs_review" : "missing"
+        };
+    }
+
+    private static bool TranslationDefinitionCurrent(WordSense sense,SenseTranslation translation,Guid reference)
+    {
+        var state=sense.WordLexeme.ComponentStates.SingleOrDefault(s=>s.ComponentType==DictionaryComponentType.SenseDefinitions
+            && s.WordSenseId==sense.Id && s.ReferenceLanguageId==reference);
+        return translation.TargetLanguageId==reference && translation.ReferenceDefinitionText is not null
+            && translation.ReferenceDefinitionSourceId.HasValue && state is not null
+            && state.CompletenessProfileVersion=="translation-definition-v1" && state.CoverageStatus==DictionaryComponentCoverageStatus.Complete
+            && state.ReviewedRevision==state.ContentRevision
+            && state.ReviewStatus is DictionaryComponentReviewStatus.AiReviewed or DictionaryComponentReviewStatus.HumanVerified
+            && (state.NextReviewAtUtc is null || state.NextReviewAtUtc>DateTime.UtcNow);
     }
 
     private static ExampleSentenceDto ToExampleSentenceDto(ExampleSentence example)

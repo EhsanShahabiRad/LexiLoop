@@ -118,6 +118,85 @@ public sealed class FirebaseUserSessionTemporaryPostgresTests
         Assert.Empty(await db.Collections.ToArrayAsync());
     }
 
+
+    [AuthTemporaryPostgresFact]
+    public async Task Preferred_pair_survives_new_context_and_login_without_browser_state()
+    {
+        await using var f = await Fixture.Create();
+        Guid userId, firstId;
+        await using (var db = f.Open())
+        {
+            var local = await new EfUserSessionService(db).SynchronizeAsync(Identity("pair-owner"));
+            userId = local.Id;
+            var de = await db.Languages.SingleAsync(l => l.Code == "de");
+            var en = await db.Languages.SingleAsync(l => l.Code == "en");
+            var service = new EfUserLanguagePairService(db, Current("pair-owner", userId));
+            var first = await service.CreateLanguagePairAsync(new(de.Id, en.Id)); firstId = first.Id;
+            var second = await service.CreateLanguagePairAsync(new(en.Id, de.Id));
+            Assert.Equal(second.Id, Assert.Single(await service.GetLanguagePairsAsync(), p => p.IsPreferred).Id);
+            Assert.True((await service.SetPreferredLanguagePairAsync(firstId))!.IsPreferred);
+        }
+        await using (var db = f.Open())
+        {
+            await new EfUserSessionService(db).SynchronizeAsync(Identity("pair-owner") with { DisplayName = "Same account, new login" });
+            var service = new EfUserLanguagePairService(db, Current("pair-owner", userId));
+            var list = await service.GetLanguagePairsAsync();
+            var preferred = Assert.Single(list, p => p.IsPreferred);
+            Assert.Equal(firstId, preferred.Id);
+            var user = await db.Users.SingleAsync(u => u.Id == userId);
+            Assert.Equal(preferred.SourceLanguage.Id, user.PreferredSourceLanguageId);
+            Assert.Equal(preferred.TargetLanguage.Id, user.PreferredTargetLanguageId);
+            await service.SetPreferredLanguagePairAsync(firstId);
+            Assert.Equal(2, await db.UserLanguagePairs.CountAsync()); Assert.Equal(2, await db.Collections.CountAsync());
+            Assert.Empty(await db.UserMeanings.ToArrayAsync()); Assert.Empty(await db.CollectionItems.ToArrayAsync());
+        }
+    }
+
+    [AuthTemporaryPostgresFact]
+    public async Task Preferred_pair_write_cannot_target_another_users_pair()
+    {
+        await using var f = await Fixture.Create(); await using var db = f.Open();
+        var sessions = new EfUserSessionService(db);
+        var alice = await sessions.SynchronizeAsync(Identity("pair-alice"));
+        var bob = await sessions.SynchronizeAsync(Identity("pair-bob"));
+        var de = await db.Languages.SingleAsync(l => l.Code == "de"); var en = await db.Languages.SingleAsync(l => l.Code == "en");
+        var a = new EfUserLanguagePairService(db, Current("pair-alice", alice.Id));
+        var b = new EfUserLanguagePairService(db, Current("pair-bob", bob.Id));
+        var first = await a.CreateLanguagePairAsync(new(de.Id, en.Id));
+        var second = await b.CreateLanguagePairAsync(new(en.Id, de.Id));
+        Assert.Null(await b.SetPreferredLanguagePairAsync(first.Id));
+        Assert.Null(await b.SetPreferredLanguagePairAsync(Guid.NewGuid()));
+        db.ChangeTracker.Clear();
+        Assert.Equal(first.Id, Assert.Single(await a.GetLanguagePairsAsync(), p => p.IsPreferred).Id);
+        Assert.Equal(second.Id, Assert.Single(await b.GetLanguagePairsAsync(), p => p.IsPreferred).Id);
+    }
+
+
+    [AuthTemporaryPostgresFact]
+    public async Task Preferred_pair_writes_both_columns_even_when_the_tracked_user_is_stale()
+    {
+        await using var f = await Fixture.Create();
+        Guid userId, firstId, secondId;
+        await using (var setup = f.Open())
+        {
+            userId = (await new EfUserSessionService(setup).SynchronizeAsync(Identity("pair-stale"))).Id;
+            var de = await setup.Languages.SingleAsync(l => l.Code == "de");
+            var en = await setup.Languages.SingleAsync(l => l.Code == "en");
+            var service = new EfUserLanguagePairService(setup, Current("pair-stale", userId));
+            firstId = (await service.CreateLanguagePairAsync(new(de.Id, en.Id))).Id;
+            secondId = (await service.CreateLanguagePairAsync(new(en.Id, de.Id))).Id;
+            await service.SetPreferredLanguagePairAsync(firstId);
+        }
+        await using var stale = f.Open();
+        await stale.Users.SingleAsync(u => u.Id == userId);
+        await using (var newer = f.Open())
+            await new EfUserLanguagePairService(newer, Current("pair-stale", userId)).SetPreferredLanguagePairAsync(secondId);
+        await new EfUserLanguagePairService(stale, Current("pair-stale", userId)).SetPreferredLanguagePairAsync(firstId);
+        await using var check = f.Open();
+        Assert.Equal(firstId, Assert.Single(await new EfUserLanguagePairService(check, Current("pair-stale", userId))
+            .GetLanguagePairsAsync(), p => p.IsPreferred).Id);
+    }
+
     private static CurrentUserContext Current(string subject, Guid id)
     {
         var current = new CurrentUserContext();

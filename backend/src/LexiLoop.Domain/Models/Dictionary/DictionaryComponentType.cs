@@ -7,5 +7,7 @@ public enum DictionaryComponentType
     GrammarMorphology,
     LexicalRelations,
     Pronunciations,
-    Examples
+    Examples,
+    SenseDetails,
+    SenseDefinitions
 }

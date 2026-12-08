@@ -8,7 +8,11 @@ public sealed record DictionaryAiWorkScope(
     string QueryLanguage,
     string LearningLanguage,
     string ReferenceLanguage,
-    string? LexemeRef);
+    string? LexemeRef)
+{
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? FocusKey { get; init; }
+}
 
 public sealed record DictionaryAiWorkPermit(
     Guid WorkItemId,

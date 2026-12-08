@@ -6,6 +6,11 @@ public static class OpenAiDictionaryPolicy
 {
     public const string Model = "gpt-6-luna";
     public const string PromptVersion = "lexiloop-openai-dictionary-prompt-v1";
+    public const string TranslationDefinitionPromptVersion = "lexiloop-openai-translation-definition-prompt-v2";
+    public const string ReferenceDefinitionPromptVersion = "lexiloop-openai-reference-definition-prompt-v2";
+    public const string CorePromptVersion = "lexiloop-openai-verb-core-prompt-v3";
+    public const string ResolutionPromptVersion = "lexiloop-openai-verb-resolution-prompt-v4";
+    public const string FocusedPromptVersion = "lexiloop-openai-lazy-verb-prompt-v2";
     public const string LimitsVersion = "lexiloop-ai-pilot-v1";
     public const string ProfileVersion = "de-verb-v1";
     public const int MaxInputTokens = 16_384;
@@ -28,7 +33,8 @@ public static class OpenAiDictionaryPolicy
         new(4096, 64, 256, 32, 128, 8, 8, 16, 262_144);
 
     public static (TimeSpan Timeout, int MaxOutputTokens) StageLimits(string stage, string? schemaVersion = null) =>
-        IsCoverage(schemaVersion)
+        DictionaryLazyContract.IsLazy(schemaVersion ?? "")
+            ? (TimeSpan.FromSeconds(stage == "grammar_morphology" ? 45 : 20), 4096) : IsCoverage(schemaVersion)
             ? (TimeSpan.FromSeconds(45), 16_384) : stage switch
     {
         "query_resolution" => (TimeSpan.FromSeconds(10), 2048),
@@ -44,7 +50,14 @@ public static class OpenAiDictionaryPolicy
         DictionaryCoreCoverageContract.SchemaVersion or DictionaryAiIdentityContract.CoverageSchema
             or DictionaryCoreCoverageDiagnosticsContract.SchemaVersion;
 
-    internal static string Prompt(string schema) => schema == DictionaryAiCoreQualityContract.SchemaVersion
+    internal static string Prompt(string schema) => DictionaryLazyContract.IsTranslationDefinition(schema) ? TranslationDefinitionPromptVersion
+        : DictionaryLazyContract.IsCorePage(schema) ? CorePromptVersion
+        : schema==DictionaryAiCoreQualityContract.TranslationDefinitionSchema ? DictionaryAiCoreQualityContract.TranslationDefinitionPromptVersion
+        : DictionaryLazyContract.IsReferenceDefinition(schema)
+        ? ReferenceDefinitionPromptVersion : schema == DictionaryAiCoreQualityContract.ReferenceSchemaVersion
+        ? DictionaryAiCoreQualityContract.ReferencePromptVersion : schema == DictionaryLazyContract.ResolutionSchema
+        ? ResolutionPromptVersion : DictionaryLazyContract.IsLazy(schema)
+        ? FocusedPromptVersion : schema == DictionaryAiCoreQualityContract.SchemaVersion
         ? DictionaryAiCoreQualityContract.PromptVersion : schema == DictionaryCoreCoverageDiagnosticsContract.SchemaVersion
         ? DictionaryCoreCoverageDiagnosticsContract.PromptVersion : schema == DictionaryQueryDiscoveryContract.SchemaVersion
         ? DictionaryQueryDiscoveryContract.PromptVersion : schema == DictionaryAiIdentityContract.CoverageSchema
@@ -52,7 +65,9 @@ public static class OpenAiDictionaryPolicy
         ? DictionaryAiIdentityContract.PromptVersion : IsCoverage(schema)
         ? DictionaryCoreCoverageContract.PromptVersion : PromptVersion;
 
-    internal static string Limits(string schema) => schema == DictionaryAiCoreQualityContract.SchemaVersion
+    internal static string Limits(string schema) => schema is DictionaryAiCoreQualityContract.ReferenceSchemaVersion or DictionaryAiCoreQualityContract.TranslationDefinitionSchema
+        ? DictionaryAiCoreQualityContract.ReferenceLimitsVersion : DictionaryLazyContract.IsLazy(schema)
+        ? "lexiloop-ai-verb-lazy-limits-v1" : schema == DictionaryAiCoreQualityContract.SchemaVersion
         ? DictionaryAiCoreQualityContract.LimitsVersion : schema == DictionaryCoreCoverageDiagnosticsContract.SchemaVersion
         ? DictionaryCoreCoverageDiagnosticsContract.LimitsVersion : schema == DictionaryQueryDiscoveryContract.SchemaVersion
         ? DictionaryQueryDiscoveryContract.LimitsVersion : schema == DictionaryAiIdentityContract.CoverageSchema
