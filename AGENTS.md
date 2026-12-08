@@ -28,21 +28,35 @@ Use them according to their roles:
 - Database Schema defines the exact database contract.
 - AI Dictionary Specification defines learner-centered AI dictionary behavior, provider-neutral contracts, enrichment stages, quality rules, and part-of-speech completeness profiles.
 
-If these sources conflict, stop and report the conflict. Do not silently choose one or invent a resolution.
+If canonical sources conflict, use the user's explicit approved decisions to determine the intended behavior. Correct unambiguous mismatches within the authorized scope under "Documentation and Implementation Together", record the resolution, and continue. Do not invent a product, architecture, schema, or data decision. Ask the user only when a necessary decision is not already authorized or its intended outcome is genuinely ambiguous; pause only the affected work and continue independent work.
 
 ## Protected Project Files
 
-The seven canonical project files are this `AGENTS.md` file and the six canonical project documents listed above. They are protected during repository implementation tasks.
+The seven canonical project files are this `AGENTS.md` file and the six canonical project documents listed above. They remain controlled sources of truth and must be changed only within an authorized task.
 
-Codex must not modify, regenerate, rename, move, or delete these files while implementing backend, frontend, database, migration, importer, provider, or runtime changes.
+Codex may update the six canonical project documents during an implementation task when those updates are necessary to keep the approved design, implementation, schema, workflow, and status consistent. A separate documentation-only task or repeated confirmation is not required for those in-scope updates.
 
-Codex may update these files only during an explicitly requested documentation-only synchronization task. Before doing so, Codex must read all canonical documents completely, preserve their Library identities and version history, modify only the documents required for consistency, and perform a cross-document consistency check.
+Before updating canonical documents, read all of them completely, preserve their Library identities and version history, modify only the documents required for consistency, and perform a cross-document consistency check. Do not regenerate, rename, move, or delete canonical project files unless the user explicitly requests that action.
 
-A documentation-only synchronization task must not modify source code, migrations, database data, importer behavior, dependencies, credentials, or runtime configuration.
+An explicitly requested documentation-only synchronization task remains documentation-only: it must not modify source code, migrations, database data, importer behavior, dependencies, credentials, or runtime configuration.
 
-AGENTS.md itself may be updated only when the user explicitly requests a governance-rule change.
+AGENTS.md itself may be updated only when the user explicitly requests a governance-rule change. Permission to synchronize project documents does not authorize incidental governance changes.
 
-When implementation reveals that a canonical document is incomplete, outdated, or inconsistent, Codex must record the mismatch in the mandatory task report and leave the protected file unchanged unless the user starts a separate documentation-only synchronization task.
+## Documentation and Implementation Together
+
+An authorized implementation task includes the canonical documentation updates necessary to keep that implementation consistent. Codex may update the affected canonical documents, source code, tests, and, when the task explicitly requires a database change, DBML, EF configurations, migrations, and snapshots within the same task.
+
+Before editing, read the required documents, inspect the working tree, identify pre-existing changes, and define the smallest required file set. Align the governing design and schema contract with the user's approved decisions before making dependent implementation changes. Update implementation status and verification claims afterward using actual results; distinguish approved design, implemented code, applied migrations, and verified runtime behavior.
+
+When implementation reveals an incomplete, outdated, or inconsistent document and the resolution is unambiguous within the approved scope, correct the affected document, record the mismatch and resolution in the mandatory report, and continue implementation. Do not abandon or revert in-scope progress solely because a related document needs synchronization.
+
+Ask for clarification only when resolution requires a new product, architecture, schema, or data decision that is not already authorized, or when the intended outcome cannot be determined. Explain the unresolved decision, pause only the dependent work, and continue independent authorized work. Do not request approval again for decisions or actions already authorized in the session.
+
+For repository task execution, these governance rules control whether documentation and implementation may be combined. Older workflow text or historical documentation-only handoff statements in canonical documents do not, by themselves, require splitting a newly authorized combined task; synchronize current workflow text when it is relevant to that task. Substantive product, architecture, data, and provider contracts remain binding unless their revision is authorized.
+
+Combining documentation and implementation does not expand the requested feature scope, authorize unrelated cleanup or destructive actions, or supply missing authorization for database deployment or live provider actions. Preserve the existing rules for user data, credentials, migration review, verification, and Git.
+
+Before finishing, verify cross-document and implementation consistency, inspect the complete task diff, run applicable checks, preserve unrelated work, and create one complete mandatory task report covering both documentation and implementation changes.
 
 ## Task Scope and Preflight
 
@@ -146,7 +160,7 @@ Rules:
 - EF Core is the ORM.
 - Use `uuid` for main identifiers.
 - Keep Domain models, EF Core configurations, migrations, model snapshots, tests, and the protected DBML schema aligned.
-- When implementation and DBML differ, do not edit DBML. Stop the schema work and report the mismatch.
+- When implementation and DBML differ, resolve an unambiguous in-scope mismatch using the user's approved decisions and the combined-task rules above. Align DBML, Domain models, EF configurations, migrations, snapshots, and tests before accepting the schema change. If a necessary schema or data decision is not authorized or remains ambiguous, pause only the dependent schema work and report the unresolved decision.
 - Production seed data is limited to the approved active languages and part-of-speech reference rows defined by the current schema and migration.
 - Do not seed user, lexical, collection, review, or generated feature data.
 - Do not create or rewrite migrations unless the task explicitly requires a database change.
@@ -222,7 +236,7 @@ YYYY-MM-DD_TASK_NAME_Report.md
 
 This report requirement applies to Codex repository implementation tasks. ChatGPT discussion, planning, explanation, or document review outside a Codex implementation task must not create a repository report.
 
-Codex must not modify project documentation while implementing a task. Creating the required report is the only permitted documentation write.
+Codex may modify the canonical project documents required by an authorized implementation under "Documentation and Implementation Together". The mandatory report must cover those documentation changes as well as implementation changes. Unrelated documentation changes remain outside the task scope.
 
 The report file created for the current task is exempt from documenting itself. A report-only task updates the requested report and does not create a second recursive report.
 

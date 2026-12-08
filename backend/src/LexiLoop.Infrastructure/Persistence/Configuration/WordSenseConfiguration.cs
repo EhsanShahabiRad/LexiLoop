@@ -31,6 +31,9 @@ public sealed class WordSenseConfiguration : IEntityTypeConfiguration<WordSense>
         builder.HasMany(sense => sense.Translations).WithOne(translation => translation.Sense).HasForeignKey(translation => translation.SenseId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(sense => sense.Translations).HasField("_translations").UsePropertyAccessMode(PropertyAccessMode.Field);
 
+        builder.Navigation(sense => sense.Definitions).HasField("_definitions").UsePropertyAccessMode(PropertyAccessMode.Field);
+
+        builder.HasAlternateKey(sense => new { sense.WordLexemeId, sense.Id }).HasName("AK_word_senses_owner_id");
         builder.HasIndex(sense => new { sense.WordLexemeId, sense.DisplayOrder });
         builder.HasIndex(sense => sense.SenseKey).IsUnique();
 

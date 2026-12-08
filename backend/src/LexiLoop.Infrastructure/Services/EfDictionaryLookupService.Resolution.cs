@@ -43,9 +43,27 @@ public sealed partial class EfDictionaryLookupService : IDictionaryResolutionSto
                 .OrderBy(relation => relation.DisplayOrder).ThenBy(relation => relation.Id)
                 .ToArrayAsync(cancellationToken);
 
+            var definitionJobs = await (from job in dbContext.DictionaryQueryJobs.AsNoTracking()
+                join operation in dbContext.DictionaryQueryOperations.AsNoTracking() on job.OperationId equals operation.Id
+                where job.SchemaVersion == "lexiloop-ai-sense-details-v3" && job.WordSenseId != null
+                    && job.WordLexemeId != null && ids.Contains(job.WordLexemeId.Value)
+                    && operation.ReferenceLanguageId == referenceLanguage.Id
+                orderby job.CreatedAtUtc descending, job.Id descending
+                select new { SenseId = job.WordSenseId!.Value, job.State, job.LastFailureCode, operation.ExpiresAtUtc })
+                .ToArrayAsync(cancellationToken);
+            var definitionStatuses = definitionJobs.GroupBy(j => j.SenseId).ToDictionary(g => g.Key, g =>
+            {
+                var job = g.First();
+                return job.State is DictionaryQueryJobState.Pending or DictionaryQueryJobState.InProgress or DictionaryQueryJobState.WaitingExternal
+                    && job.ExpiresAtUtc > query.UtcNow ? "pending"
+                    : job.LastFailureCode is "pending_review" or "correction_required" ? "needs_review"
+                    : job.State is DictionaryQueryJobState.Failed or DictionaryQueryJobState.Cancelled
+                        || job.State is not DictionaryQueryJobState.Completed ? "unavailable" : "missing";
+            });
+
             return lookup.Matches
                 .Where(match => !string.IsNullOrWhiteSpace(match.Lexeme.PartOfSpeechCode))
-                .Select(match => ToResolutionMatch(match, states, relations, learningLanguage, referenceLanguage, query, reverseQuery))
+                .Select(match => ToResolutionMatch(match, states, relations, learningLanguage, referenceLanguage, query, reverseQuery, definitionStatuses))
                 .Where(match => match.Lexeme.Senses.Count > 0)
                 .ToArray();
         }
@@ -104,15 +122,20 @@ public sealed partial class EfDictionaryLookupService : IDictionaryResolutionSto
         Language learningLanguage,
         Language referenceLanguage,
         DictionaryResolutionQuery query,
-        bool reverseQuery)
+        bool reverseQuery,
+        IReadOnlyDictionary<Guid, string> definitionStatuses)
     {
         var lexeme = match.Lexeme;
         var senses = lexeme.Senses
             .Select(sense => sense with
             {
+                ReferenceDefinitionStatus = sense.ReferenceDefinitionStatus is "ready" or "needs_review"
+                    ? sense.ReferenceDefinitionStatus : definitionStatuses.GetValueOrDefault(sense.Id, sense.ReferenceDefinitionStatus),
                 Translations = sense.Translations.Where(translation =>
                     translation.TargetLanguageCode == referenceLanguage.Code
-                    && !string.IsNullOrWhiteSpace(translation.TranslationText)).ToArray()
+                    && !string.IsNullOrWhiteSpace(translation.TranslationText)).Select(translation=>translation with
+                    {ReferenceDefinitionStatus=translation.ReferenceDefinitionStatus is "ready" or "needs_review"
+                        ? translation.ReferenceDefinitionStatus : definitionStatuses.GetValueOrDefault(sense.Id,translation.ReferenceDefinitionStatus)}).ToArray()
             })
             .Where(sense => sense.Translations.Count > 0).ToArray();
         var senseIds = senses.Select(sense => sense.Id).ToHashSet();
@@ -126,7 +149,8 @@ public sealed partial class EfDictionaryLookupService : IDictionaryResolutionSto
                 !state.ReviewedRevision.HasValue || state.ReviewedRevision.Value < state.ContentRevision
                     || (state.NextReviewAtUtc.HasValue && state.NextReviewAtUtc.Value <= query.UtcNow)
                     || (learningLanguage.Code == "de" && lexeme.PartOfSpeechCode == "verb"
-                        && state.CompletenessProfileVersion != query.GermanVerbProfileVersion)))
+                        && state.CompletenessProfileVersion != (state.ComponentType == DictionaryComponentType.SenseDefinitions
+                            ? (state.CompletenessProfileVersion=="translation-definition-v1" ? "translation-definition-v1" : "reference-definition-v1") : query.GermanVerbProfileVersion))))
             .ToArray();
         var lexicalRelations = relations.Where(relation => relation.SourceWordLexemeId == lexeme.Id
                 && (!relation.SourceSenseId.HasValue || senseIds.Contains(relation.SourceSenseId.Value)))

@@ -1,11 +1,26 @@
 using LexiLoop.Api.BackgroundServices;
 using LexiLoop.Application.Dictionary.Ai;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace LexiLoop.Api.Tests;
 
 public sealed class DictionaryCoreCoverageWorkerTests
 {
+    [Fact]
+    public async Task Unexpected_worker_failure_is_visible_without_raw_exception_details()
+    {
+        var logger = new CaptureLogger();
+        await using var root = new ServiceCollection().AddScoped<IDictionaryCoreCoverageProcessor, FailingProcessor>()
+            .BuildServiceProvider();
+        using var worker = new DictionaryCoreCoverageWorker(root.GetRequiredService<IServiceScopeFactory>(), new(true), logger: logger);
+        await worker.StartAsync(default);
+        var message = await logger.Ready.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await worker.StopAsync(default);
+        Assert.Contains("InvalidOperationException", message);
+        Assert.DoesNotContain("private-connection-detail", message);
+    }
+
     [Fact]
     public async Task Disabled_worker_does_not_create_a_scope_or_touch_runtime_services()
     {
@@ -82,5 +97,25 @@ public sealed class DictionaryCoreCoverageWorkerTests
     private sealed class PoisonScopes : IServiceScopeFactory
     {
         public IServiceScope CreateScope() => throw new InvalidOperationException("Disabled worker must not create scopes.");
+    }
+
+    private sealed class FailingProcessor : IDictionaryCoreCoverageProcessor
+    {
+        public Task<bool> ProcessNextAsync(CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("private-connection-detail");
+    }
+
+    private sealed class CaptureLogger : ILogger<DictionaryCoreCoverageWorker>
+    {
+        internal readonly TaskCompletionSource<string> Ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            Assert.Equal(LogLevel.Error, logLevel);
+            Assert.Null(exception);
+            Ready.TrySetResult(formatter(state, exception));
+        }
     }
 }

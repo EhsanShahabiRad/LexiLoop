@@ -210,7 +210,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionCa
                     await ValidateQueryOwnerEvidenceAsync(db, lexeme, scopedIdentity, true, token);
                 }
                 var current = CurrentCorrectionWork(proposal.OperationKind, revision.ProviderSchemaVersion,
-                    lexeme, reference, scopedIdentity);
+                    lexeme, reference, scopedIdentity,snapshot.RootElement.GetProperty("context"));
                 var currentBase = await CorrectionBaseAsync(db, current, reference, token);
                 if (SameCorrectionBase(proposal.BaseSnapshot, currentBase)) blocked = true;
                 else proposal.MarkStale(DictionaryCorrectionStaleReason.CanonicalContextChanged, clock.UtcNow);
@@ -229,12 +229,24 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionCa
 
     private DictionaryAiStageWork CurrentCorrectionWork(DictionaryAiStageWork work, WordLexeme lexeme, Guid reference) =>
         CurrentCorrectionWork(CorrectionOperation(work.Request), work.Scope.SchemaVersion, lexeme, reference,
-            (work.Request as DictionaryAiIdentityStageRequest)?.LexicalIdentity)
+            (work.Request as DictionaryAiIdentityStageRequest)?.LexicalIdentity,CorrectionContext(work.Request))
             with { Permit = work.Permit };
 
     private DictionaryAiStageWork CurrentCorrectionWork(DictionaryCorrectionOperationKind operation,
-        string schema, WordLexeme lexeme, Guid reference, DictionaryAiLexicalIdentity? scopedIdentity = null)
+        string schema, WordLexeme lexeme, Guid reference, DictionaryAiLexicalIdentity? scopedIdentity = null, JsonElement? priorContext = null)
     {
+        if(DictionaryLazyContract.IsLazy(schema))
+        {
+            var focus=priorContext??throw new DictionaryAiProviderException("context_changed");
+            Guid? senseId=focus.GetProperty("_focusSenseId").ValueKind==JsonValueKind.Null?null:focus.GetProperty("_focusSenseId").GetGuid();
+            var selector=focus.GetProperty("_selector").Deserialize<DictionaryGrammarSelector>(Json);
+            var lazyStage=DictionaryLazyContract.IsSenseDetails(schema)?DictionaryAiStage.LexicalRelations:DictionaryAiStage.GrammarMorphology;
+            var job=new DictionaryQueryJob(Guid.NewGuid(),DictionaryQueryJobPurpose.Optional,lazyStage,schema,null,null,
+                lexeme.Id,clock.UtcNow,senseId,selector?.RequestKey??"details");
+            var lazyBody=BuildLazyDetails(lexeme,job,reference);
+            return new(new(KindText(lazyStage),schema,"de-verb-v1",lexeme.Word.Text,"de","de","en",Ref(lexeme.Id,"lexeme")),
+                new(Guid.Empty,Guid.Empty,clock.UtcNow,clock.UtcNow),lazyBody,lexeme.Id);
+        }
         var stage = operation == DictionaryCorrectionOperationKind.CoreCoverage ? "sense_inventory"
             : JsonNamingPolicy.SnakeCaseLower.ConvertName(operation.ToString());
         var request = new DictionaryResolutionRequest(lexeme.Word.Text, "de", "de", "en");
@@ -319,8 +331,12 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionCa
         return snapshot;
     }
 
-    private static JsonElement CorrectionContext(object request) => request switch
+    private JsonElement CorrectionContext(object request) => request switch
     {
+        DictionarySenseDetailsV2Request value => LazyCorrectionContext(value.ExistingData,value.ExistingData.Senses.Single().Reference,null),
+        DictionarySenseDetailsRequest value => LazyCorrectionContext(value.ExistingData,value.ExistingData.Senses.Single().Reference,null),
+        DictionaryVerbGrammarSectionRequest value => LazyCorrectionContext(value.ExistingData,
+            value.ExistingData.Lexeme.Senses.SingleOrDefault()?.Reference,value.Selector),
         DictionaryAiIdentityStageRequest value => value.ExistingData,
         DictionaryAiSenseInventoryRequest value => JsonSerializer.SerializeToElement(value.ExistingData, Json),
         DictionaryAiTranslationCompletionRequest value => JsonSerializer.SerializeToElement(value.ExistingData, Json),
@@ -331,6 +347,14 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionCa
         _ => throw new DictionaryAiProviderException("unsupported_stage")
     };
 
+    private JsonElement LazyCorrectionContext(object context,string? senseRef,DictionaryGrammarSelector? selector)
+    {
+        var node=JsonSerializer.SerializeToNode(context,context.GetType(),Json)!.AsObject();
+        node["_focusSenseId"]=senseRef is null?null:JsonValue.Create(Id(senseRef));
+        node["_selector"]=JsonSerializer.SerializeToNode(selector,Json);
+        return JsonSerializer.SerializeToElement(node,Json);
+    }
+
     private static DictionaryCorrectionOperationKind CorrectionOperation(object request)
     {
         if (request is DictionaryAiIdentityStageRequest identity) request = identity.LegacyRequest;
@@ -338,6 +362,9 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionCa
         {
             DictionaryAiSenseInventoryRequest => DictionaryCorrectionOperationKind.SenseInventory,
             DictionaryAiTranslationCompletionRequest => DictionaryCorrectionOperationKind.TranslationCompletion,
+            DictionaryVerbGrammarSectionRequest => DictionaryCorrectionOperationKind.GrammarMorphology,
+            DictionarySenseDetailsV2Request => DictionaryCorrectionOperationKind.LexicalRelations,
+            DictionarySenseDetailsRequest => DictionaryCorrectionOperationKind.LexicalRelations,
             DictionaryAiGrammarRequest => DictionaryCorrectionOperationKind.GrammarMorphology,
             DictionaryAiLexicalRelationsRequest => DictionaryCorrectionOperationKind.LexicalRelations,
             DictionaryAiPronunciationRequest => DictionaryCorrectionOperationKind.Pronunciation,

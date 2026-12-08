@@ -2,7 +2,7 @@ using LexiLoop.Application.Dictionary.Ai;
 
 namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
-internal sealed class OpenAiDictionaryBudget
+internal sealed class OpenAiDictionaryBudget(bool enforceCostLimits = true)
 {
     private readonly Dictionary<string, Totals> chains = new(StringComparer.Ordinal);
     private readonly Totals shared = new();
@@ -17,7 +17,7 @@ internal sealed class OpenAiDictionaryBudget
 
         var cost = input * OpenAiDictionaryPolicy.InputUsdPerToken
             + output * OpenAiDictionaryPolicy.OutputUsdPerToken;
-        if (jobUsd + cost > OpenAiDictionaryPolicy.MaxJobUsd)
+        if (enforceCostLimits && jobUsd + cost > OpenAiDictionaryPolicy.MaxJobUsd)
         {
             throw OpenAiDictionaryPolicy.Reject("job_cost_limit");
         }
@@ -72,11 +72,11 @@ internal sealed class OpenAiDictionaryBudget
         reservation.IsSettled = true;
     }
 
-    private static void Check(int input, int output, decimal usd)
+    private void Check(int input, int output, decimal usd)
     {
         if (input > OpenAiDictionaryPolicy.MaxChainInputTokens
             || output > OpenAiDictionaryPolicy.MaxChainOutputTokens
-            || usd > OpenAiDictionaryPolicy.MaxChainUsd)
+            || enforceCostLimits && usd > OpenAiDictionaryPolicy.MaxChainUsd)
         {
             throw OpenAiDictionaryPolicy.Reject("chain_budget_limit");
         }

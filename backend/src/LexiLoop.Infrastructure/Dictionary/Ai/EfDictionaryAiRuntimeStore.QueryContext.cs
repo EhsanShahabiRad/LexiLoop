@@ -74,7 +74,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
                     && targetForms.Length == 0 && !targetWordMatches) continue;
                 bindings.Add(new { translation.SenseId, TranslationId = translation.Id, translation.TargetLanguageId,
                     translation.NormalizedTranslationText, translation.SearchTranslationText,
-                    translation.TargetWordId, translation.TargetWordLexemeId, TargetForms = targetForms });
+                    translation.TargetWordId, translation.TargetWordLexemeId, translation.ReferenceDefinitionText, translation.ReferenceDefinitionSourceId, TargetForms = targetForms });
             }
             var pending = await db.DictionaryCorrectionProposals.AsNoTracking()
                 .Where(item => item.WordLexemeId == owner.Id && item.ReferenceLanguageId == reference
@@ -100,11 +100,23 @@ public sealed partial class EfDictionaryAiRuntimeStore
             if (resolved.Length != 0) ownerContext.Add("resolvedUncertaintyReviewIds", JsonSerializer.SerializeToNode(resolved, Json));
             owners.Add(ownerContext);
         }
-        var json = JsonSerializer.Serialize(new { SchemaVersion = "lexiloop-query-context-v3",
+        var json = JsonSerializer.Serialize(new { SchemaVersion = "lexiloop-query-context-v4",
             Query = new { NormalizedQueryText = request.Text,
                 QueryLanguageId = request.QueryLanguage == "de" ? learning : reference,
                 LearningLanguageId = learning, ReferenceLanguageId = reference, ProfileVersion = "de-verb-v1",
-                ContractVersion = QueryContract }, Owners = owners }, Json);
+                ContractVersion = QueryContract, ResolutionPolicy = DictionaryLazyContract.ResolutionPolicy,
+                CorePromptVersion = OpenAiDictionaryPolicy.CorePromptVersion,
+                ResolutionPromptVersion = OpenAiDictionaryPolicy.ResolutionPromptVersion,
+                FocusedPromptVersion = OpenAiDictionaryPolicy.FocusedPromptVersion,
+                CoreQualityPolicy = DictionaryAiCoreQualityContract.CompactBundlePolicy,
+                ReferenceDefinitionPolicy = DictionaryLazyContract.DefinitionProfile,
+                ReferenceDefinitionPromptVersion = OpenAiDictionaryPolicy.ReferenceDefinitionPromptVersion,
+                ReferenceQualityPromptVersion = DictionaryAiCoreQualityContract.ReferencePromptVersion,
+                CoreSchema = DictionaryLazyContract.CoreV3Schema, DetailsSchema = DictionaryLazyContract.DetailsV3Schema,
+                TranslationDefinitionPolicy=DictionaryLazyContract.TranslationDefinitionProfile,
+                DefinitionSetPolicy=DictionaryLazyContract.PendingDefinitionSetsPolicy,
+                TranslationDefinitionPromptVersion=OpenAiDictionaryPolicy.TranslationDefinitionPromptVersion,
+                TranslationDefinitionQualityPromptVersion=DictionaryAiCoreQualityContract.TranslationDefinitionPromptVersion }, Owners = owners }, Json);
         BoundedJson(json, 131072);
         return json;
     }

@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import App from "../src/App";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 import { i18n } from "../src/i18n";
+import { useVocabulary } from "../src/features/vocabulary/hooks/useVocabulary";
 import { ApiError } from "../src/api/transport";
 import { fixtureClient, meaning, pair, result, user } from "./workspaceFixtures";
 
@@ -30,17 +31,22 @@ it("renders multiple POS and multiple senses without flattening lexical ownershi
   } });
   client.resolveDictionary = async () => response;
   clientView(client); await lookup();
-  expect(screen.getByText("Verb")).toBeTruthy();
-  expect(screen.getByText("Noun")).toBeTruthy();
+  expect(screen.getByRole("heading", { level: 4, name: "Verb" })).toBeTruthy();
+  expect(screen.getByRole("heading", { level: 4, name: "Noun" })).toBeTruthy();
   expect(screen.getByText("a walk")).toBeTruthy();
-  expect(screen.getAllByRole("button", { name: "Save" })).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
 });
 
 it("replays recent searches and clears only this pair's history", async () => {
   const client = clientView(); const request = vi.spyOn(client, "resolveDictionary");
   await lookup();
+  fireEvent.click(screen.getByRole("button", { name: "Back to search" }));
+  await screen.findByRole("region", { name: "Recent searches" });
   fireEvent.click(screen.getByRole("button", { name: "geht de" }));
   await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  await screen.findByText("Dictionary lookup completed");
+  fireEvent.click(screen.getByRole("button", { name: "Back to search" }));
+  await screen.findByRole("region", { name: "Recent searches" });
   fireEvent.click(screen.getByRole("button", { name: "Clear recent searches" }));
   expect(screen.getByText("Your recent searches for this language pair will appear here.")).toBeTruthy();
 });
@@ -57,18 +63,17 @@ it("shows a clear error for unavailable/invalid resolution contracts", async () 
   expect(await screen.findByText("Check your search text and language.")).toBeTruthy();
 });
 
-it("keeps a failed save unsaved and allows a second attempt", async () => {
-  const client = clientView();
-  const normal = client.saveMeaning;
+it("keeps a failed save unsaved and allows a second attempt through the vocabulary feature", async () => {
+  const client = fixtureClient(); const normal = client.saveMeaning;
   vi.spyOn(client, "saveMeaning").mockRejectedValueOnce(new Error("Save unavailable")).mockImplementation(normal);
-  await lookup();
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await screen.findByText("Save unavailable");
-  expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
-  fireEvent.click(screen.getByRole("button", { name: "Retry saved vocabulary" }));
-  await screen.findByText("Loaded vocabulary");
-  fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await screen.findByRole("button", { name: "saved" });
+  const hook = renderHook(() => useVocabulary(pair.id, client));
+  await waitFor(() => expect(hook.result.current.status).toBe("ready"));
+  await act(async () => { await hook.result.current.saveMeaning(result.matches[0].lexeme.senses[0].translations[0]); });
+  expect(hook.result.current.status).toBe("error"); expect(hook.result.current.message).toBe("Save unavailable");
+  expect(hook.result.current.vocabulary).toHaveLength(0);
+  await act(async () => { await hook.result.current.loadVocabulary(); });
+  await act(async () => { await hook.result.current.saveMeaning(result.matches[0].lexeme.senses[0].translations[0]); });
+  expect(hook.result.current.vocabulary).toHaveLength(1);
 });
 
 it("shows collection name conflicts without dropping existing collections", async () => {

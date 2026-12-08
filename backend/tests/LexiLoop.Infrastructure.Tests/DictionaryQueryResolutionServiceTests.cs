@@ -8,6 +8,26 @@ public sealed class DictionaryQueryResolutionServiceTests
 {
     private static DictionaryResolutionRequest Request => new("gehen", "de", "de", "en");
 
+    [Fact]
+    public async Task SharedOwnerOperationRereadsForTheCallersOriginalSurface()
+    {
+        var request = new DictionaryResolutionRequest("gehe", "de", "de", "en");
+        var now = DateTime.UtcNow;
+        var progress = new DictionaryQueryProgress(Guid.NewGuid(), "lexiloop-query-operation-v3", "geht",
+            "de", "de", "en", "de-verb-v1", "closed", "exhausted", "ready",
+            1, 1, 1, 1, 1, 0, 0, 0, 0, now, now, now.AddHours(1), now, now, now,
+            null, null, null, null, new(0, 0, 0, 0, false), false);
+        var operations = new Operations { Admission = "reused", ReadResult = new("page_ready", progress,
+            [Match(new("geht", "de", "de", "en"))], null, null, null) };
+        var canonical = new Canonical { Matches = [Match(request)] };
+        var result = await Service(canonical, operations).ResolveAsync(request);
+        Assert.Equal("resolved", result.Status);
+        Assert.Equal("gehe", Assert.Single(result.Matches).MatchedText);
+        Assert.Equal(1, canonical.Reads);
+        Assert.Equal(1, operations.Reads);
+        Assert.Equal(0, operations.Cancellations);
+    }
+
     [Theory]
     [InlineData("admitted")]
     [InlineData("reused")]
@@ -129,6 +149,7 @@ public sealed class DictionaryQueryResolutionServiceTests
         internal IReadOnlyList<DictionaryResolutionMatchDto> Matches = [];
         internal bool BlockReads;
         internal bool FailAdmission;
+        internal DictionaryQueryReadResult? ReadResult;
         internal int Starts;
         internal int Reads;
         internal int Cancellations;
@@ -163,7 +184,7 @@ public sealed class DictionaryQueryResolutionServiceTests
             Reads++;
             ReadEntered.TrySetResult();
             if (BlockReads) await released.Task.WaitAsync(cancellationToken);
-            return new("unavailable", null, [], null, null, "provider_unavailable");
+            return ReadResult ?? new("unavailable", null, [], null, null, "provider_unavailable");
         }
 
         public Task RequestOptionalAsync(Guid operationId, IReadOnlyList<string> stages, CancellationToken token) =>

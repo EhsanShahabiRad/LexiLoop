@@ -2,7 +2,7 @@ using LexiLoop.Application.Dictionary.Ai;
 
 namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
-public sealed class OpenAiDictionaryRunBudget
+public sealed class OpenAiDictionaryRunBudget : IDisposable
 {
     public const decimal MaximumInputUsdPerToken = 2.5m * OpenAiDictionaryPolicy.InputUsdPerToken;
     private readonly object sync = new();
@@ -11,11 +11,28 @@ public sealed class OpenAiDictionaryRunBudget
     private int pending;
     private int unknown;
     private bool stopped;
+    private readonly FileStream? journal;
+    private readonly DateTime? expiresAtUtc;
+    private bool disposed;
 
     public OpenAiDictionaryRunBudget(decimal maximumUsd)
     {
         if (maximumUsd <= 0) throw new ArgumentOutOfRangeException(nameof(maximumUsd));
         MaximumUsd = maximumUsd;
+    }
+
+    public OpenAiDictionaryRunBudget(decimal maximumUsd, Guid runId, string journalPath, DateTime expiry)
+        : this(maximumUsd)
+    {
+        if (runId == Guid.Empty || expiry.Kind != DateTimeKind.Utc || expiry <= DateTime.UtcNow)
+            throw new ArgumentException("A current one-shot allocation is required.");
+        RunId = runId;
+        expiresAtUtc = expiry;
+        // CreateNew deliberately refuses a second host or any restart, including after a crash.
+        journal = new FileStream(journalPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read,
+            4096, FileOptions.WriteThrough);
+        try { Persist(); }
+        catch { journal.Dispose(); throw; }
     }
 
     public Guid RunId { get; } = Guid.NewGuid();
@@ -57,6 +74,7 @@ public sealed class OpenAiDictionaryRunBudget
             if (amount > MaximumUsd - accountedUsd) throw Reject("run_cost_limit");
             accountedUsd += amount;
             pending++;
+            Persist();
             return new(this, inputTokens, maximumOutputTokens, amount);
         }
     }
@@ -80,6 +98,7 @@ public sealed class OpenAiDictionaryRunBudget
             settledUsd += actual;
             pending--;
             reservation.State = 1;
+            Persist();
         }
     }
 
@@ -95,7 +114,12 @@ public sealed class OpenAiDictionaryRunBudget
 
     public void Stop()
     {
-        lock (sync) stopped = true;
+        lock (sync)
+        {
+            if (stopped) return;
+            stopped = true;
+            Persist();
+        }
     }
 
     private void RetainUnknown(Reservation reservation)
@@ -104,11 +128,41 @@ public sealed class OpenAiDictionaryRunBudget
         pending--;
         unknown++;
         stopped = true;
+        Persist();
     }
 
     private void EnsureOpen()
     {
+        if (!stopped && expiresAtUtc.HasValue && DateTime.UtcNow >= expiresAtUtc.Value) Stop();
         if (stopped) throw Reject("run_suspended");
+    }
+
+    private void Persist()
+    {
+        if (journal is null) return;
+        try
+        {
+            var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(Current);
+            journal.Write(bytes);
+            journal.WriteByte((byte)'\n');
+            journal.Flush(true);
+        }
+        catch
+        {
+            stopped = true;
+            throw Reject("run_suspended");
+        }
+    }
+
+    public void Dispose()
+    {
+        lock (sync)
+        {
+            if (disposed) return;
+            disposed = true;
+            try { Stop(); }
+            finally { journal?.Dispose(); }
+        }
     }
 
     private static decimal Cost(int inputTokens, int outputTokens) =>

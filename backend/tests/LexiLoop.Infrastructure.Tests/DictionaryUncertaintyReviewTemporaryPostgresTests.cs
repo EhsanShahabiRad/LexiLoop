@@ -197,14 +197,15 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
                 await db.SaveChangesAsync();
                 var time = new QuietClock();
                 result.gate = new(time);
+                var limiter = new OpenAiDictionaryCallLimiter();
                 result.Store = new(result.Database.Options, new SystemDateTimeProvider(), queryPolicy: new(true),
-                    queryAllocation: result.Allocation, queryGate: result.gate, queryLimiter: new(), queryUser: new User());
+                    queryAllocation: result.Allocation, queryGate: result.gate, queryLimiter: limiter, queryUser: new User());
                 await using (var configured = new LexiLoopDbContextFactory().CreateDbContext([]))
                 {
                     var gateSettings = new NpgsqlConnectionStringBuilder(configured.Database.GetConnectionString()) { Pooling = false };
                     await using var gateDb = new LexiLoopDbContext(new DbContextOptionsBuilder<LexiLoopDbContext>()
                         .UseNpgsql(gateSettings.ConnectionString).Options);
-                    await result.gate.InitializeAsync(gateDb, result.Allocation, default);
+                    await result.gate.InitializeAsync(gateDb, result.Allocation, limiter, default);
                 }
                 time.Now += TimeSpan.FromSeconds(61);
                 Assert.True(result.gate.Ready);

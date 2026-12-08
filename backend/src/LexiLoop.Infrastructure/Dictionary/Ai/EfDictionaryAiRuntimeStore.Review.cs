@@ -121,7 +121,8 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionRe
         {
             using var original = JsonDocument.Parse(proposal.BaseSnapshot);
             if (original.RootElement.GetProperty("profileVersion").GetString() != "de-verb-v1"
-                || owner?.ComponentStates.Any(s => s.CompletenessProfileVersion != "de-verb-v1") == true)
+                || owner?.ComponentStates.Any(s => s.CompletenessProfileVersion != (s.ComponentType == DictionaryComponentType.SenseDefinitions
+                    ? (s.CompletenessProfileVersion=="translation-definition-v1" ? "translation-definition-v1" : "reference-definition-v1") : "de-verb-v1")) == true)
                 staleReason = DictionaryCorrectionStaleReason.ProfileChanged;
             else if (owner is not null) capture = await ReviewCaptureAsync(db, proposal, owner, token);
         }
@@ -267,7 +268,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryCorrectionRe
         var identity = LexiLoop.Application.Dictionary.Ai.DictionaryAiIdentityContract.IsIdentity(observation.ProviderSchemaVersion)
             ? CorrectionScopedIdentity(original.RootElement.GetProperty("context")) : null;
         if (identity is not null) await ValidateQueryOwnerEvidenceAsync(db, owner, identity, true, token);
-        var work = CurrentCorrectionWork(p.OperationKind, observation.ProviderSchemaVersion, owner, p.ReferenceLanguageId, identity);
+        var work = CurrentCorrectionWork(p.OperationKind, observation.ProviderSchemaVersion, owner, p.ReferenceLanguageId, identity, original.RootElement.GetProperty("context"));
         return await CorrectionBaseAsync(db, work, p.ReferenceLanguageId, token);
     }
 

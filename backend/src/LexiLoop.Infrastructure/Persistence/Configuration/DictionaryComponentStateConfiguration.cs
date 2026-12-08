@@ -15,7 +15,7 @@ public sealed class DictionaryComponentStateConfiguration : IEntityTypeConfigura
                 "CK_dictionary_component_states_valid_scope",
                 "((\"component_type\" IN ('sense_inventory', 'grammar_morphology', 'pronunciations') " +
                 "AND \"word_sense_id\" IS NULL AND \"reference_language_id\" IS NULL) OR " +
-                "(\"component_type\" IN ('translations', 'examples') " +
+                "(\"component_type\" IN ('translations', 'sense_details', 'sense_definitions', 'examples') " +
                 "AND \"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NOT NULL) OR " +
                 "(\"component_type\" = 'lexical_relations' AND \"reference_language_id\" IS NULL))");
             tableBuilder.HasCheckConstraint(

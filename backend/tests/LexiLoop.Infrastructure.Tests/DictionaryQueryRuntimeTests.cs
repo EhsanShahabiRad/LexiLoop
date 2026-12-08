@@ -338,7 +338,9 @@ public sealed class DictionaryQueryRuntimeTests
         var rejected = await rig.StartAsync();
         Assert.Equal("not_admitted", rejected.Admission);
         Assert.Equal("provider_suspended", rejected.ReasonCode);
-        rig.Clock.Now = rig.Clock.Now.AddSeconds(61);
+        rig.Clock.Now = rig.Clock.Now.AddSeconds(9);
+        Assert.Equal("not_admitted", (await rig.StartAsync()).Admission);
+        rig.Clock.Now = rig.Clock.Now.AddSeconds(1);
         var admitted = await rig.StartAsync();
         Assert.Equal("admitted", admitted.Admission);
         Assert.Equal(rig.Clock.UtcNow, admitted.Progress!.RequestedAtUtc);
@@ -535,7 +537,7 @@ public sealed class DictionaryQueryRuntimeTests
         {
             var result = new Rig(await DictionaryRuntimeTestDatabase.CreateAsync(), lemmas);
             await using var db = result.Database.Open();
-            Assert.False(await result.Gate.InitializeAsync(db, result.Allocation, default));
+            Assert.False(await result.Gate.InitializeAsync(db, result.Allocation, result.Limiter, default));
             if (warm)
             {
                 result.Clock.Now = result.Clock.Now.AddSeconds(61);

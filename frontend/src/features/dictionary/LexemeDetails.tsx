@@ -22,7 +22,8 @@ function DetailsTable({ title, headers, rows, rowHeaders = false }: {
   );
 }
 
-export function LexemeDetails({ lexeme }: { lexeme: DictionaryLexemeMatchDto["lexeme"] }) {
+export function LexemeDetails({ lexeme, children, onOpen, open, onOpenChange, referenceLanguage }: { lexeme: DictionaryLexemeMatchDto["lexeme"];
+  children?: ReactNode; onOpen?: () => void; open?: boolean; onOpenChange?: (open: boolean) => void; referenceLanguage?: string }) {
   const { t } = useTranslation();
   const label = (key: string) => t("dictionary.details." + key);
   const text = (value: string | null | undefined) => value?.trim()
@@ -50,18 +51,23 @@ export function LexemeDetails({ lexeme }: { lexeme: DictionaryLexemeMatchDto["le
     ].filter((entry): entry is [string, string] => typeof entry[1] === "string" && Boolean(entry[1].trim())),
   })).filter(profile => profile.rows.length > 0);
   const relations = lexeme.lexicalRelations ?? [];
-  if (!forms.length && !grammar.length && !lexeme.pronunciations.length && !relations.length && !lexeme.examples.length)
+  if (!forms.length && !grammar.length && !lexeme.pronunciations.length && !relations.length && !lexeme.examples.length && !children)
     return null;
 
   function meaningLabel(senseId: string | null) {
     if (!senseId) return label("wholeEntry");
     const index = lexeme.senses.findIndex(sense => sense.id === senseId);
-    return index < 0 ? null : lexeme.senses[index].definitionText || t("dictionary.details.meaningNumber", { number: index + 1 });
+    if (index < 0) return null;
+    const sense = lexeme.senses[index];
+    const definition = sense.referenceDefinition;
+    return sense.referenceDefinitionStatus === "ready" && definition && definition.languageCode === referenceLanguage
+      ? definition.text : t("dictionary.details.meaningNumber", { number: index + 1 });
   }
 
   return (
-    <details className="lexeme-details">
+    <details className="lexeme-details" open={open} onToggle={event => { onOpenChange?.(event.currentTarget.open); if (event.currentTarget.open) onOpen?.(); }}>
       <summary>{t("workspace.wordDetails")}</summary>
+      {children}
       <div className="detail-tables">
         {forms.length > 0 && <DetailsTable title={label(lexeme.partOfSpeechCode === "verb" ? "verbForms" : "forms")}
           headers={[label("form"), ...formColumns.map(([, key]) => label(key))]}

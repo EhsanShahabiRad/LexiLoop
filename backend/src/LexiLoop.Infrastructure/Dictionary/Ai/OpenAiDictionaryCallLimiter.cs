@@ -17,6 +17,21 @@ public sealed class OpenAiDictionaryCallLimiter
         clock = timeProvider ?? TimeProvider.System;
     }
 
+    internal void RestoreRecentCalls(IEnumerable<DateTimeOffset> timestamps)
+    {
+        lock (sync)
+        {
+            var now = clock.GetUtcNow();
+            var restored = timestamps.Select(timestamp => timestamp > now ? now : timestamp)
+                .Where(timestamp => now - timestamp < TimeSpan.FromMinutes(1));
+            // Merge conservatively rather than clearing calls or active reservations.
+            var merged = calls.Concat(restored).OrderBy(timestamp => timestamp).ToArray();
+            calls.Clear();
+            foreach (var timestamp in merged) calls.Enqueue(timestamp);
+            Trim(calls, now);
+        }
+    }
+
     internal Escrow? ReserveJob()
     {
         lock (sync)

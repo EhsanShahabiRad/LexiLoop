@@ -132,7 +132,7 @@ public sealed class DictionaryUnverifiedPilotTests
         await using (var scope = app.Services.CreateAsyncScope())
             await app.Services.GetRequiredService<DictionaryQueryDispatchGate>().InitializeAsync(
                 scope.ServiceProvider.GetRequiredService<LexiLoopDbContext>(),
-                app.Services.GetRequiredService<IDictionaryQueryAllocation>(), default);
+                app.Services.GetRequiredService<IDictionaryQueryAllocation>(), app.Services.GetRequiredService<OpenAiDictionaryCallLimiter>(), default);
         clock.Now = clock.Now.AddSeconds(61);
         await app.StartAsync();
         var shutdown = app.WaitForShutdownAsync();

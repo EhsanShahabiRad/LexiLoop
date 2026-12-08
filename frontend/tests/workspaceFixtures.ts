@@ -10,7 +10,7 @@ export const languages = [
   { id: "fr", code: "fr", name: "French", nativeName: "Français", sortOrder: 3 },
 ];
 export const pair: UserLanguagePairDto = { id: "pair-a", sourceLanguage: languages[0],
-  targetLanguage: languages[1], createdAtUtc: "2026-12-01T10:00:00Z" };
+  targetLanguage: languages[1], isPreferred: false, createdAtUtc: "2026-12-01T10:00:00Z" };
 export const otherPair: UserLanguagePairDto = { ...pair, id: "pair-b", targetLanguage: languages[2] };
 export const result: DictionaryResolutionResultDto = {
   queryText: "geht", queryLanguage: "de", learningLanguage: "de", referenceLanguage: "en",
@@ -52,6 +52,7 @@ export const meaning: UserMeaningDto = {
 };
 
 export function fixtureClient() {
+  let languagePairs = structuredClone([pair, otherPair]);
   let vocabulary: UserMeaningDto[] = [];
   let collections: CollectionDto[] = [{ id: "leitner", languagePairId: pair.id, name: "Leitner",
     kind: 1, color: null, isSystem: true, tags: [], createdAtUtc: meaning.addedAtUtc, updatedAtUtc: meaning.addedAtUtc }];
@@ -59,11 +60,27 @@ export function fixtureClient() {
   let nextId = 0;
   const client: ApiClient = {
     synchronizeSession: async () => user,
+    requestDictionaryDetails: async body => ({ status: "ready", wordLexemeId: body.wordLexemeId, wordSenseId: body.wordSenseId,
+      component: body.component, requestId: null, reasonCode: null, match: { ...structuredClone(result.matches[0]),
+        lexeme: { ...structuredClone(result.matches[0].lexeme),
+          senses: body.wordSenseId ? structuredClone(result.matches[0].lexeme.senses).filter(s => s.id === body.wordSenseId) : [] } } }),
+    readDictionaryDetails: async () => { throw new Error("Unexpected details polling in this fixture"); },
+    continueDictionaryCore: async () => { throw new Error("Unexpected continuation in this fixture"); },
+    readDictionaryCore: async () => { throw new Error("Unexpected core polling in this fixture"); },
     getLanguages: async () => languages,
-    getLanguagePairs: async () => [pair, otherPair],
-    createLanguagePair: async body => ({ ...pair, id: "new-pair",
-      sourceLanguage: languages.find(item => item.id === body.sourceLanguageId)!,
-      targetLanguage: languages.find(item => item.id === body.targetLanguageId)! }),
+    getLanguagePairs: async () => structuredClone(languagePairs),
+    setPreferredLanguagePair: async id => {
+      if (!languagePairs.some(pair => pair.id === id)) throw new Error("Pair not found");
+      languagePairs = languagePairs.map(pair => ({ ...pair, isPreferred: pair.id === id }));
+      return structuredClone(languagePairs.find(pair => pair.id === id)!);
+    },
+    createLanguagePair: async body => {
+      const created = { ...pair, id: "new-pair", isPreferred: true,
+        sourceLanguage: languages.find(item => item.id === body.sourceLanguageId)!,
+        targetLanguage: languages.find(item => item.id === body.targetLanguageId)! };
+      languagePairs = [...languagePairs.map(pair => ({ ...pair, isPreferred: false })), created];
+      return structuredClone(created);
+    },
     resolveDictionary: async body => ({ ...structuredClone(result), queryText: body.text, queryLanguage: body.queryLanguage }),
     lookupDictionary: async () => ({ queryText: "geht", sourceLanguage: "de", targetLanguage: "en",
       isCached: true, found: true, matches: result.matches }),

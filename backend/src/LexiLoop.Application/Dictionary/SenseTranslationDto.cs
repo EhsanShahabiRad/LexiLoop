@@ -8,4 +8,8 @@ public sealed record SenseTranslationDto(
     string? UsageNote,
     string? RegisterLabel,
     int DisplayOrder,
-    bool IsSaved);
+    bool IsSaved)
+{
+    public ReferenceDefinitionDto? ReferenceDefinition { get; init; }
+    public string ReferenceDefinitionStatus { get; init; } = "missing";
+}

@@ -17,11 +17,10 @@ export function PairWorkspace({ pair, userId, activeTab, client }: {
   const dictionary = useDictionaryLookup(pair, userId, client);
   const vocabulary = useVocabulary(pair.id, client);
   const collections = useCollections(pair.id, client);
-  const savedIds = new Set(vocabulary.vocabulary.map(item => item.senseTranslationId));
   const vocabularyReady = vocabulary.status === "ready";
   return <div hidden={activeTab === "profile"} className="tab-panel">
-    {activeTab !== "collections" && <StatusMessage status={vocabulary.status}
-      message={vocabulary.status === "loading" ? t("workspace.loadingSaved") : vocabulary.message} compact />}
+    {activeTab !== "collections" && <div className={activeTab === "dictionary" && vocabulary.status === "ready" ? "visually-hidden" : undefined}><StatusMessage status={vocabulary.status}
+      message={vocabulary.status === "loading" ? t("workspace.loadingSaved") : vocabulary.message} compact /></div>}
     {vocabulary.status === "error" && <button onClick={() => void vocabulary.loadVocabulary()}>{t("workspace.retrySaved")}</button>}
     {activeTab !== "dictionary" && <>
       <StatusMessage status={collections.status} message={collections.status === "loading" ? t("workspace.loadingCollections") : collections.message} compact />
@@ -31,10 +30,17 @@ export function PairWorkspace({ pair, userId, activeTab, client }: {
       onLookupTextChange={dictionary.setLookupText} onQueryLanguageChange={dictionary.setQueryLanguage}
       onLookup={dictionary.lookupDictionary} onRecentSearch={dictionary.lookupRecentSearch}
       onRemoveRecent={dictionary.removeRecentSearch} onClearRecent={dictionary.clearRecentSearches}
-      savedIds={savedIds} savingIds={vocabulary.pendingIds} canSave={vocabularyReady}
-      onSaveMeaning={async translation => {
-        if (await vocabulary.saveMeaning(translation)) await collections.refreshCollectionItems();
-      }} />}
+      onSearchWord={dictionary.searchWord} onBackToHome={dictionary.backToHome}
+      actions={{ vocabulary: vocabulary.vocabulary, savingIds: vocabulary.pendingIds, canSave: vocabularyReady,
+        save: async translation => { const saved = await vocabulary.saveMeaning(translation);
+          if (saved) await collections.refreshCollectionItems(); return saved; },
+        collections: collections.collections, collectionItems: collections.collectionItems, selectedCollectionId: collections.selectedCollectionId,
+        collectionsBusy: collections.busy, canUseCollections: collections.collections.length > 0 && collections.status !== "loading" && vocabularyReady,
+        collectionMessage: collections.message,
+        addToCollection: async (collectionId, meaningId) => {
+          if (!vocabulary.vocabulary.some(v => v.id === meaningId && v.languagePairId === pair.id)) return false;
+          return collections.addSavedToCollection(collectionId, meaningId);
+        } }} />}
     {activeTab === "saved" && <>
       {collections.itemsStatus === "error" && <div>
         <StatusMessage status="error" message={collections.itemsMessage} compact />

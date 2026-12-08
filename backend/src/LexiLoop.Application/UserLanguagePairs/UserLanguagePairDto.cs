@@ -6,4 +6,7 @@ public sealed record UserLanguagePairDto(
     Guid Id,
     LanguageDto SourceLanguage,
     LanguageDto TargetLanguage,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc)
+{
+    public bool IsPreferred { get; init; }
+}

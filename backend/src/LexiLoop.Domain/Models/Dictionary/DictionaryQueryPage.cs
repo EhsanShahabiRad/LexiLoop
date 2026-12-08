@@ -6,10 +6,12 @@ public sealed class DictionaryQueryPage : BaseEntity
 {
     private DictionaryQueryPage() { }
 
-    public DictionaryQueryPage(Guid operationId, int pageNumber, DateTime createdAtUtc)
+    public DictionaryQueryPage(Guid operationId, int pageNumber, DateTime createdAtUtc, string pageKind = "discovery")
     {
         OperationId = DomainGuard.RequireId(operationId, nameof(operationId));
         if (pageNumber is < 1 or > DictionaryQueryCapacity.MaximumPages) throw new ArgumentOutOfRangeException(nameof(pageNumber));
+        if (pageKind is not ("discovery" or "verb_core")) throw new ArgumentException("Unknown page kind.", nameof(pageKind));
+        PageKind = pageKind;
         PageNumber = pageNumber;
         PageReference = "page_" + pageNumber;
         State = DictionaryQueryPageState.Pending;
@@ -27,8 +29,9 @@ public sealed class DictionaryQueryPage : BaseEntity
         DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));
         if (State is not (DictionaryQueryPageState.Pending or DictionaryQueryPageState.Running)
             || candidateCount < 0 || duplicateCount < 0 || candidateCount + duplicateCount > 4
-            || !exhausted && (candidateCount != 4 || duplicateCount != 0)
-            || candidateCount == 0 && duplicateCount != 0 || nowUtc < CreatedAtUtc)
+            || PageKind == "discovery" && (!exhausted && (candidateCount != 4 || duplicateCount != 0)
+                || candidateCount == 0 && duplicateCount != 0)
+            || PageKind == "verb_core" && !exhausted && candidateCount + duplicateCount == 0 || nowUtc < CreatedAtUtc)
             throw new InvalidOperationException("A validated advancing page is required.");
         if (providerSourceId.HasValue) DomainGuard.RequireId(providerSourceId.Value, nameof(providerSourceId));
         CandidateCount = candidateCount;
@@ -48,6 +51,7 @@ public sealed class DictionaryQueryPage : BaseEntity
 
     public Guid OperationId { get; private set; }
     public int PageNumber { get; private set; }
+    public string PageKind { get; private set; } = "discovery";
     public string PageReference { get; private set; } = string.Empty;
     public DictionaryQueryPageState State { get; private set; }
     public string? Continuation { get; private set; }

@@ -4,6 +4,7 @@ using System.Text.Json;
 using LexiLoop.Application.Dictionary.Ai;
 using LexiLoop.Application.Dictionary.Review;
 using LexiLoop.Domain.Models.Dictionary;
+using LexiLoop.Domain.Models.Languages;
 using LexiLoop.Infrastructure.Dictionary.Ai;
 using LexiLoop.Infrastructure.Persistence;
 using LexiLoop.Infrastructure.Services;
@@ -260,15 +261,15 @@ public sealed class DictionaryCorrectionReviewTemporaryPostgresTests
     {
         await using var f = await Fixture.CreateAsync();
         await f.ExecuteMigration("Down");
-        Assert.Equal(28, await f.TemporaryTableCount());
+        Assert.Equal(29, await f.TemporaryTableCount());
         await f.ExecuteMigration("Up");
-        Assert.Equal(30, await f.TemporaryTableCount());
+        Assert.Equal(31, await f.TemporaryTableCount());
         var (id, obs, target, after) = await f.Capture("sense");
         await f.Service.ExecuteAsync(new(Guid.NewGuid(), id, 1, DictionaryCorrectionReviewAction.Edited, obs,
             Patch: Patch("sense", after, target)));
         var error = await Assert.ThrowsAsync<PostgresException>(() => f.ExecuteMigration("Down"));
         Assert.Equal(PostgresErrorCodes.RaiseException, error.SqlState);
-        Assert.Equal(30, await f.TemporaryTableCount());
+        Assert.Equal(31, await f.TemporaryTableCount());
         await using var check = f.Open();
         Assert.Single(await check.DictionaryCorrectionReviewRevisions.ToArrayAsync());
         Assert.Single(await check.DictionaryCorrectionReviewEvents.ToArrayAsync());
@@ -287,6 +288,34 @@ public sealed class DictionaryCorrectionReviewTemporaryPostgresTests
         Assert.Equal(3, await check.WordForms.CountAsync());
         Assert.Equal(2, await check.WordForms.CountAsync(x => x.FormText == "gegangen"));
         Assert.Equal("sich fortbewegen", (await check.WordSenses.SingleAsync(x => x.Id == target)).DefinitionText);
+    }
+
+    [OriginalReviewTemporaryFact]
+    public async Task SourceCorrectionsInvalidateOnlyDependentDefinitionScopesWithoutReplacingText()
+    {
+        foreach (var kind in new[] { "sense", "translation" })
+        {
+            await using var f = await Fixture.CreateAsync();
+            var (proposal, observation, target, after) = await f.Capture(kind, withDefinitions: true);
+            await using var before = f.Open();
+            var original = await before.WordSenseDefinitions.AsNoTracking().OrderBy(d => d.Id).Select(d => new { d.Id, d.DefinitionText, d.SourceId }).ToArrayAsync();
+            var draft = await f.Service.ExecuteAsync(new(Guid.NewGuid(), proposal, 1, DictionaryCorrectionReviewAction.Edited, observation, Patch: Patch(kind, after, target)));
+            await f.Service.ExecuteAsync(new(Guid.NewGuid(), proposal, 2, DictionaryCorrectionReviewAction.Approved, DraftId: draft.DraftId));
+            await f.Service.ExecuteAsync(new(Guid.NewGuid(), proposal, 3, DictionaryCorrectionReviewAction.Applied, DraftId: draft.DraftId));
+            await using var check = f.Open();
+            Assert.Equal(original, await check.WordSenseDefinitions.AsNoTracking().OrderBy(d => d.Id).Select(d => new { d.Id, d.DefinitionText, d.SourceId }).ToArrayAsync());
+            var ownerId = (await check.DictionaryCorrectionProposals.SingleAsync()).WordLexemeId;
+            var english = (await check.Languages.SingleAsync(l => l.Code == "en")).Id;
+            var french = (await check.Languages.SingleAsync(l => l.Code == "fr")).Id;
+            var states = await check.DictionaryComponentStates.Where(s => s.ComponentType == DictionaryComponentType.SenseDefinitions).ToArrayAsync();
+            Assert.Equal(2, states.Single(s => s.WordLexemeId == ownerId && s.ReferenceLanguageId == english).ContentRevision);
+            Assert.Equal(kind == "sense" ? 2 : 1, states.Single(s => s.WordLexemeId == ownerId && s.ReferenceLanguageId == french).ContentRevision);
+            Assert.Equal(1, states.Single(s => s.WordLexemeId != ownerId).ContentRevision);
+            var lookup = new EfDictionaryLookupService(check, new FakeCurrentUserService());
+            var result = Assert.Single(await lookup.FindAsync(new("gehen", "de", "de", "en", "de-verb-v1", DateTime.UtcNow)));
+            Assert.Null(Assert.Single(result.Lexeme.Senses).ReferenceDefinition);
+            Assert.Equal("needs_review", Assert.Single(result.Lexeme.Senses).ReferenceDefinitionStatus);
+        }
     }
 
     internal sealed class Fixture : IAsyncDisposable
@@ -352,7 +381,7 @@ public sealed class DictionaryCorrectionReviewTemporaryPostgresTests
         }
 
         internal async Task<(Guid Proposal, Guid Observation, Guid Target, object After)> Capture(string kind,
-            bool extraRows = false, bool omitComponents = false, bool unrelatedDuplicateForms = false)
+            bool extraRows = false, bool omitComponents = false, bool unrelatedDuplicateForms = false, bool withDefinitions = false)
         {
             await using var db = Open();
             var de = await db.Languages.SingleAsync(l => l.Code == "de");
@@ -384,6 +413,20 @@ public sealed class DictionaryCorrectionReviewTemporaryPostgresTests
             var related = new Word("laufen", de.Id);
             var relatedLexeme = related.AddLexeme(pos.Id);
             var relatedSense = relatedLexeme.AddSense(de.Id, "sich schnell bewegen");
+            if (withDefinitions)
+            {
+                var french = new Language("fr", "French", "Francais", 3); db.Languages.Add(french);
+                var definitionSource = new DictionarySource("synthetic-approved-definitions", DictionarySourceKind.Manual); db.DictionarySources.Add(definitionSource);
+                sense.AddDefinition(en.Id, "to move from one place to another", definitionSource.Id);
+                sense.AddDefinition(french.Id, "se déplacer", definitionSource.Id);
+                relatedSense.AddDefinition(en.Id, "to move quickly", definitionSource.Id);
+                owner.AddComponentState(DictionaryComponentType.SenseDefinitions, DictionaryComponentCoverageStatus.Complete,
+                    DictionaryComponentReviewStatus.AiReviewed, "reference-definition-v1", sense, en.Id, reviewedRevision: 1);
+                owner.AddComponentState(DictionaryComponentType.SenseDefinitions, DictionaryComponentCoverageStatus.Complete,
+                    DictionaryComponentReviewStatus.AiReviewed, "reference-definition-v1", sense, french.Id, reviewedRevision: 1);
+                relatedLexeme.AddComponentState(DictionaryComponentType.SenseDefinitions, DictionaryComponentCoverageStatus.Complete,
+                    DictionaryComponentReviewStatus.AiReviewed, "reference-definition-v1", relatedSense, en.Id, reviewedRevision: 1);
+            }
             db.Words.Add(related);
             var relation = owner.AddLexicalRelation("synonym", de.Id, "laufen", sense, related, relatedLexeme,
                 relatedSense, LexicalRelationResolutionStatus.Resolved);
@@ -420,8 +463,8 @@ public sealed class DictionaryCorrectionReviewTemporaryPostgresTests
                 "pronunciation" => DictionaryAiPronunciationContract.SchemaVersion,
                 _ => DictionaryAiLexicalRelationsContract.SchemaVersion };
             var current = typeof(EfDictionaryAiRuntimeStore).GetMethod("CurrentCorrectionWork", BindingFlags.Instance | BindingFlags.NonPublic,
-                [typeof(DictionaryCorrectionOperationKind), typeof(string), typeof(WordLexeme), typeof(Guid), typeof(DictionaryAiLexicalIdentity)])!;
-            var work = current.Invoke(Store, [operation, schema, owner, en.Id, null])!;
+                [typeof(DictionaryCorrectionOperationKind), typeof(string), typeof(WordLexeme), typeof(Guid), typeof(DictionaryAiLexicalIdentity), typeof(JsonElement?)])!;
+            var work = current.Invoke(Store, [operation, schema, owner, en.Id, null, null])!;
             var capture = typeof(EfDictionaryAiRuntimeStore).GetMethod("CorrectionBaseAsync", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var snapshot = await (Task<string>)capture.Invoke(Store, [db, work, en.Id, CancellationToken.None])!;
             var proposal = new DictionaryCorrectionProposal(owner.Id, en.Id, operation, snapshot, DateTime.UtcNow);

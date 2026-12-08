@@ -189,7 +189,7 @@ public sealed class OpenAiDictionaryBillingSettlementTests
         {
             await app.Services.GetRequiredService<DictionaryQueryDispatchGate>().InitializeAsync(
                 scope.ServiceProvider.GetRequiredService<LexiLoopDbContext>(),
-                app.Services.GetRequiredService<IDictionaryQueryAllocation>(), default);
+                app.Services.GetRequiredService<IDictionaryQueryAllocation>(), app.Services.GetRequiredService<OpenAiDictionaryCallLimiter>(), default);
             await scope.ServiceProvider.GetRequiredService<IDictionaryResolutionStore>().FindAsync(
                 new("gehen", "de", "de", "en", "de-verb-v1", clock.UtcNow), default);
             await scope.ServiceProvider.GetRequiredService<IDictionaryAiIdentityRuntimeStore>()

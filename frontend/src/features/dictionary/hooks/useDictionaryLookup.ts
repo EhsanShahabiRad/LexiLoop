@@ -1,3 +1,4 @@
+import { useDictionaryDetails } from "./useDictionaryDetails";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { ApiClient } from "../../../api/client";
@@ -17,7 +18,30 @@ export function useDictionaryLookup(pair: UserLanguagePairDto, userId: string, c
   const [history, setHistory] = useState(() => readRecentSearches(localStorage, userId));
   const [historyUnavailable, setHistoryUnavailable] = useState(false);
   const sequence = useRef(0);
-  useEffect(() => () => { sequence.current++; }, []);
+  const details = useDictionaryDetails(client, sequence, setLookupResult);
+  const viewId = useRef(crypto.randomUUID());
+  const snapshot = useRef<DictionaryResolutionResultDto | null>(null);
+  if (hasLookupAttempted && lookupResult) snapshot.current = lookupResult;
+  const onPop = useRef(() => {});
+  function showHome() {
+    sequence.current++; details.resetDetails();
+    setLookupResult(null); setHasLookupAttempted(false); setLookupText("");
+  }
+  onPop.current = () => {
+    if (window.history.state?.lexiloopDictionaryView === viewId.current && snapshot.current) {
+      setLookupResult(snapshot.current); setLookupText(snapshot.current.queryText);
+      setQueryLanguage(snapshot.current.queryLanguage); setHasLookupAttempted(true);
+    } else showHome();
+  };
+  useEffect(() => {
+    const pop = () => onPop.current();
+    window.addEventListener("popstate", pop);
+    return () => { sequence.current++; window.removeEventListener("popstate", pop); };
+  }, []);
+  function backToHome() {
+    if (window.history.state?.lexiloopDictionaryView === viewId.current) window.history.back();
+    else showHome();
+  }
 
   function updateHistory(next: RecentDictionarySearch[]) {
     setHistory(next);
@@ -30,17 +54,27 @@ export function useDictionaryLookup(pair: UserLanguagePairDto, userId: string, c
   async function search(text = lookupText, language = queryLanguage) {
     const normalized = normalizeSearchText(text);
     const invalid = !normalized || normalized.length > 256 || /[\u0000-\u001f\u007f-\u009f]/u.test(normalized);
+    if (window.history.state?.lexiloopDictionaryView !== viewId.current)
+      window.history.pushState({ ...window.history.state, lexiloopDictionaryView: viewId.current }, "");
+    snapshot.current = null;
     const ticket = ++sequence.current;
+    details.resetDetails();
     setLookupText(normalized);
     setQueryLanguage(language);
     setHasLookupAttempted(true);
     setLookupResult(null);
     const result = await state.run(async () => {
       if (invalid) throw new Error(t("workspace.invalidSearch"));
-      try { return await client.resolveDictionary({
+      try {
+        const response = await client.resolveDictionary({
       text: normalized, queryLanguage: language,
       learningLanguage: pair.sourceLanguage.code, referenceLanguage: pair.targetLanguage.code,
-      }); } catch (error) {
+      });
+        if (response.status === "invalid_input") throw new Error(t("workspace.invalidSearch"));
+        if (response.status === "unavailable" || response.status === "resolved" && response.matches.length === 0)
+          throw new Error(t("workspace.searchUnavailable"));
+        return response;
+      } catch (error) {
         if (error instanceof ApiError && error.status === 503) throw new Error(t("workspace.searchUnavailable"));
         if (error instanceof ApiError && error.status === 400) throw new Error(t("workspace.invalidSearch"));
         throw error;
@@ -59,10 +93,11 @@ export function useDictionaryLookup(pair: UserLanguagePairDto, userId: string, c
   }
 
   return {
-    ...state, lookupText, setLookupText, queryLanguage, setQueryLanguage, lookupResult,
-    hasLookupAttempted, historyUnavailable,
+    ...state, ...details, lookupText, setLookupText, queryLanguage, setQueryLanguage, lookupResult,
+    hasLookupAttempted, historyUnavailable, backToHome,
     recentSearches: history.filter(item => item.sourceLanguageCode === pair.sourceLanguage.code
       && item.targetLanguageCode === pair.targetLanguage.code),
+    searchWord: (text: string, language: string) => search(text, language),
     lookupDictionary: (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); return search(); },
     lookupRecentSearch: (item: RecentDictionarySearch) => search(item.text, item.queryLanguage),
     removeRecentSearch: (item: RecentDictionarySearch) => updateHistory(history.filter(other => !sameSearch(other, item))),

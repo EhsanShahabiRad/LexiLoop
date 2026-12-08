@@ -333,7 +333,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_dictionary_component_states_reviewed_revision_valid", "\"reviewed_revision\" IS NULL OR (\"reviewed_revision\" > 0 AND \"reviewed_revision\" <= \"content_revision\")");
 
-                            t.HasCheckConstraint("CK_dictionary_component_states_valid_scope", "((\"component_type\" IN ('sense_inventory', 'grammar_morphology', 'pronunciations') AND \"word_sense_id\" IS NULL AND \"reference_language_id\" IS NULL) OR (\"component_type\" IN ('translations', 'examples') AND \"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NOT NULL) OR (\"component_type\" = 'lexical_relations' AND \"reference_language_id\" IS NULL))");
+                            t.HasCheckConstraint("CK_dictionary_component_states_valid_scope", "((\"component_type\" IN ('sense_inventory', 'grammar_morphology', 'pronunciations') AND \"word_sense_id\" IS NULL AND \"reference_language_id\" IS NULL) OR (\"component_type\" IN ('translations', 'sense_details', 'sense_definitions', 'examples') AND \"word_sense_id\" IS NOT NULL AND \"reference_language_id\" IS NOT NULL) OR (\"component_type\" = 'lexical_relations' AND \"reference_language_id\" IS NULL))");
                         });
                 });
 
@@ -994,6 +994,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("purpose");
 
+                    b.Property<string>("RequestKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("request_key");
+
                     b.Property<string>("SchemaVersion")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1016,6 +1021,10 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("WordLexemeId")
                         .HasColumnType("uuid")
                         .HasColumnName("word_lexeme_id");
+
+                    b.Property<Guid?>("WordSenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_sense_id");
 
                     b.Property<Guid?>("WorkItemId")
                         .HasColumnType("uuid")
@@ -1041,13 +1050,16 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UX_dqj_core")
                         .HasFilter("purpose='core'");
 
-                    b.HasIndex("OperationId", "WordLexemeId", "Purpose", "Stage")
-                        .IsUnique()
-                        .HasDatabaseName("UX_dqj_owner_stage")
-                        .HasFilter("purpose IN ('assessment','optional')");
-
                     b.HasIndex("State", "NotBeforeUtc", "CreatedAtUtc", "Id")
                         .HasDatabaseName("IX_dqj_queue");
+
+                    b.HasIndex("OperationId", "WordLexemeId", "Purpose", "Stage", "WordSenseId", "RequestKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_dqj_owner_stage")
+                        .HasFilter("purpose IN ('assessment','optional')")
+                        .HasAnnotation("LexiLoop:IndexExpression", "COALESCE(word_sense_id, '00000000-0000-0000-0000-000000000000'::uuid)");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("OperationId", "WordLexemeId", "Purpose", "Stage", "WordSenseId", "RequestKey"), false);
 
                     b.ToTable("dictionary_query_jobs", null, t =>
                         {
@@ -1057,9 +1069,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_dqj_reason", "(last_failure_code IS NULL OR last_failure_code IN ('invalid_input', 'unsupported_profile', 'unsupported_identity', 'ambiguous_canonical_identity', 'invalid_candidate', 'invalid_references', 'invalid_provider_json', 'provider_refusal', 'provider_unavailable', 'provider_suspended', 'persistence_unavailable', 'context_limit', 'context_changed', 'not_query_bound', 'work_not_owned', 'lease_expired', 'candidate_limit', 'page_limit', 'queue_capacity', 'retention_capacity', 'rate_limit', 'deadline_exceeded', 'cancelled', 'no_supported_result', 'correction_required', 'pending_review', 'chain_budget_limit', 'job_cost_limit', 'run_cost_limit', 'usage_mismatch', 'unknown_billing', 'non_advancing_page', 'cursor_invalid', 'allocation_inactive'))");
 
+                            t.HasCheckConstraint("CK_dqj_request_key", "(char_length(request_key) BETWEEN 1 AND 128 AND octet_length(request_key) = char_length(request_key) AND (request_key IN ('owner', 'details', 'classification', 'principal_parts', 'sense_valency') OR request_key ~ '^active_slot:[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+$'))");
+
                             t.HasCheckConstraint("CK_dqj_schema", "(char_length(schema_version) BETWEEN 1 AND 64 AND octet_length(schema_version) = char_length(schema_version))");
 
-                            t.HasCheckConstraint("CK_dqj_shape", "((purpose = 'discovery' AND page_id IS NOT NULL AND candidate_id IS NULL AND word_lexeme_id IS NULL AND stage = 'query_resolution') OR (purpose = 'core' AND candidate_id IS NOT NULL AND page_id IS NULL AND stage IN ('sense_inventory', 'translation_completion') AND (stage <> 'translation_completion' OR word_lexeme_id IS NOT NULL)) OR (purpose = 'assessment' AND page_id IS NULL AND word_lexeme_id IS NOT NULL AND stage = 'sense_inventory') OR (purpose = 'optional' AND page_id IS NULL AND word_lexeme_id IS NOT NULL AND stage IN ('grammar_morphology', 'lexical_relations', 'pronunciation')))");
+                            t.HasCheckConstraint("CK_dqj_shape", "((purpose = 'discovery' AND page_id IS NOT NULL AND candidate_id IS NULL AND word_lexeme_id IS NULL AND word_sense_id IS NULL AND request_key = 'owner' AND stage = 'query_resolution') OR (purpose = 'core' AND candidate_id IS NOT NULL AND page_id IS NULL AND word_sense_id IS NULL AND request_key = 'owner' AND stage IN ('sense_inventory', 'translation_completion') AND (stage <> 'translation_completion' OR word_lexeme_id IS NOT NULL)) OR (purpose = 'assessment' AND page_id IS NULL AND word_lexeme_id IS NOT NULL AND word_sense_id IS NULL AND request_key = 'owner' AND stage = 'sense_inventory') OR (purpose = 'optional' AND page_id IS NULL AND word_lexeme_id IS NOT NULL AND ((word_sense_id IS NULL AND request_key = 'owner' AND stage IN ('grammar_morphology', 'lexical_relations', 'pronunciation')) OR (stage = 'lexical_relations' AND schema_version IN ('lexiloop-ai-sense-details-v1', 'lexiloop-ai-sense-details-v2', 'lexiloop-ai-sense-details-v3') AND word_sense_id IS NOT NULL AND request_key = 'details') OR (stage = 'grammar_morphology' AND schema_version = 'lexiloop-ai-verb-grammar-section-v1' AND ((word_sense_id IS NULL AND (request_key IN ('classification', 'principal_parts') OR request_key ~ '^active_slot:[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+:[a-z0-9_]+$')) OR (word_sense_id IS NOT NULL AND request_key = 'sense_valency'))))))");
 
                             t.HasCheckConstraint("CK_dqj_state", "state IN ('pending', 'in_progress', 'waiting_external', 'completed', 'failed', 'cancelled') AND (state <> 'in_progress' OR (work_item_id IS NOT NULL AND context_json IS NOT NULL AND started_at_utc IS NOT NULL AND deadline_at_utc IS NOT NULL))");
 
@@ -1208,7 +1222,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.ToTable("dictionary_query_operations", null, t =>
                         {
-                            t.HasCheckConstraint("CK_dqo_bounds", "((limits_version = 'lexiloop-ai-query-operation-limits-v3' AND next_page_number BETWEEN 1 AND 5) OR (limits_version IN ('lexiloop-ai-query-operation-limits-v3-r2', 'lexiloop-ai-query-operation-limits-v3-r3', 'lexiloop-ai-query-operation-limits-v3-r4') AND next_page_number BETWEEN 1 AND 17)) AND result_revision >= 0 AND last_result_ordinal BETWEEN 0 AND 4096");
+                            t.HasCheckConstraint("CK_dqo_bounds", "((limits_version = 'lexiloop-ai-query-operation-limits-v3' AND next_page_number BETWEEN 1 AND 5) OR (limits_version IN ('lexiloop-ai-query-operation-limits-v3-r2', 'lexiloop-ai-query-operation-limits-v3-r3', 'lexiloop-ai-query-operation-limits-v3-r4', 'lexiloop-ai-query-operation-limits-v3-r5') AND next_page_number BETWEEN 1 AND 17)) AND result_revision >= 0 AND last_result_ordinal BETWEEN 0 AND 4096");
 
                             t.HasCheckConstraint("CK_dqo_context", "jsonb_typeof(context_json) = 'object' AND octet_length(context_json::text) <= 131072");
 
@@ -1216,7 +1230,7 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_dqo_languages", "learning_language_id <> reference_language_id AND query_language_id IN (learning_language_id, reference_language_id)");
 
-                            t.HasCheckConstraint("CK_dqo_optional", "((optional_requested_at_utc IS NULL AND optional_deadline_at_utc IS NULL AND optional_completed_at_utc IS NULL) OR (optional_requested_at_utc IS NOT NULL AND optional_deadline_at_utc IS NOT NULL AND created_at_utc <= optional_requested_at_utc AND optional_requested_at_utc < expires_at_utc AND optional_deadline_at_utc = LEAST(optional_requested_at_utc + CASE WHEN limits_version = 'lexiloop-ai-query-operation-limits-v3-r4' THEN interval '2400 seconds' WHEN limits_version = 'lexiloop-ai-query-operation-limits-v3-r3' THEN interval '600 seconds' ELSE interval '180 seconds' END, expires_at_utc) AND (optional_completed_at_utc IS NULL OR (optional_completed_at_utc >= optional_requested_at_utc AND optional_completed_at_utc <= optional_deadline_at_utc))))");
+                            t.HasCheckConstraint("CK_dqo_optional", "((optional_requested_at_utc IS NULL AND optional_deadline_at_utc IS NULL AND optional_completed_at_utc IS NULL) OR (optional_requested_at_utc IS NOT NULL AND optional_deadline_at_utc IS NOT NULL AND created_at_utc <= optional_requested_at_utc AND optional_requested_at_utc < expires_at_utc AND optional_deadline_at_utc = LEAST(optional_requested_at_utc + CASE WHEN limits_version IN ('lexiloop-ai-query-operation-limits-v3-r4', 'lexiloop-ai-query-operation-limits-v3-r5') THEN interval '2400 seconds' WHEN limits_version = 'lexiloop-ai-query-operation-limits-v3-r3' THEN interval '600 seconds' ELSE interval '180 seconds' END, expires_at_utc) AND (optional_completed_at_utc IS NULL OR (optional_completed_at_utc >= optional_requested_at_utc AND optional_completed_at_utc <= optional_deadline_at_utc))))");
 
                             t.HasCheckConstraint("CK_dqo_reason", "(last_failure_code IS NULL OR last_failure_code IN ('invalid_input', 'unsupported_profile', 'unsupported_identity', 'ambiguous_canonical_identity', 'invalid_candidate', 'invalid_references', 'invalid_provider_json', 'provider_refusal', 'provider_unavailable', 'provider_suspended', 'persistence_unavailable', 'context_limit', 'context_changed', 'not_query_bound', 'work_not_owned', 'lease_expired', 'candidate_limit', 'page_limit', 'queue_capacity', 'retention_capacity', 'rate_limit', 'deadline_exceeded', 'cancelled', 'no_supported_result', 'correction_required', 'pending_review', 'chain_budget_limit', 'job_cost_limit', 'run_cost_limit', 'usage_mismatch', 'unknown_billing', 'non_advancing_page', 'cursor_invalid', 'allocation_inactive'))");
 
@@ -1226,9 +1240,9 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_dqo_terminal", "((execution_state IN ('closed', 'suspended') AND closed_at_utc IS NOT NULL) OR (execution_state IN ('queued', 'running') AND closed_at_utc IS NULL))");
 
-                            t.HasCheckConstraint("CK_dqo_times", "requested_at_utc <= created_at_utc AND created_at_utc <= updated_at_utc AND expires_at_utc = requested_at_utc + CASE WHEN limits_version = 'lexiloop-ai-query-operation-limits-v3-r4' THEN interval '4800 seconds' ELSE interval '900 seconds' END AND (first_usable_at_utc IS NULL OR (first_usable_at_utc >= created_at_utc AND first_usable_at_utc <= expires_at_utc)) AND (discovery_completed_at_utc IS NULL OR (discovery_completed_at_utc >= created_at_utc AND discovery_completed_at_utc <= expires_at_utc)) AND (core_completed_at_utc IS NULL OR (core_completed_at_utc >= created_at_utc AND core_completed_at_utc <= expires_at_utc)) AND (closed_at_utc IS NULL OR (closed_at_utc >= created_at_utc AND closed_at_utc <= updated_at_utc))");
+                            t.HasCheckConstraint("CK_dqo_times", "requested_at_utc <= created_at_utc AND created_at_utc <= updated_at_utc AND expires_at_utc = requested_at_utc + CASE WHEN limits_version IN ('lexiloop-ai-query-operation-limits-v3-r4', 'lexiloop-ai-query-operation-limits-v3-r5') THEN interval '4800 seconds' ELSE interval '900 seconds' END AND (first_usable_at_utc IS NULL OR (first_usable_at_utc >= created_at_utc AND first_usable_at_utc <= expires_at_utc)) AND (discovery_completed_at_utc IS NULL OR (discovery_completed_at_utc >= created_at_utc AND discovery_completed_at_utc <= expires_at_utc)) AND (core_completed_at_utc IS NULL OR (core_completed_at_utc >= created_at_utc AND core_completed_at_utc <= expires_at_utc)) AND (closed_at_utc IS NULL OR (closed_at_utc >= created_at_utc AND closed_at_utc <= updated_at_utc))");
 
-                            t.HasCheckConstraint("CK_dqo_versions", "profile_version = 'de-verb-v1' AND contract_version = 'lexiloop-query-operation-v3' AND limits_version IN ('lexiloop-ai-query-operation-limits-v3', 'lexiloop-ai-query-operation-limits-v3-r2', 'lexiloop-ai-query-operation-limits-v3-r3', 'lexiloop-ai-query-operation-limits-v3-r4')");
+                            t.HasCheckConstraint("CK_dqo_versions", "profile_version = 'de-verb-v1' AND contract_version = 'lexiloop-query-operation-v3' AND limits_version IN ('lexiloop-ai-query-operation-limits-v3', 'lexiloop-ai-query-operation-limits-v3-r2', 'lexiloop-ai-query-operation-limits-v3-r3', 'lexiloop-ai-query-operation-limits-v3-r4', 'lexiloop-ai-query-operation-limits-v3-r5')");
                         });
                 });
 
@@ -1266,6 +1280,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("operation_id");
 
+                    b.Property<string>("PageKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("page_kind");
+
                     b.Property<int>("PageNumber")
                         .HasColumnType("integer")
                         .HasColumnName("page_number");
@@ -1295,9 +1314,11 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.ToTable("dictionary_query_pages", null, t =>
                         {
-                            t.HasCheckConstraint("CK_dqp_commit", "((state = 'committed' AND committed_at_utc IS NOT NULL AND committed_at_utc >= created_at_utc AND continuation IS NOT NULL AND continuation IN ('more', 'exhausted') AND (candidate_count > 0 OR continuation = 'exhausted')) OR (state <> 'committed' AND committed_at_utc IS NULL AND continuation IS NULL))");
+                            t.HasCheckConstraint("CK_dqp_commit", "((state = 'committed' AND committed_at_utc IS NOT NULL AND committed_at_utc >= created_at_utc AND continuation IS NOT NULL AND continuation IN ('more', 'exhausted') AND (candidate_count > 0 OR (page_kind = 'verb_core' AND duplicate_count > 0) OR continuation = 'exhausted')) OR (state <> 'committed' AND committed_at_utc IS NULL AND continuation IS NULL))");
 
-                            t.HasCheckConstraint("CK_dqp_count", "candidate_count >= 0 AND duplicate_count >= 0 AND candidate_count + duplicate_count <= 4 AND (state <> 'committed' OR ((continuation = 'more' AND candidate_count = 4 AND duplicate_count = 0) OR (continuation = 'exhausted' AND (candidate_count > 0 OR duplicate_count = 0))))");
+                            t.HasCheckConstraint("CK_dqp_count", "candidate_count >= 0 AND duplicate_count >= 0 AND candidate_count + duplicate_count <= 4 AND (state <> 'committed' OR (page_kind = 'discovery' AND ((continuation = 'more' AND candidate_count = 4 AND duplicate_count = 0) OR (continuation = 'exhausted' AND (candidate_count > 0 OR duplicate_count = 0)))) OR (page_kind = 'verb_core' AND ((continuation = 'more' AND candidate_count + duplicate_count > 0) OR continuation = 'exhausted')))");
+
+                            t.HasCheckConstraint("CK_dqp_kind", "page_kind IN ('discovery', 'verb_core')");
 
                             t.HasCheckConstraint("CK_dqp_page", "page_number BETWEEN 1 AND 16 AND page_reference = 'page_' || page_number::text");
 
@@ -1813,6 +1834,14 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("normalized_translation_text");
 
+                    b.Property<Guid?>("ReferenceDefinitionSourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reference_definition_source_id");
+
+                    b.Property<string>("ReferenceDefinitionText")
+                        .HasColumnType("text")
+                        .HasColumnName("reference_definition_text");
+
                     b.Property<string>("RegisterLabel")
                         .HasColumnType("text")
                         .HasColumnName("register_label");
@@ -1857,6 +1886,9 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ReferenceDefinitionSourceId")
+                        .HasDatabaseName("IX_sense_translations_reference_definition_source_id");
+
                     b.HasIndex("TargetWordId");
 
                     b.HasIndex("TargetWordLexemeId");
@@ -1866,7 +1898,10 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.HasIndex("SenseId", "TargetLanguageId", "NormalizedTranslationText")
                         .IsUnique();
 
-                    b.ToTable("sense_translations", (string)null);
+                    b.ToTable("sense_translations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_sense_translations_reference_definition", "((reference_definition_text IS NULL AND reference_definition_source_id IS NULL) OR (reference_definition_text IS NOT NULL AND reference_definition_source_id IS NOT NULL AND reference_definition_text = btrim(reference_definition_text) AND char_length(reference_definition_text) BETWEEN 1 AND 512))");
+                        });
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.Word", b =>
@@ -2219,12 +2254,75 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasAlternateKey("WordLexemeId", "Id")
+                        .HasName("AK_word_senses_owner_id");
+
                     b.HasIndex("SenseKey")
                         .IsUnique();
 
                     b.HasIndex("WordLexemeId", "DisplayOrder");
 
                     b.ToTable("word_senses", (string)null);
+                });
+
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordSenseDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<string>("DefinitionText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("definition_text");
+
+                    b.Property<Guid>("LanguageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("language_id");
+
+                    b.Property<string>("NormalizedDefinitionText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("normalized_definition_text");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("source_url");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at_utc");
+
+                    b.Property<Guid>("WordSenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("word_sense_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LanguageId")
+                        .HasDatabaseName("IX_word_sense_definitions_language");
+
+                    b.HasIndex("SourceId")
+                        .HasDatabaseName("IX_word_sense_definitions_source");
+
+                    b.HasIndex("WordSenseId", "LanguageId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_word_sense_definitions_scope");
+
+                    b.ToTable("word_sense_definitions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_word_sense_definitions_normalized", "normalized_definition_text = btrim(normalized_definition_text) AND char_length(normalized_definition_text) BETWEEN 1 AND 512");
+
+                            t.HasCheckConstraint("CK_word_sense_definitions_text", "definition_text = btrim(definition_text) AND char_length(definition_text) BETWEEN 1 AND 512");
+                        });
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Languages.Language", b =>
@@ -2693,6 +2791,13 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("OperationId", "Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_dq_jobs_2");
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", null)
+                        .WithMany()
+                        .HasForeignKey("WordLexemeId", "WordSenseId")
+                        .HasPrincipalKey("WordLexemeId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_dq_jobs_sense_owner");
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.DictionaryQueryOperation", b =>
@@ -2860,6 +2965,12 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.SenseTranslation", b =>
                 {
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
+                        .WithMany()
+                        .HasForeignKey("ReferenceDefinitionSourceId")
+                        .HasConstraintName("FK_sense_translations_reference_definition_source")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", "Sense")
                         .WithMany("Translations")
                         .HasForeignKey("SenseId")
@@ -2973,6 +3084,31 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.Navigation("WordLexeme");
                 });
 
+            modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordSenseDefinition", b =>
+                {
+                    b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
+                        .WithMany()
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_word_sense_definitions_language");
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.DictionarySource", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_word_sense_definitions_source");
+
+                    b.HasOne("LexiLoop.Domain.Models.Dictionary.WordSense", "Sense")
+                        .WithMany("Definitions")
+                        .HasForeignKey("WordSenseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_word_sense_definitions_sense");
+
+                    b.Navigation("Sense");
+                });
+
             modelBuilder.Entity("LexiLoop.Domain.Models.Languages.UserLanguagePair", b =>
                 {
                     b.HasOne("LexiLoop.Domain.Models.Languages.Language", null)
@@ -3058,6 +3194,8 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Dictionary.WordSense", b =>
                 {
+                    b.Navigation("Definitions");
+
                     b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618

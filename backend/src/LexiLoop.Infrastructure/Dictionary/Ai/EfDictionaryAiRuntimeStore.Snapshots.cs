@@ -60,6 +60,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
 
     private static Task<WordLexeme?> GraphAsync(LexiLoopDbContext db, Guid id, CancellationToken token) =>
         db.WordLexemes.Include(item => item.Word).Include(item => item.Senses).ThenInclude(sense => sense.Translations)
+            .Include(item => item.Senses).ThenInclude(sense => sense.Definitions)
             .Include(item => item.Forms).Include(item => item.GrammarProfiles).Include(item => item.Pronunciations)
             .Include(item => item.LexicalRelations).Include(item => item.ComponentStates).AsSplitQuery()
             .SingleOrDefaultAsync(item => item.Id == id, token);

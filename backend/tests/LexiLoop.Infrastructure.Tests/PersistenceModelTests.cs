@@ -13,7 +13,7 @@ namespace LexiLoop.Infrastructure.Tests;
 public sealed class PersistenceModelTests
 {
     [Fact]
-    public void DbContext_MapsExactlyTheThirtyDbmlTables()
+    public void DbContext_MapsExactlyTheThirtyOneDbmlTables()
     {
         using var dbContext = CreateDbContext();
         var mappedTables = dbContext.Model.GetEntityTypes()
@@ -32,6 +32,7 @@ public sealed class PersistenceModelTests
             "words",
             "word_lexemes",
             "word_senses",
+            "word_sense_definitions",
             "sense_translations",
             "word_forms",
             "word_grammar_profiles",
@@ -145,7 +146,7 @@ public sealed class PersistenceModelTests
     {
         using var dbContext = CreateDbContext();
 
-        Assert.Equal(89, dbContext.Model.GetEntityTypes().Sum(entityType =>
+        Assert.Equal(94, dbContext.Model.GetEntityTypes().Sum(entityType =>
             entityType.GetIndexes().Count() + entityType.GetKeys().Count(key => !key.IsPrimaryKey())));
 
         AssertUniqueIndex<User>(dbContext, nameof(User.FirebaseUid));
@@ -233,11 +234,11 @@ public sealed class PersistenceModelTests
     }
 
     [Fact]
-    public void DbContext_MapsAllSeventyFourDbmlRelationships()
+    public void DbContext_MapsAllEightyDbmlRelationships()
     {
         using var dbContext = CreateDbContext();
 
-        Assert.Equal(79, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetForeignKeys().Count()));
+        Assert.Equal(84, dbContext.Model.GetEntityTypes().Sum(entityType => entityType.GetForeignKeys().Count()));
     }
 
     [Fact]

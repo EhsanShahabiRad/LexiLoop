@@ -201,7 +201,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryAiIdentityRu
 
     private async Task<IReadOnlyList<(DictionaryAiIdentityCandidate Candidate, Guid Owner)>> CommitIdentitiesAsync(
         LexiLoopDbContext db, DictionaryAiIdentityQueryResult result,
-        DictionaryAiStageWork work, Guid learning, Guid reference, Guid source, CancellationToken token)
+        DictionaryAiStageWork work, Guid learning, Guid reference, Guid source, CancellationToken token, bool addInferredForm = true)
     {
         var mappings = new List<(DictionaryAiIdentityCandidate, Guid)>();
         foreach (var candidate in result.Data!.Candidates)
@@ -249,7 +249,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryAiIdentityRu
             }
             if (await CoverageConflictAsync(db, owner.Id, null, clock.UtcNow, token))
                 throw new DictionaryAiProviderException("work_not_owned");
-            if (candidate.MatchType == "inflected_form" && work.Scope.QueryLanguage == "de"
+            if (addInferredForm && candidate.MatchType == "inflected_form" && work.Scope.QueryLanguage == "de"
                 && !work.Scope.QueryText.Any(char.IsWhiteSpace)
                 && !owner.Forms.Any(item => item.SearchText == Word.NormalizeSearch(work.Scope.QueryText)))
                 db.WordForms.Add(owner.AddForm("inflected", work.Scope.QueryText, sourceId: source));

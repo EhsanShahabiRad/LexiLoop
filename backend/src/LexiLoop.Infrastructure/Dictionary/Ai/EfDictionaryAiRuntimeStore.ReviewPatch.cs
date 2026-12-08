@@ -277,7 +277,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
             if (owner.ComponentStates.Any(s => s.ComponentType == type && s.WordSenseId == sense
                 && s.ReferenceLanguageId == reference)) return;
             db.DictionaryComponentStates.Add(owner.AddComponentState(type, DictionaryComponentCoverageStatus.Partial,
-                DictionaryComponentReviewStatus.Unreviewed, "de-verb-v1",
+                DictionaryComponentReviewStatus.Unreviewed, type == DictionaryComponentType.SenseDefinitions ? "reference-definition-v1" : "de-verb-v1",
                 sense.HasValue ? owner.Senses.Single(s => s.Id == sense) : null, reference));
         }
         foreach (var item in patch)
@@ -287,10 +287,14 @@ public sealed partial class EfDictionaryAiRuntimeStore
                     Ensure(DictionaryComponentType.SenseInventory);
                     Ensure(DictionaryComponentType.GrammarMorphology);
                     Ensure(DictionaryComponentType.LexicalRelations, item.TargetId);
+                    foreach (var definition in owner.Senses.Single(s => s.Id == item.TargetId).Definitions)
+                        Ensure(DictionaryComponentType.SenseDefinitions, item.TargetId, definition.LanguageId);
                     break;
                 case "translation":
                     var translation = owner.Senses.SelectMany(s => s.Translations).Single(t => t.Id == item.TargetId);
                     Ensure(DictionaryComponentType.Translations, translation.SenseId, translation.TargetLanguageId);
+                    if (owner.Senses.Single(s => s.Id == translation.SenseId).Definitions.Any(d => d.LanguageId == translation.TargetLanguageId))
+                        Ensure(DictionaryComponentType.SenseDefinitions, translation.SenseId, translation.TargetLanguageId);
                     break;
                 case "form":
                 case "grammar":
@@ -318,7 +322,11 @@ public sealed partial class EfDictionaryAiRuntimeStore
             var dependent = patch.Any(i => i.Kind == "sense"
                     && state.ComponentType is DictionaryComponentType.GrammarMorphology or DictionaryComponentType.LexicalRelations
                 || i.Kind is "form" or "grammar" && state.ComponentType == DictionaryComponentType.Pronunciations);
-            if (direct || dependent) state.InvalidateAfterReviewedChange(direct, now);
+            var definitionDependent = state.ComponentType == DictionaryComponentType.SenseDefinitions && patch.Any(i =>
+                i.Kind == "sense" && state.WordSenseId == i.TargetId || i.Kind == "translation"
+                    && owner.Senses.SelectMany(s => s.Translations).Any(t => t.Id == i.TargetId
+                        && t.SenseId == state.WordSenseId && t.TargetLanguageId == state.ReferenceLanguageId));
+            if (direct || dependent || definitionDependent) state.InvalidateAfterReviewedChange(direct, now);
         }
     }
 }

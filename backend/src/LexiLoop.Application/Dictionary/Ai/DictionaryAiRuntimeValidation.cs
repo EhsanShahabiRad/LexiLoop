@@ -26,6 +26,15 @@ public static class DictionaryAiRuntimeValidation
 
     public static void Validate(DictionaryAiStageWork work, object result)
     {
+        if (work.Request is DictionaryVerbCoreV2Request or DictionarySenseDetailsV2Request or DictionaryVerbResolutionRequest or DictionaryVerbCoreRequest or DictionarySenseDetailsRequest or DictionaryVerbGrammarSectionRequest)
+        {
+            DictionaryLazyContract.ValidateResult(work.Request, result);
+            using var lazy = System.Text.Json.JsonSerializer.SerializeToDocument(result, result.GetType(),
+                new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web));
+            RequireCompleted(lazy.RootElement.GetProperty("status").GetString()!,
+                lazy.RootElement.GetProperty("correctionProposals").GetArrayLength());
+            return;
+        }
         var status = string.Empty;
         var corrections = 0;
         if (work.Request is DictionaryAiIdentityQueryRequest identityQuery && result is DictionaryAiIdentityQueryResult identityResult)

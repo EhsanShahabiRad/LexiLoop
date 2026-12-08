@@ -19,7 +19,7 @@ function App({ user, onSignOut, client = api }: {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<FeatureTab>("dictionary");
   const status = useAsyncStatus();
-  const pairs = useLanguagePairs({ run: status.run, setMessage: status.setMessage, client });
+  const pairs = useLanguagePairs({ run: status.run, client });
   useEffect(() => { void pairs.bootstrap(); }, [pairs.bootstrap]);
   return <div className="app-frame">
     <TopNavbar languages={pairs.languages} selectedPair={pairs.selectedPair}

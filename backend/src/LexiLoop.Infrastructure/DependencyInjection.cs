@@ -69,6 +69,7 @@ public static class DependencyInjection
         services.AddScoped<IDictionaryAiResolutionFallback>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddScoped<IDictionaryAiEnrichmentService>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddScoped<IDictionaryQueryOperations>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
+        services.AddScoped<IDictionaryDetailsService>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddScoped<IDictionaryQueryProcessor>(provider => provider.GetRequiredService<DictionaryAiCoordinator>());
         services.AddScoped<CurrentUserContext>();
         services.AddScoped<ICurrentUserService>(provider => provider.GetRequiredService<CurrentUserContext>());

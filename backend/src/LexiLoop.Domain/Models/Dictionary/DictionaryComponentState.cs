@@ -95,6 +95,8 @@ public partial class DictionaryComponentState : BaseEntity
                 or DictionaryComponentType.GrammarMorphology
                 or DictionaryComponentType.Pronunciations => !hasSense && !hasReferenceLanguage,
             DictionaryComponentType.Translations
+                or DictionaryComponentType.SenseDefinitions
+                or DictionaryComponentType.SenseDetails
                 or DictionaryComponentType.Examples => hasSense && hasReferenceLanguage,
             DictionaryComponentType.LexicalRelations => !hasReferenceLanguage,
             _ => false

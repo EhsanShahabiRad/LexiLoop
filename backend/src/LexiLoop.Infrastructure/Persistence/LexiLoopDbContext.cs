@@ -26,6 +26,8 @@ public class LexiLoopDbContext(DbContextOptions<LexiLoopDbContext> options) : Db
 
     public DbSet<WordSense> WordSenses => Set<WordSense>();
 
+    public DbSet<WordSenseDefinition> WordSenseDefinitions => Set<WordSenseDefinition>();
+
     public DbSet<SenseTranslation> SenseTranslations => Set<SenseTranslation>();
 
     public DbSet<WordForm> WordForms => Set<WordForm>();

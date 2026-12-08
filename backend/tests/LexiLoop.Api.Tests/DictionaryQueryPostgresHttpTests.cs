@@ -69,7 +69,7 @@ public sealed class DictionaryQueryPostgresHttpTests
         {
             Assert.False(await app.Services.GetRequiredService<DictionaryQueryDispatchGate>().InitializeAsync(
                 warm.ServiceProvider.GetRequiredService<LexiLoopDbContext>(),
-                app.Services.GetRequiredService<IDictionaryQueryAllocation>(), default));
+                app.Services.GetRequiredService<IDictionaryQueryAllocation>(), app.Services.GetRequiredService<OpenAiDictionaryCallLimiter>(), default));
             await warm.ServiceProvider.GetRequiredService<IDictionaryResolutionStore>().FindAsync(
                 new("gehen", "de", "de", "en", "de-verb-v1", clock.UtcNow), default);
             await warm.ServiceProvider.GetRequiredService<IDictionaryAiIdentityRuntimeStore>().DiscoverIdentityAsync(

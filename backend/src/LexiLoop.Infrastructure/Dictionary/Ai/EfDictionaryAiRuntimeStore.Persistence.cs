@@ -266,19 +266,12 @@ public sealed partial class EfDictionaryAiRuntimeStore
     }
 
     private async Task<bool> AddGrammarAsync(LexiLoopDbContext db, WordLexeme lexeme,
-        DictionaryAiGrammarResult response, Guid source, CancellationToken token)
+        DictionaryAiGrammarResult response, Guid source, CancellationToken token, bool completeUnknown = false)
     {
         var changed = false;
-        foreach (var form in response.Data!.AtomicForms)
+        foreach (var form in response.Data!.AtomicForms.Concat(DictionaryVerbPrincipalForms.From(response.Data.Additions,lexeme.Word.Text)))
         {
-            if (lexeme.Forms.Any(item => item.NormalizedFormText == Word.Normalize(form.FormText) && item.FormType == form.FormType
-                && item.Mood == form.Mood && item.Tense == form.Tense && item.GrammaticalPerson == form.Person && item.GrammaticalNumber == form.Number))
-            {
-                continue;
-            }
-
-            db.WordForms.Add(lexeme.AddForm(form.FormType, form.FormText, form.Tense, form.Mood, form.Person, form.Number, sourceId: source));
-            changed = true;
+            changed |= AddAtomicForm(db,lexeme,form,source);
         }
 
         var additions = response.Data.Additions with
@@ -297,6 +290,16 @@ public sealed partial class EfDictionaryAiRuntimeStore
             old = old with { SenseValency = old.SenseValency.Select(item => item with { SenseRef = Id(item.SenseRef).ToString() }).ToArray() };
         }
 
+        if (completeUnknown)
+        {
+            old = old with
+            {
+                Classification = old.Classification.Where(o => o.AssessmentStatus != "unknown" || !additions.Classification.Any(n => n.Key == o.Key)).ToArray(),
+                PrincipalParts = old.PrincipalParts.Where(o => o.AssessmentStatus != "unknown" || !additions.PrincipalParts.Any(n => n.Key == o.Key)).ToArray(),
+                ActiveParadigms = old.ActiveParadigms.Where(o => o.AssessmentStatus != "unknown" || !additions.ActiveParadigms.Any(n => n.Mood == o.Mood && n.Tense == o.Tense && n.Person == o.Person && n.Number == o.Number)).ToArray(),
+                SenseValency = old.SenseValency.Where(o => o.AssessmentStatus != "unknown" || !additions.SenseValency.Any(n => n.SenseRef == o.SenseRef)).ToArray()
+            };
+        }
         var merged = new DictionaryAiGrammarProfile([.. old.Classification, .. additions.Classification],
             [.. old.PrincipalParts, .. additions.PrincipalParts], [.. old.ActiveParadigms, .. additions.ActiveParadigms],
             [.. old.SenseValency, .. additions.SenseValency]);
@@ -304,6 +307,14 @@ public sealed partial class EfDictionaryAiRuntimeStore
             : JsonSerializer.Deserialize<StoredGrammar>(profile.FeaturesJson, Json)?.Contributions?.ToList() ?? [];
         contributions.Add(new(source, additions));
         var json = JsonSerializer.Serialize(new StoredGrammar(DictionaryAiGrammarContract.SchemaVersion, merged, contributions), Json);
+        if(completeUnknown && profile?.FeaturesJson is not null)
+        {
+            var retained=System.Text.Json.Nodes.JsonNode.Parse(profile.FeaturesJson) as System.Text.Json.Nodes.JsonObject
+                ?? throw new DictionaryAiProviderException("context_changed");
+            var updated=System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
+            foreach(var field in new[]{"schemaVersion","profile","contributions"})retained[field]=updated[field]?.DeepClone();
+            json=retained.ToJsonString(Json);
+        }
         if (profile is null)
         {
             db.WordGrammarProfiles.Add(lexeme.AddGrammarProfile("verb", featuresJson: json, sourceId: source));

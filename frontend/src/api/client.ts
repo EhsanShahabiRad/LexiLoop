@@ -1,3 +1,4 @@
+import type { DictionaryDetailsRequest, DictionaryDetailsResult } from "./types";
 import type {
   CollectionDto,
   CollectionItemDto,
@@ -39,6 +40,14 @@ function query(params: Record<string, string | undefined>): string {
 }
 
 export const api = {
+  requestDictionaryDetails: (body: DictionaryDetailsRequest, signal?: AbortSignal) =>
+    request<DictionaryDetailsResult>("/api/dictionary/details", { method: "POST", body: JSON.stringify(body), signal }),
+  readDictionaryDetails: (id: string, signal?: AbortSignal) =>
+    request<DictionaryDetailsResult>(`/api/dictionary/details/${id}`, { signal }),
+  continueDictionaryCore: (body: { operationId: string; membershipRevision: number; pageNumber: number }, signal?: AbortSignal) =>
+    request<DictionaryResolutionResultDto>("/api/dictionary/resolve/continue", { method: "POST", body: JSON.stringify(body), signal }),
+  readDictionaryCore: (id: string, signal?: AbortSignal) =>
+    request<DictionaryResolutionResultDto>(`/api/dictionary/core/${id}`, { signal }),
   resolveDictionary: (body: DictionaryResolutionRequest) =>
     request<DictionaryResolutionResultDto>("/api/dictionary/resolve", {
       method: "POST",
@@ -48,6 +57,9 @@ export const api = {
   getLanguages: () => request<LanguageDto[]>("/api/languages"),
 
   getLanguagePairs: () => request<UserLanguagePairDto[]>("/api/user/language-pairs"),
+
+  setPreferredLanguagePair: (languagePairId: string) =>
+    request<UserLanguagePairDto>(`/api/user/language-pairs/${languagePairId}/preferred`, { method: "PUT" }),
 
   createLanguagePair: (body: CreateUserLanguagePairRequest) =>
     request<UserLanguagePairDto>("/api/user/language-pairs", {

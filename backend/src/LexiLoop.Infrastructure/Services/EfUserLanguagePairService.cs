@@ -4,6 +4,7 @@ using LexiLoop.Application.Languages;
 using LexiLoop.Application.UserLanguagePairs;
 using LexiLoop.Domain.Models.Collections;
 using LexiLoop.Domain.Models.Languages;
+using LexiLoop.Domain.Models.Users;
 using LexiLoop.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,8 @@ public sealed class EfUserLanguagePairService(
 
         return await (
                 from languagePair in dbContext.UserLanguagePairs.AsNoTracking()
+                join user in dbContext.Users.AsNoTracking()
+                    on languagePair.UserId equals user.Id
                 join sourceLanguage in dbContext.Languages.AsNoTracking()
                     on languagePair.SourceLanguageId equals sourceLanguage.Id
                 join targetLanguage in dbContext.Languages.AsNoTracking()
@@ -39,8 +42,35 @@ public sealed class EfUserLanguagePairService(
                         targetLanguage.Name,
                         targetLanguage.NativeName,
                         targetLanguage.SortOrder),
-                    languagePair.CreatedAtUtc))
+                    languagePair.CreatedAtUtc)
+                {
+                    IsPreferred = user.PreferredSourceLanguageId == languagePair.SourceLanguageId
+                        && user.PreferredTargetLanguageId == languagePair.TargetLanguageId
+                })
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<UserLanguagePairDto?> SetPreferredLanguagePairAsync(
+        Guid languagePairId,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = currentUserService.UserId;
+        var selected = await (
+            from pair in dbContext.UserLanguagePairs.AsNoTracking()
+            join source in dbContext.Languages.AsNoTracking() on pair.SourceLanguageId equals source.Id
+            join target in dbContext.Languages.AsNoTracking() on pair.TargetLanguageId equals target.Id
+            where pair.Id == languagePairId && pair.UserId == userId
+            select new { Pair = pair, Source = source, Target = target })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (selected is null) return null;
+        if (!selected.Source.IsActive || !selected.Target.IsActive)
+            throw new ApplicationValidationException("Source and target languages must both exist and be active.");
+
+        var user = await GetCurrentUserAsync(userId, cancellationToken);
+        SetPreferredPair(user, selected.Source.Id, selected.Target.Id);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return new(selected.Pair.Id, ToLanguageDto(selected.Source), ToLanguageDto(selected.Target), selected.Pair.CreatedAtUtc)
+        { IsPreferred = true };
     }
 
     public async Task<UserLanguagePairDto> CreateLanguagePairAsync(
@@ -80,13 +110,14 @@ public sealed class EfUserLanguagePairService(
             throw new ConflictException("The language pair already exists for the current user.");
         }
 
-        await EnsureCurrentUserExistsAsync(userId, cancellationToken);
+        var user = await GetCurrentUserAsync(userId, cancellationToken);
 
         var languagePair = new UserLanguagePair(userId, request.SourceLanguageId, request.TargetLanguageId);
         var leitnerCollection = Collection.CreateLeitner(languagePair);
 
         dbContext.UserLanguagePairs.Add(languagePair);
         dbContext.Collections.Add(leitnerCollection);
+        SetPreferredPair(user, request.SourceLanguageId, request.TargetLanguageId);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -94,19 +125,21 @@ public sealed class EfUserLanguagePairService(
             languagePair.Id,
             ToLanguageDto(sourceLanguage),
             ToLanguageDto(targetLanguage),
-            languagePair.CreatedAtUtc);
+            languagePair.CreatedAtUtc) { IsPreferred = true };
     }
 
-    private async Task EnsureCurrentUserExistsAsync(Guid userId, CancellationToken cancellationToken)
+    private void SetPreferredPair(User user, Guid sourceLanguageId, Guid targetLanguageId)
     {
-        var exists = await dbContext.Users.AnyAsync(user => user.Id == userId, cancellationToken);
+        user.SetPreferredLanguagePair(sourceLanguageId, targetLanguageId);
+        // Both directed values must be written together, including from a stale tracked user.
+        dbContext.Entry(user).Property(value => value.PreferredSourceLanguageId).IsModified = true;
+        dbContext.Entry(user).Property(value => value.PreferredTargetLanguageId).IsModified = true;
+    }
 
-        if (exists)
-        {
-            return;
-        }
-
-        throw new ApplicationValidationException("An authenticated local user is required.");
+    private async Task<User> GetCurrentUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        return await dbContext.Users.SingleOrDefaultAsync(user => user.Id == userId, cancellationToken)
+            ?? throw new ApplicationValidationException("An authenticated local user is required.");
     }
 
     private static LanguageDto ToLanguageDto(Language language)

@@ -236,7 +236,7 @@ public sealed class DictionaryCoreCoverageTests
         var result = await service.ResolveAsync(new(" gehen ", " DE ", " DE ", " EN "));
         Assert.Equal("resolved", result.Status);
         Assert.Equal(match.Lexeme.Id, Assert.Single(result.Matches).Lexeme.Id);
-        Assert.Equal(new("gehen", "de", "de", "en"), scheduler.Last);
+        Assert.Null(scheduler.Last);
     }
 
     [Theory]
