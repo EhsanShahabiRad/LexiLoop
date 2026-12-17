@@ -1,0 +1,5668 @@
+{
+  "version": "lexiloop-comparative-benchmark-v1",
+  "runId": "d4283ad1-6777-4bc7-bdc5-6e176ce94a72",
+  "planId": "german-verbs-diagnostic-comparison-30-v1",
+  "mode": "live",
+  "referenceStatus": "source_reviewed",
+  "measurementBoundary": "application_services",
+  "startedAtUtc": "2026-12-13T12:24:24.0229802Z",
+  "finishedAtUtc": "2026-12-13T12:33:09.4833777Z",
+  "plan": {
+    "version": "lexiloop-comparative-benchmark-v1",
+    "id": "german-verbs-diagnostic-comparison-30-v1",
+    "referenceStatus": "source_reviewed",
+    "evidence": [
+      {
+        "id": "lernen-translation",
+        "source": "https://en.langenscheidt.com/german-english/lernen",
+        "locator": "Accessed 2026-12-12; Transitive verb entry: acquire knowledge/skills and study/practice; translation overview."
+      },
+      {
+        "id": "schlafen-translation",
+        "source": "https://en.langenscheidt.com/german-english/schlafen",
+        "locator": "Accessed 2026-12-12; Intransitive verb entry: sleep/be asleep; inattentiveness and overnight accommodation senses."
+      },
+      {
+        "id": "koennen-translation",
+        "source": "https://en.langenscheidt.com/german-english/koennen",
+        "locator": "Accessed 2026-12-12; Auxiliary verb entry: ability, learned skill and permission; examples using can."
+      },
+      {
+        "id": "anrufen-translation",
+        "source": "https://www.collinsdictionary.com/dictionary/german-english/anrufen",
+        "locator": "Accessed 2026-12-12; Separable irregular verb; telephone contact and appeal senses; present perfect forms."
+      },
+      {
+        "id": "lernen-form",
+        "source": "https://www.verbformen.com/conjugation/lernen.htm",
+        "locator": "Accessed 2026-12-12; Indicative \u003E Present: second person singular; Infinitive."
+      },
+      {
+        "id": "schlafen-form",
+        "source": "https://www.verbformen.com/conjugation/schlafen.htm",
+        "locator": "Accessed 2026-12-12; Indicative \u003E Present: second person singular; Infinitive. Do not use the erroneous prose summary of subjunctive forms."
+      },
+      {
+        "id": "koennen-form",
+        "source": "https://www.verbformen.com/conjugation/ko3nnen.htm",
+        "locator": "Accessed 2026-12-12; Indicative \u003E Present: first and third person singular; Infinitive. Do not use the erroneous prose summary of subjunctive forms."
+      },
+      {
+        "id": "anrufen-form",
+        "source": "https://www.verbformen.com/conjugation/anrufen.htm",
+        "locator": "Accessed 2026-12-12; Infinitive and participle tables; separable prefix and participle angerufen."
+      },
+      {
+        "id": "variant-mapping",
+        "source": "Documents/06_LexiLoop_AI_Dictionary_Specification.md",
+        "locator": "Accessed 2026-12-12; de-verb-v1 identity convention: simple unprefixed verbs versus separable_prefix_stress for anrufen; project category mapping, not a quoted dictionary label."
+      }
+    ],
+    "cases": [
+      {
+        "id": "lernen-cold-lemma",
+        "query": "lernen",
+        "queryLanguage": "de",
+        "snapshotId": "empty",
+        "expected": [
+          {
+            "id": "lemma",
+            "category": "lemma",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "lernen"
+            ],
+            "evidenceIds": [
+              "lernen-form",
+              "variant-mapping"
+            ],
+            "required": true
+          },
+          {
+            "id": "pos",
+            "category": "pos",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "verb"
+            ],
+            "evidenceIds": [
+              "lernen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "infinitive",
+            "category": "form",
+            "key": "lernen|simple|infinitive||||",
+            "allowedValues": [
+              "lernen"
+            ],
+            "evidenceIds": [
+              "lernen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-1",
+            "category": "translation",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "learn",
+              "to learn"
+            ],
+            "evidenceIds": [
+              "lernen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-2",
+            "category": "translation",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "study",
+              "to study"
+            ],
+            "evidenceIds": [
+              "lernen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "optional-translation-1",
+            "category": "translation",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "pick up",
+              "to pick up"
+            ],
+            "evidenceIds": [
+              "lernen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-2",
+            "category": "translation",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "practice",
+              "to practice"
+            ],
+            "evidenceIds": [
+              "lernen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-3",
+            "category": "translation",
+            "key": "lernen|simple",
+            "allowedValues": [
+              "practise",
+              "to practise"
+            ],
+            "evidenceIds": [
+              "lernen-translation"
+            ],
+            "required": false
+          }
+        ],
+        "expectedEmpty": false
+      },
+      {
+        "id": "schlafen-cold-form",
+        "query": "schl\u00E4fst",
+        "queryLanguage": "de",
+        "snapshotId": "empty",
+        "expected": [
+          {
+            "id": "lemma",
+            "category": "lemma",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "schlafen"
+            ],
+            "evidenceIds": [
+              "schlafen-form",
+              "variant-mapping"
+            ],
+            "required": true
+          },
+          {
+            "id": "pos",
+            "category": "pos",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "verb"
+            ],
+            "evidenceIds": [
+              "schlafen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "infinitive",
+            "category": "form",
+            "key": "schlafen|simple|infinitive||||",
+            "allowedValues": [
+              "schlafen"
+            ],
+            "evidenceIds": [
+              "schlafen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-1",
+            "category": "translation",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "sleep",
+              "to sleep"
+            ],
+            "evidenceIds": [
+              "schlafen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "optional-translation-1",
+            "category": "translation",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "be asleep",
+              "to be asleep"
+            ],
+            "evidenceIds": [
+              "schlafen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-2",
+            "category": "translation",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "spend the night",
+              "to spend the night"
+            ],
+            "evidenceIds": [
+              "schlafen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-3",
+            "category": "translation",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "not pay attention",
+              "to not pay attention"
+            ],
+            "evidenceIds": [
+              "schlafen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-4",
+            "category": "translation",
+            "key": "schlafen|simple",
+            "allowedValues": [
+              "dream",
+              "to dream"
+            ],
+            "evidenceIds": [
+              "schlafen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "query-form-1",
+            "category": "form",
+            "key": "schlafen|simple|finite|indicative|present|second|singular",
+            "allowedValues": [
+              "schl\u00E4fst"
+            ],
+            "evidenceIds": [
+              "schlafen-form"
+            ],
+            "required": true
+          }
+        ],
+        "expectedEmpty": false
+      },
+      {
+        "id": "koennen-cold-lemma",
+        "query": "k\u00F6nnen",
+        "queryLanguage": "de",
+        "snapshotId": "empty",
+        "expected": [
+          {
+            "id": "lemma",
+            "category": "lemma",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form",
+              "variant-mapping"
+            ],
+            "required": true
+          },
+          {
+            "id": "pos",
+            "category": "pos",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "verb"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "infinitive",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|infinitive||||",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "can"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "optional-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be able to",
+              "to be able to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-2",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be capable of",
+              "to be capable of"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-3",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "know how to",
+              "to know how to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-4",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be permitted to",
+              "to be permitted to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          }
+        ],
+        "expectedEmpty": false
+      },
+      {
+        "id": "koennen-cold-form",
+        "query": "kann",
+        "queryLanguage": "de",
+        "snapshotId": "empty",
+        "expected": [
+          {
+            "id": "lemma",
+            "category": "lemma",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form",
+              "variant-mapping"
+            ],
+            "required": true
+          },
+          {
+            "id": "pos",
+            "category": "pos",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "verb"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "infinitive",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|infinitive||||",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "can"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "optional-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be able to",
+              "to be able to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-2",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be capable of",
+              "to be capable of"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-3",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "know how to",
+              "to know how to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-4",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be permitted to",
+              "to be permitted to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "query-form-1",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|finite|indicative|present|first|singular",
+            "allowedValues": [
+              "kann"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "query-form-2",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|finite|indicative|present|third|singular",
+            "allowedValues": [
+              "kann"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          }
+        ],
+        "expectedEmpty": false
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "empty",
+        "initialData": {
+          "owners": []
+        }
+      }
+    ],
+    "arms": [
+      "db_only",
+      "direct_llm",
+      "hybrid"
+    ],
+    "scenarios": [
+      "cold"
+    ],
+    "repetitions": 2,
+    "repeatedRequests": 1,
+    "concurrentClients": 1,
+    "requestTimeoutSeconds": 240,
+    "rotateArmOrder": true
+  },
+  "settings": {
+    "mappingProfile": "{\r\n  \u0022model\u0022: \u0022gpt-6-luna\u0022,\r\n  \u0022reasoningEffort\u0022: \u0022none\u0022,\r\n  \u0022inputUsdPerMillion\u0022: 0.1,\r\n  \u0022outputUsdPerMillion\u0022: 0.5,\r\n  \u0022timeoutSeconds\u0022: 20,\r\n  \u0022maxOutputTokens\u0022: 4096,\r\n  \u0022responseModel\u0022: null,\r\n  \u0022sendPromptCacheOptions\u0022: true\r\n}",
+    "contentProfile": "{\r\n  \u0022model\u0022: \u0022gpt-6.2-sol\u0022,\r\n  \u0022reasoningEffort\u0022: \u0022medium\u0022,\r\n  \u0022inputUsdPerMillion\u0022: 2,\r\n  \u0022outputUsdPerMillion\u0022: 10,\r\n  \u0022timeoutSeconds\u0022: 75,\r\n  \u0022maxOutputTokens\u0022: 4096,\r\n  \u0022responseModel\u0022: null,\r\n  \u0022sendPromptCacheOptions\u0022: true\r\n}",
+    "directProfile": "{\r\n  \u0022model\u0022: \u0022gpt-6.2-sol\u0022,\r\n  \u0022reasoningEffort\u0022: \u0022medium\u0022,\r\n  \u0022inputUsdPerMillion\u0022: 2,\r\n  \u0022outputUsdPerMillion\u0022: 10,\r\n  \u0022timeoutSeconds\u0022: 75,\r\n  \u0022maxOutputTokens\u0022: 4096,\r\n  \u0022responseModel\u0022: null,\r\n  \u0022sendPromptCacheOptions\u0022: true\r\n}",
+    "directInstructions": "Resolve the query into German verb dictionary owners with English reference language. Return common distinct senses, English translations and a separate English definition for each translation. Include only infinitive and atomic forms exactly matching the German input query, with all valid grammatical slots. Do not include unrelated conjugations, examples, personal data or commentary. Preserve separable/reflexive identities. partOfSpeech must be verb. variant must use simple, separable_prefix_stress, inseparable_stem_stress or unknown. English queries must return matching German verb owners. Use status completed and reasonCode null for supported owners. Use status not_found and reasonCode not_found for no supported result; status uncertain and reasonCode insufficient_confidence when unsure. Both require an empty owners array. No reference answers or database content are supplied.",
+    "directSchema": "{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022status\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022enum\u0022:[\u0022completed\u0022,\u0022not_found\u0022,\u0022uncertain\u0022]},\u0022reasonCode\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022owners\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022lemma\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022variant\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022enum\u0022:[\u0022simple\u0022,\u0022separable_prefix_stress\u0022,\u0022inseparable_stem_stress\u0022,\u0022unknown\u0022]},\u0022partOfSpeech\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022enum\u0022:[\u0022verb\u0022]},\u0022senses\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sourceDefinition\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022translations\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022text\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022definition\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]}},\u0022required\u0022:[\u0022text\u0022,\u0022definition\u0022],\u0022additionalProperties\u0022:false}}},\u0022required\u0022:[\u0022sourceDefinition\u0022,\u0022translations\u0022],\u0022additionalProperties\u0022:false}},\u0022forms\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022text\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022mood\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022tense\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022person\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022number\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]}},\u0022required\u0022:[\u0022text\u0022,\u0022type\u0022,\u0022mood\u0022,\u0022tense\u0022,\u0022person\u0022,\u0022number\u0022],\u0022additionalProperties\u0022:false}}},\u0022required\u0022:[\u0022lemma\u0022,\u0022variant\u0022,\u0022partOfSpeech\u0022,\u0022senses\u0022,\u0022forms\u0022],\u0022additionalProperties\u0022:false}}},\u0022required\u0022:[\u0022status\u0022,\u0022reasonCode\u0022,\u0022owners\u0022],\u0022additionalProperties\u0022:false}",
+    "runtime": ".NET 10.0.5",
+    "target": "{\r\n  \u0022port\u0022: 55480,\r\n  \u0022dataDirectory\u0022: \u0022C:\\\\Users\\\\ehsan\\\\AppData\\\\Local\\\\Temp\\\\lexiloop-benchmark-phase3-20261212\\\\cluster\u0022\r\n}",
+    "rate": "20 physical requests/minute; 2 in-flight; all arms",
+    "hybridMonetaryPolicy": "Finite run-wide allocation; uncapped Development per-owner/query policy; token and rate limits preserved",
+    "databaseRetention": "Created databases retained for inspection; no existing data reset",
+    "approvalId": "2c92d02d-7c03-442b-bd9e-58a969038825",
+    "maximumUsd": "0.6"
+  },
+  "trials": [
+    {
+      "order": 1,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "lernen-cold-lemma",
+      "query": "lernen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000001",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_8515ef299c804a58bae4a86ff00cfb64",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 975.7916,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 5,
+            "covered": 0,
+            "missing": 5,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 2,
+                "covered": 0,
+                "missing": 2,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 2,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "lernen-cold-lemma",
+      "query": "lernen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000002",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_de44424fdb294d83b44d8c93f530dcfc",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 10511.8647,
+          "firstUsableMs": 10511.8663,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "lernen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Sich Kenntnisse oder F\u00E4higkeiten durch Unterricht, \u00DCbung oder Erfahrung aneignen.",
+                    "translations": [
+                      {
+                        "text": "learn",
+                        "definition": "To gain knowledge or acquire a skill through instruction, practice, or experience."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Sich mit einem Lernstoff besch\u00E4ftigen, oft zur Vorbereitung auf eine Pr\u00FCfung.",
+                    "translations": [
+                      {
+                        "text": "study",
+                        "definition": "To spend time working through or reviewing a subject, often to prepare for an exam."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Sich einen Text oder andere Inhalte so einpr\u00E4gen, dass man sie aus dem Ged\u00E4chtnis wiedergeben kann.",
+                    "translations": [
+                      {
+                        "text": "memorize",
+                        "definition": "To commit something to memory so that it can be recalled or recited."
+                      },
+                      {
+                        "text": "learn by heart",
+                        "definition": "To learn a text or other material well enough to repeat it without looking at it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Sich in einem Beruf ausbilden lassen.",
+                    "translations": [
+                      {
+                        "text": "train for a profession",
+                        "definition": "To undertake practical or formal training to prepare for work in a particular occupation."
+                      },
+                      {
+                        "text": "learn a trade",
+                        "definition": "To acquire the practical skills needed for a skilled occupation."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "lernen",
+                    "type": "infinitive",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "1",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "3",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "1",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "3",
+                    "number": "plural"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 5,
+            "incorrect": 8,
+            "required": 5,
+            "covered": 5,
+            "missing": 0,
+            "unscored": 6,
+            "precision": 0.3846153846153846153846153846,
+            "coverage": 1,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 1,
+                "incorrect": 4,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2,
+                "coverage": 1
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 4,
+                "required": 2,
+                "covered": 2,
+                "missing": 0,
+                "precision": 0.3333333333333333333333333333,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "57a20fcc-3e34-40e0-a1ff-a0bc2749b4f4",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 556.5845,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 507,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "0185c9fd-4cb8-4e6c-bf75-42c38a53a13f",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 9929.5292,
+          "inputTokens": 507,
+          "outputTokens": 841,
+          "reasoningTokens": 184,
+          "reservedUsd": 0.043495,
+          "actualUsd": 0.009424,
+          "countedInputTokens": 507,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "57a20fcc-3e34-40e0-a1ff-a0bc2749b4f4"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 3,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "lernen-cold-lemma",
+      "query": "lernen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000003",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_bc02aa8a75304835a20c485552eea96e",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 39602.1577,
+          "firstUsableMs": 39174.1029,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "lernen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "learn",
+                        "definition": "To gain knowledge of something or become able to do it through instruction or practice."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "study",
+                        "definition": "To spend time reviewing or working through material, often in preparation for a test."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "memorize",
+                        "definition": "To commit specific material to memory so it can be recalled or recited without looking at it."
+                      },
+                      {
+                        "text": "learn by heart",
+                        "definition": "To fix words or other material in memory well enough to repeat them without a prompt."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "train as",
+                        "definition": "To receive vocational instruction and practical experience in preparation for work in a specified occupation."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "learn",
+                        "definition": "To draw a lesson from experience that changes what one understands or how one acts."
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 4,
+            "required": 5,
+            "covered": 4,
+            "missing": 1,
+            "unscored": 6,
+            "precision": 0.5,
+            "coverage": 0.8,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 4,
+                "required": 2,
+                "covered": 2,
+                "missing": 0,
+                "precision": 0.3333333333333333333333333333,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "89790127-56f0-4d6d-a1fe-390b3e7378a9",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 352.891,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 997,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "e2a7fc7f-7a5a-4ebd-9693-8b3e840c2ab2",
+          "countCallId": null
+        },
+        {
+          "id": "f52fa775-041e-4d92-8db8-418b115d58f7",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1106.465,
+          "inputTokens": 997,
+          "outputTokens": 93,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229725,
+          "actualUsd": 0.00014620,
+          "countedInputTokens": 997,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "e2a7fc7f-7a5a-4ebd-9693-8b3e840c2ab2",
+          "countCallId": "89790127-56f0-4d6d-a1fe-390b3e7378a9"
+        },
+        {
+          "id": "5925f29e-4ad9-4945-a7b5-f1d9f7166f09",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 343.398,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1456,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "e2a7fc7f-7a5a-4ebd-9693-8b3e840c2ab2",
+          "countCallId": null
+        },
+        {
+          "id": "50fe6b50-adcc-41d1-ab4e-a461e1cf3a56",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 2057.056,
+          "inputTokens": 1456,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04824000,
+          "actualUsd": 0.00395200,
+          "countedInputTokens": 1456,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "e2a7fc7f-7a5a-4ebd-9693-8b3e840c2ab2",
+          "countCallId": "5925f29e-4ad9-4945-a7b5-f1d9f7166f09"
+        },
+        {
+          "id": "63f14c2f-7da8-4597-b901-9bc7643ab455",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 363.836,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2735,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "273f69cb-830c-46cb-8990-e157d4646aea",
+          "countCallId": null
+        },
+        {
+          "id": "072fdc21-7a1c-4a63-9d7d-36295ca16cad",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 19071.778,
+          "inputTokens": 2735,
+          "outputTokens": 1634,
+          "reasoningTokens": 80,
+          "reservedUsd": 0.05463500,
+          "actualUsd": 0.02181000,
+          "countedInputTokens": 2735,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "273f69cb-830c-46cb-8990-e157d4646aea",
+          "countCallId": "63f14c2f-7da8-4597-b901-9bc7643ab455"
+        },
+        {
+          "id": "d6ebd58b-402b-48ad-b09d-49d38a6b479e",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 310.673,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2487,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "273f69cb-830c-46cb-8990-e157d4646aea",
+          "countCallId": null
+        },
+        {
+          "id": "1c4101d9-675b-4928-b3cd-98eca2313b57",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 7139.76,
+          "inputTokens": 2487,
+          "outputTokens": 523,
+          "reasoningTokens": 70,
+          "reservedUsd": 0.05339500,
+          "actualUsd": 0.01020400,
+          "countedInputTokens": 2487,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "273f69cb-830c-46cb-8990-e157d4646aea",
+          "countCallId": "d6ebd58b-402b-48ad-b09d-49d38a6b479e"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 4,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "schlafen-cold-form",
+      "query": "schl\u00E4fst",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000004",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_fa8e040d407b473388ea9832b4fdcbda",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 314.8254,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 5,
+            "covered": 0,
+            "missing": 5,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 2,
+                "covered": 0,
+                "missing": 2,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 5,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "schlafen-cold-form",
+      "query": "schl\u00E4fst",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000005",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_dc84e13c4b3c40baa51ca70437ce760a",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 5319.4024,
+          "firstUsableMs": 5319.4029,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "schlafen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Sich im Schlaf befinden.",
+                    "translations": [
+                      {
+                        "text": "sleep",
+                        "definition": "To be in the natural resting state in which awareness of one\u0027s surroundings is reduced."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "An einem bestimmten Ort \u00FCbernachten.",
+                    "translations": [
+                      {
+                        "text": "stay overnight",
+                        "definition": "To spend the night in a particular place."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Mit jemandem Geschlechtsverkehr haben.",
+                    "translations": [
+                      {
+                        "text": "sleep with",
+                        "definition": "To have sex with someone."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Unaufmerksam sein und deshalb etwas nicht bemerken.",
+                    "translations": [
+                      {
+                        "text": "not pay attention",
+                        "definition": "To fail to notice what is happening because one\u0027s attention is elsewhere."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "schlafen",
+                    "type": "infinitive",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  },
+                  {
+                    "text": "schl\u00E4fst",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "second",
+                    "number": "singular"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 6,
+            "incorrect": 2,
+            "required": 5,
+            "covered": 5,
+            "missing": 0,
+            "unscored": 4,
+            "precision": 0.75,
+            "coverage": 1,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 2,
+                "incorrect": 0,
+                "required": 2,
+                "covered": 2,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 2,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.5,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "a1f0287e-da27-42de-8c4a-1e2cd9f4e47e",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 257.3083,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "beebb142-c825-4dd2-9cbf-563fd418ff4d",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 5060.3516,
+          "inputTokens": 513,
+          "outputTokens": 391,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.043525,
+          "actualUsd": 0.004936,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "a1f0287e-da27-42de-8c4a-1e2cd9f4e47e"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 6,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "schlafen-cold-form",
+      "query": "schl\u00E4fst",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000006",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_e1a75f9880624554921b4c700a581a40",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 28938.9058,
+          "firstUsableMs": 28547.6672,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "schlafen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "sleep",
+                        "definition": "To be in the natural resting state in which awareness of one\u0027s surroundings is reduced."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "stay overnight",
+                        "definition": "To spend the night at a particular place or as someone\u0027s guest."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "not pay attention",
+                        "definition": "To fail to notice what is happening when one is expected to stay alert."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "sleep with someone",
+                        "definition": "To have sex with someone; in this use, the phrase does not refer to actual sleep."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "schl\u00E4fst",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 3,
+            "required": 5,
+            "covered": 3,
+            "missing": 2,
+            "unscored": 4,
+            "precision": 0.5714285714285714285714285714,
+            "coverage": 0.6,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 2,
+                "covered": 0,
+                "missing": 2,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 2,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.5,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "9e39a0c6-a506-441d-97c3-b7ca02527b93",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 463.541,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "ad9bd1c2-fb93-4a86-bf53-bc0f0266c1a0",
+          "countCallId": null
+        },
+        {
+          "id": "a8e69932-839b-4bcf-9577-4cf03ca36f00",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1119.033,
+          "inputTokens": 1003,
+          "outputTokens": 124,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229875,
+          "actualUsd": 0.00016230,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "ad9bd1c2-fb93-4a86-bf53-bc0f0266c1a0",
+          "countCallId": "9e39a0c6-a506-441d-97c3-b7ca02527b93"
+        },
+        {
+          "id": "628930bc-6805-4dbc-b315-28d70c6f1957",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 265.478,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "ad9bd1c2-fb93-4a86-bf53-bc0f0266c1a0",
+          "countCallId": null
+        },
+        {
+          "id": "93834aa1-4844-4da0-8dcd-e4896bec35da",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1433.337,
+          "inputTokens": 1498,
+          "outputTokens": 69,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04845000,
+          "actualUsd": 0.00368600,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "ad9bd1c2-fb93-4a86-bf53-bc0f0266c1a0",
+          "countCallId": "628930bc-6805-4dbc-b315-28d70c6f1957"
+        },
+        {
+          "id": "6e884973-e065-426e-ab22-454aa8e4ab05",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 337.308,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2738,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "b07a5ac1-8de6-489b-abed-e48eb9a8d3e7",
+          "countCallId": null
+        },
+        {
+          "id": "a0edf836-9fd8-4131-a55f-bdbfab8bc861",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 13855.764,
+          "inputTokens": 2738,
+          "outputTokens": 1206,
+          "reasoningTokens": 88,
+          "reservedUsd": 0.05465000,
+          "actualUsd": 0.01753600,
+          "countedInputTokens": 2738,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "b07a5ac1-8de6-489b-abed-e48eb9a8d3e7",
+          "countCallId": "6e884973-e065-426e-ab22-454aa8e4ab05"
+        },
+        {
+          "id": "0d714130-d5f6-47d9-b8b8-8dce504c284f",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 343.376,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1997,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "b07a5ac1-8de6-489b-abed-e48eb9a8d3e7",
+          "countCallId": null
+        },
+        {
+          "id": "068cc0e1-306c-4a63-a320-68468f09d2db",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 5773.17,
+          "inputTokens": 1997,
+          "outputTokens": 437,
+          "reasoningTokens": 40,
+          "reservedUsd": 0.05094500,
+          "actualUsd": 0.00836400,
+          "countedInputTokens": 1997,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "b07a5ac1-8de6-489b-abed-e48eb9a8d3e7",
+          "countCallId": "0d714130-d5f6-47d9-b8b8-8dce504c284f"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 7,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000007",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_33a8e4c0244b484c9ca2a6f3ac93b27e",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 195.311,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 4,
+            "covered": 0,
+            "missing": 4,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 8,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000008",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_64eb5016f73545f6a3e9ac45e443aa45",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 11046.7737,
+          "firstUsableMs": 11046.7747,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Die F\u00E4higkeit, Kraft oder Fertigkeit besitzen, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the ability or skill to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the physical, mental, or practical capacity to do something."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Eine Sprache, eine Technik oder einen Lernstoff beherrschen.",
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned something well enough to recall or use it."
+                      },
+                      {
+                        "text": "speak",
+                        "definition": "To be able to communicate in a particular language."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Aufgrund der Umst\u00E4nde die M\u00F6glichkeit oder Gelegenheit haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or practical means to do something."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "M\u00F6glich sein; unter Umst\u00E4nden eintreten oder zutreffen.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be possible under certain conditions, without necessarily being typical."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To be a possible event or explanation without being certain."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Die Erlaubnis haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have permission to do something, especially in everyday speech."
+                      },
+                      {
+                        "text": "be allowed to",
+                        "definition": "To be permitted by a rule or by someone with authority to do something."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "infinitive",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "1",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "3",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "1",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "3",
+                    "number": "plural"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 5,
+            "incorrect": 11,
+            "required": 4,
+            "covered": 4,
+            "missing": 0,
+            "unscored": 9,
+            "precision": 0.3125,
+            "coverage": 1,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 1,
+                "incorrect": 4,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2,
+                "coverage": 1
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "c3b00f00-b8b6-4d43-bad8-d82efb16bd60",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 278.4483,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "f707bc49-5509-441b-a9cd-ea469b944229",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 10766.7607,
+          "inputTokens": 513,
+          "outputTokens": 915,
+          "reasoningTokens": 170,
+          "reservedUsd": 0.043525,
+          "actualUsd": 0.010176,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "c3b00f00-b8b6-4d43-bad8-d82efb16bd60"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 9,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000009",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_7511eacc261e46f18bf4f5fd45461890",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 42148.8741,
+          "firstUsableMs": 41523.8283,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "Have the ability or skill to do the action named by the following verb."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "Have the ability to perform an action; this expression also fits grammatical forms where the modal can is unavailable."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "Have learned something well enough to use or recall it, such as a language or a lesson."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "Be in a position to do something because the circumstances make it possible."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "Have the time, resources, or opportunity needed for an action, regardless of personal skill."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "Have permission to do something, in ordinary speech and writing."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "Be permitted to do something; often used in formal requests or grants of permission."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "Indicate that something is possibly true or may happen, without saying that it is certain."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "Present an explanation, situation, or outcome as one possibility among others."
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 4,
+            "covered": 3,
+            "missing": 1,
+            "unscored": 9,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.75,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "26c50f66-73bd-4429-9949-81e796897933",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 379.453,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "d5220a7d-60ba-415d-9738-3dbed477ab9b",
+          "countCallId": null
+        },
+        {
+          "id": "97b439d8-2698-4f32-aa71-da6dae689eb8",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1178.154,
+          "inputTokens": 1003,
+          "outputTokens": 95,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229875,
+          "actualUsd": 0.00014780,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "d5220a7d-60ba-415d-9738-3dbed477ab9b",
+          "countCallId": "26c50f66-73bd-4429-9949-81e796897933"
+        },
+        {
+          "id": "d7a1acda-ecc7-4641-8e66-60d60c53e86f",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 294.515,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1474,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "d5220a7d-60ba-415d-9738-3dbed477ab9b",
+          "countCallId": null
+        },
+        {
+          "id": "266b067f-a9ba-4717-93a4-49b09c620057",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1401.833,
+          "inputTokens": 1474,
+          "outputTokens": 69,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04833000,
+          "actualUsd": 0.00363800,
+          "countedInputTokens": 1474,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "d5220a7d-60ba-415d-9738-3dbed477ab9b",
+          "countCallId": "d7a1acda-ecc7-4641-8e66-60d60c53e86f"
+        },
+        {
+          "id": "239d4504-8518-427e-8209-a101af654f6f",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 357.807,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "55582550-08d6-4ff8-886b-a520928c8699",
+          "countCallId": null
+        },
+        {
+          "id": "f809c308-490d-4c88-97a6-260bf6f1167d",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 22020.664,
+          "inputTokens": 2753,
+          "outputTokens": 1952,
+          "reasoningTokens": 195,
+          "reservedUsd": 0.05472500,
+          "actualUsd": 0.02502600,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "55582550-08d6-4ff8-886b-a520928c8699",
+          "countCallId": "239d4504-8518-427e-8209-a101af654f6f"
+        },
+        {
+          "id": "671c8f49-f421-4510-afad-43139312f1cd",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 307.44,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2721,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "55582550-08d6-4ff8-886b-a520928c8699",
+          "countCallId": null
+        },
+        {
+          "id": "7f4b6bf0-d5a0-4d86-aada-f8d3dfb1a0cc",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 10081.376,
+          "inputTokens": 2721,
+          "outputTokens": 844,
+          "reasoningTokens": 264,
+          "reservedUsd": 0.05456500,
+          "actualUsd": 0.01388200,
+          "countedInputTokens": 2721,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "55582550-08d6-4ff8-886b-a520928c8699",
+          "countCallId": "671c8f49-f421-4510-afad-43139312f1cd"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 10,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000010",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_0f7e76deea9e49e398ddeb42e38df357",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 409.6816,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 6,
+            "covered": 0,
+            "missing": 6,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 11,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000011",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_3412fbc5c9a543eb9ca84a09dd889c43",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 9710.455,
+          "firstUsableMs": 9710.4555,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Die F\u00E4higkeit oder die n\u00F6tigen Voraussetzungen haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the ability or means to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the skill, capacity, or opportunity needed to do something."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "M\u00F6glich sein oder unter bestimmten Umst\u00E4nden eintreten k\u00F6nnen.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be possible under some circumstances."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To be one possible outcome or explanation."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To be possible to occur or be true."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Die Erlaubnis haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something, especially in formal usage."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Eine Sprache, ein Fach oder eine Fertigkeit beherrschen.",
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have a working command of a language, subject, or skill."
+                      },
+                      {
+                        "text": "be good at",
+                        "definition": "To perform an activity or handle a subject skillfully."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "first",
+                    "number": "singular"
+                  },
+                  {
+                    "text": "kann",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "third",
+                    "number": "singular"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 6,
+            "incorrect": 7,
+            "required": 6,
+            "covered": 5,
+            "missing": 1,
+            "unscored": 9,
+            "precision": 0.4615384615384615384615384615,
+            "coverage": 0.8333333333333333333333333333,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 2,
+                "incorrect": 0,
+                "required": 3,
+                "covered": 2,
+                "missing": 1,
+                "precision": 1,
+                "coverage": 0.6666666666666666666666666667
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "c2533c59-3c52-40b9-bedf-bf80d16312de",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 254.5773,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 508,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "e0abb1e3-e95d-485c-9e97-37ce547dc9d5",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 9454.4924,
+          "inputTokens": 508,
+          "outputTokens": 612,
+          "reasoningTokens": 72,
+          "reservedUsd": 0.04350,
+          "actualUsd": 0.007136,
+          "countedInputTokens": 508,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "c2533c59-3c52-40b9-bedf-bf80d16312de"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 12,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 1,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000012",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_1032142c2ada49269e4979e59afaec46",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 45829.0235,
+          "firstUsableMs": 45315.7324,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "Used before a verb to say that someone has the skill or physical or mental ability to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the personal ability needed to perform an action."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "Used to say that circumstances, such as the time or resources available, make an action possible."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "Used to ask for, grant, or indicate permission to do something."
+                      },
+                      {
+                        "text": "be allowed to",
+                        "definition": "To have permission under a rule or from someone who can grant it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "Used to present something as possibly true or possible to happen, without claiming that it is true or will happen."
+                      },
+                      {
+                        "text": "might",
+                        "definition": "Used to put forward a tentative possibility about what is true or what may happen; often matches the more tentative German form k\u00F6nnte."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned a language, a piece, or other material well enough to use, perform, or recall it."
+                      },
+                      {
+                        "text": "know how to do",
+                        "definition": "To have learned how to carry out the task referred to by the German object."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "be to blame",
+                        "definition": "To bear responsibility for something that went wrong; commonly used in the negative to deny fault in this German construction."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 9,
+            "required": 6,
+            "covered": 3,
+            "missing": 3,
+            "unscored": 10,
+            "precision": 0.3076923076923076923076923077,
+            "coverage": 0.5,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 8,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "1ec1b76c-5209-434e-a61d-7ad16daa4cb3",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 264.553,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 998,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "48f0f929-9155-4bf8-868b-e8d12146609b",
+          "countCallId": null
+        },
+        {
+          "id": "60466b8e-81ed-4989-8540-82fa645d5b76",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1261.812,
+          "inputTokens": 998,
+          "outputTokens": 124,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229750,
+          "actualUsd": 0.00016180,
+          "countedInputTokens": 998,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "48f0f929-9155-4bf8-868b-e8d12146609b",
+          "countCallId": "1ec1b76c-5209-434e-a61d-7ad16daa4cb3"
+        },
+        {
+          "id": "c8690c73-33d2-4d81-b9ea-245cb5733d7b",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 287.68,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "48f0f929-9155-4bf8-868b-e8d12146609b",
+          "countCallId": null
+        },
+        {
+          "id": "d0085c41-6bb8-41c0-b7ae-ab2ba08e9251",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 3654.516,
+          "inputTokens": 1498,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04845000,
+          "actualUsd": 0.00403600,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "48f0f929-9155-4bf8-868b-e8d12146609b",
+          "countCallId": "c8690c73-33d2-4d81-b9ea-245cb5733d7b"
+        },
+        {
+          "id": "5bdcfad6-398f-4b98-966d-89144403524d",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 362.258,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "606d25d2-d0a5-48b5-8c3c-345ae1e71d26",
+          "countCallId": null
+        },
+        {
+          "id": "f9901ed6-03d9-43cd-8c6c-b616b8f5814d",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 21820.773,
+          "inputTokens": 2753,
+          "outputTokens": 1902,
+          "reasoningTokens": 271,
+          "reservedUsd": 0.05472500,
+          "actualUsd": 0.02452600,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "606d25d2-d0a5-48b5-8c3c-345ae1e71d26",
+          "countCallId": "5bdcfad6-398f-4b98-966d-89144403524d"
+        },
+        {
+          "id": "9681f598-0332-4e80-ad55-9ff8416684a7",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 285.984,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 3001,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "606d25d2-d0a5-48b5-8c3c-345ae1e71d26",
+          "countCallId": null
+        },
+        {
+          "id": "d98711b1-5aac-47b8-8987-e4eb7039d152",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 11906.251,
+          "inputTokens": 3001,
+          "outputTokens": 986,
+          "reasoningTokens": 336,
+          "reservedUsd": 0.05596500,
+          "actualUsd": 0.01586200,
+          "countedInputTokens": 3001,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "606d25d2-d0a5-48b5-8c3c-345ae1e71d26",
+          "countCallId": "9681f598-0332-4e80-ad55-9ff8416684a7"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 13,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "lernen-cold-lemma",
+      "query": "lernen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000013",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_861a0e580be140969d6ab5ab9220c60c",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 10082.6178,
+          "firstUsableMs": 10082.6183,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "lernen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Sich Wissen, F\u00E4higkeiten oder Fertigkeiten aneignen.",
+                    "translations": [
+                      {
+                        "text": "learn",
+                        "definition": "To gain knowledge or acquire a skill through instruction, study, practice, or experience."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Sich mit einem Lernstoff besch\u00E4ftigen, etwa zur Vorbereitung auf eine Pr\u00FCfung.",
+                    "translations": [
+                      {
+                        "text": "study",
+                        "definition": "To spend time working on a subject or reviewing material, often in preparation for an exam."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Sich einen Text oder andere Inhalte so einpr\u00E4gen, dass man sie auswendig wiedergeben kann.",
+                    "translations": [
+                      {
+                        "text": "memorize",
+                        "definition": "To commit something to memory so that it can be recalled or recited without looking at it."
+                      },
+                      {
+                        "text": "learn by heart",
+                        "definition": "To learn the exact words of something so that one can recite them from memory."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Durch Erfahrung zu einer Einsicht gelangen oder sein Verhalten \u00E4ndern.",
+                    "translations": [
+                      {
+                        "text": "learn",
+                        "definition": "To gain insight from an experience or change how one acts as a result of it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Eine Ausbildung in einem Beruf oder Handwerk machen.",
+                    "translations": [
+                      {
+                        "text": "train in a trade",
+                        "definition": "To receive practical instruction in the skills needed for a skilled occupation."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "lernen",
+                    "type": "infinitive",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "first",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "third",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "first",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "lernen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "third",
+                    "number": "plural"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 5,
+            "incorrect": 8,
+            "required": 5,
+            "covered": 5,
+            "missing": 0,
+            "unscored": 6,
+            "precision": 0.3846153846153846153846153846,
+            "coverage": 1,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 1,
+                "incorrect": 4,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2,
+                "coverage": 1
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 4,
+                "required": 2,
+                "covered": 2,
+                "missing": 0,
+                "precision": 0.3333333333333333333333333333,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "e390b240-cdf5-49e3-9c43-04b0ec2c600f",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 270.396,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 507,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "7c0a8497-0493-497d-ab78-4c2cb4463036",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 9810.2122,
+          "inputTokens": 507,
+          "outputTokens": 810,
+          "reasoningTokens": 123,
+          "reservedUsd": 0.043495,
+          "actualUsd": 0.009114,
+          "countedInputTokens": 507,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "e390b240-cdf5-49e3-9c43-04b0ec2c600f"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 14,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "lernen-cold-lemma",
+      "query": "lernen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000014",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_d8fff988cd3d4038b2d851b831275dd3",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 26304.5638,
+          "firstUsableMs": 25905.0179,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "lernen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "learn",
+                        "definition": "To gain knowledge of a subject or become able to do something through instruction, practice, or experience."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "study",
+                        "definition": "To spend time reviewing or working through material, often in preparation for a class or exam."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "learn from",
+                        "definition": "To draw a lesson from an experience or mistake that informs what one does in the future."
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 1,
+            "required": 5,
+            "covered": 4,
+            "missing": 1,
+            "unscored": 3,
+            "precision": 0.8,
+            "coverage": 0.8,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 1,
+                "required": 2,
+                "covered": 2,
+                "missing": 0,
+                "precision": 0.6666666666666666666666666667,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "8806767d-e75a-4680-aedb-9796cb15e9af",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 258.301,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 997,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "29b8ad2e-eccb-449a-9784-4741df2f80cc",
+          "countCallId": null
+        },
+        {
+          "id": "a9f1609a-ebd5-4924-b08b-f0a6a08d1172",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 932.208,
+          "inputTokens": 997,
+          "outputTokens": 93,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229725,
+          "actualUsd": 0.00014620,
+          "countedInputTokens": 997,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "29b8ad2e-eccb-449a-9784-4741df2f80cc",
+          "countCallId": "8806767d-e75a-4680-aedb-9796cb15e9af"
+        },
+        {
+          "id": "5b26c6e8-55c4-47ef-91c4-009ca0f21e34",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 329.802,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1456,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "29b8ad2e-eccb-449a-9784-4741df2f80cc",
+          "countCallId": null
+        },
+        {
+          "id": "099a3bcf-8304-4cf4-8aff-d7bd02e8a73b",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1327.695,
+          "inputTokens": 1456,
+          "outputTokens": 69,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04824000,
+          "actualUsd": 0.00360200,
+          "countedInputTokens": 1456,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "29b8ad2e-eccb-449a-9784-4741df2f80cc",
+          "countCallId": "5b26c6e8-55c4-47ef-91c4-009ca0f21e34"
+        },
+        {
+          "id": "f3c79487-56b0-459b-9769-55b23915061d",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 332.107,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2735,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "9cd6b082-0db3-4de4-9c08-13dca63df8b2",
+          "countCallId": null
+        },
+        {
+          "id": "7aeec2da-8d30-4dcd-b43b-69d5e3cb501f",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 12419.362,
+          "inputTokens": 2735,
+          "outputTokens": 1071,
+          "reasoningTokens": 126,
+          "reservedUsd": 0.05463500,
+          "actualUsd": 0.01618000,
+          "countedInputTokens": 2735,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "9cd6b082-0db3-4de4-9c08-13dca63df8b2",
+          "countCallId": "f3c79487-56b0-459b-9769-55b23915061d"
+        },
+        {
+          "id": "6421e0d1-b7df-4cd5-b2ae-a6a718ada3a6",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 322.793,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1844,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "9cd6b082-0db3-4de4-9c08-13dca63df8b2",
+          "countCallId": null
+        },
+        {
+          "id": "3bcef82b-7776-4247-901f-f6cec2f50773",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 4249.089,
+          "inputTokens": 1844,
+          "outputTokens": 314,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.05018000,
+          "actualUsd": 0.00682800,
+          "countedInputTokens": 1844,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "9cd6b082-0db3-4de4-9c08-13dca63df8b2",
+          "countCallId": "6421e0d1-b7df-4cd5-b2ae-a6a718ada3a6"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 15,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "lernen-cold-lemma",
+      "query": "lernen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000015",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_ae5ffb2c9a7d480f8d949170bee0d456",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 193.0858,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 5,
+            "covered": 0,
+            "missing": 5,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 2,
+                "covered": 0,
+                "missing": 2,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 16,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "schlafen-cold-form",
+      "query": "schl\u00E4fst",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000016",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_5207c35bd7a640fcbd69d7d2abad1d01",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 5715.7612,
+          "firstUsableMs": 5715.7617,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "schlafen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Sich im Schlaf befinden oder eine Zeit im Schlaf verbringen.",
+                    "translations": [
+                      {
+                        "text": "sleep",
+                        "definition": "To be in or spend time in the natural state of rest in which awareness of one\u0027s surroundings is reduced."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "An einem bestimmten Ort \u00FCbernachten.",
+                    "translations": [
+                      {
+                        "text": "stay overnight",
+                        "definition": "To spend the night at a particular place."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Mit jemandem Geschlechtsverkehr haben (in der Wendung \u201Emit jemandem schlafen\u201C).",
+                    "translations": [
+                      {
+                        "text": "sleep with",
+                        "definition": "To have sex with someone."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Im entscheidenden Moment unaufmerksam sein und deshalb nicht rechtzeitig reagieren (umgangssprachlich).",
+                    "translations": [
+                      {
+                        "text": "be asleep at the wheel",
+                        "definition": "To fail to notice or respond to something important because one is not paying attention."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "schlafen",
+                    "type": "infinitive",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  },
+                  {
+                    "text": "schl\u00E4fst",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "second",
+                    "number": "singular"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 5,
+            "incorrect": 3,
+            "required": 5,
+            "covered": 5,
+            "missing": 0,
+            "unscored": 4,
+            "precision": 0.625,
+            "coverage": 1,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 2,
+                "incorrect": 0,
+                "required": 2,
+                "covered": 2,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "translation": {
+                "correct": 1,
+                "incorrect": 3,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.25,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "4da3dade-2d68-4afa-bc9a-498ed55d9dce",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 220.3788,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "54cea4fd-4536-472b-9587-5d0be5e93a10",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 5493.6491,
+          "inputTokens": 513,
+          "outputTokens": 430,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.043525,
+          "actualUsd": 0.005326,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "4da3dade-2d68-4afa-bc9a-498ed55d9dce"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 17,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "schlafen-cold-form",
+      "query": "schl\u00E4fst",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000017",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_751293d9f1f54f4ca2c74c6434681eb5",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 51036.3659,
+          "firstUsableMs": 50519.0952,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "schlafen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "sleep",
+                        "definition": "To spend time in the natural state of rest in which one is not awake."
+                      },
+                      {
+                        "text": "be asleep",
+                        "definition": "To be in a state of sleep at the time in question."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "stay overnight",
+                        "definition": "To use a place as lodging for the night, with the emphasis on where one stays rather than on sleeping itself."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "sleep with someone",
+                        "definition": "To have sex with another person; an indirect expression that does not literally refer to sleeping."
+                      },
+                      {
+                        "text": "have sex with someone",
+                        "definition": "To engage in sexual activity with another person, stated directly."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "not be paying attention",
+                        "definition": null
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "schl\u00E4fst",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 5,
+            "required": 5,
+            "covered": 3,
+            "missing": 2,
+            "unscored": 5,
+            "precision": 0.4444444444444444444444444444,
+            "coverage": 0.6,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 2,
+                "covered": 0,
+                "missing": 2,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 4,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.3333333333333333333333333333,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": "pending_review"
+        }
+      ],
+      "calls": [
+        {
+          "id": "62747fc6-92ff-491c-b9bb-d31b293292a1",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 323.361,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "c80bef8f-7e0a-4ddb-b9a0-8da1d2f1be0a",
+          "countCallId": null
+        },
+        {
+          "id": "e719981e-fbba-496e-b38b-e111fdf97ce6",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1206.227,
+          "inputTokens": 1003,
+          "outputTokens": 124,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229875,
+          "actualUsd": 0.00016230,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "c80bef8f-7e0a-4ddb-b9a0-8da1d2f1be0a",
+          "countCallId": "62747fc6-92ff-491c-b9bb-d31b293292a1"
+        },
+        {
+          "id": "01f22bdb-5c60-4903-95db-15ca09c4a334",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 383.922,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "c80bef8f-7e0a-4ddb-b9a0-8da1d2f1be0a",
+          "countCallId": null
+        },
+        {
+          "id": "6d462a06-634c-4a6b-a4e9-ea9385d687ff",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1892.76,
+          "inputTokens": 1498,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04845000,
+          "actualUsd": 0.00403600,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "c80bef8f-7e0a-4ddb-b9a0-8da1d2f1be0a",
+          "countCallId": "01f22bdb-5c60-4903-95db-15ca09c4a334"
+        },
+        {
+          "id": "d7c07bb0-60c7-43b3-881b-fb925f276407",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 398.969,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2738,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "58027627-8b36-40b9-8b67-bf25176c19cf",
+          "countCallId": null
+        },
+        {
+          "id": "af25e2a4-2222-4d87-a38a-14e21d22d7cd",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 21231.66,
+          "inputTokens": 2738,
+          "outputTokens": 1836,
+          "reasoningTokens": 192,
+          "reservedUsd": 0.05465000,
+          "actualUsd": 0.02383600,
+          "countedInputTokens": 2738,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "58027627-8b36-40b9-8b67-bf25176c19cf",
+          "countCallId": "d7c07bb0-60c7-43b3-881b-fb925f276407"
+        },
+        {
+          "id": "89295506-5285-4389-b53c-6039c8a8b141",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1137.922,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2631,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "58027627-8b36-40b9-8b67-bf25176c19cf",
+          "countCallId": null
+        },
+        {
+          "id": "13e2a4c9-9108-48fd-b18e-b2d31fd73272",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 18515.759,
+          "inputTokens": 2631,
+          "outputTokens": 1533,
+          "reasoningTokens": 866,
+          "reservedUsd": 0.05411500,
+          "actualUsd": 0.02059200,
+          "countedInputTokens": 2631,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "58027627-8b36-40b9-8b67-bf25176c19cf",
+          "countCallId": "89295506-5285-4389-b53c-6039c8a8b141"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 18,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "schlafen-cold-form",
+      "query": "schl\u00E4fst",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000018",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_57451f93704a4ed1aa88e928b3551ef7",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 186.546,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 5,
+            "covered": 0,
+            "missing": 5,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 2,
+                "covered": 0,
+                "missing": 2,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 19,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000019",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_ad97ad82153045f884c7b56bbf0b1be2",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 10930.898,
+          "firstUsableMs": 10930.8985,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Die F\u00E4higkeit haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the ability to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the skill, strength, or capacity needed to do something."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Eine Sprache beherrschen oder eine erlernte T\u00E4tigkeit aus\u00FCben k\u00F6nnen.",
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have a working command of a language or subject."
+                      },
+                      {
+                        "text": "know how to",
+                        "definition": "To have learned how to perform an activity."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Aufgrund der Umst\u00E4nde die M\u00F6glichkeit oder Gelegenheit haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something under the circumstances."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To be in a position to do something because circumstances allow it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Die Erlaubnis haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something, especially in everyday speech."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something, especially in formal usage."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "M\u00F6glich sein; eintreten oder zutreffen k\u00F6nnen.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be capable of occurring under some conditions."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To express that something is possibly true or could happen."
+                      },
+                      {
+                        "text": "might",
+                        "definition": "To express an uncertain possibility."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Zeit haben oder verf\u00FCgbar sein.",
+                    "translations": [
+                      {
+                        "text": "be available",
+                        "definition": "To be free at the time in question to take part in an activity."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "infinitive",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "first",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "third",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "first",
+                    "number": "plural"
+                  },
+                  {
+                    "text": "k\u00F6nnen",
+                    "type": "finite",
+                    "mood": "subjunctive I",
+                    "tense": "present",
+                    "person": "third",
+                    "number": "plural"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 6,
+            "incorrect": 13,
+            "required": 4,
+            "covered": 4,
+            "missing": 0,
+            "unscored": 12,
+            "precision": 0.3157894736842105263157894737,
+            "coverage": 1,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 1,
+                "incorrect": 4,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2,
+                "coverage": 1
+              },
+              "translation": {
+                "correct": 3,
+                "incorrect": 9,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.25,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "921158ef-1a3e-4d0b-80ea-00dcaafafaeb",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 228.1087,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "c294d561-70d6-40a1-bb35-549e71a022e4",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 10701.3508,
+          "inputTokens": 513,
+          "outputTokens": 880,
+          "reasoningTokens": 132,
+          "reservedUsd": 0.043525,
+          "actualUsd": 0.009826,
+          "countedInputTokens": 513,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "921158ef-1a3e-4d0b-80ea-00dcaafafaeb"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 20,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000020",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_c301e19a1b3042a9a93e7e6e99e10c08",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 49663.2149,
+          "firstUsableMs": 49268.4042,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or physical or mental capacity to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the personal ability needed to carry out an action."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have an opportunity to do something, or for something to be feasible under the circumstances."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something; also used in questions asking for permission."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something, especially when permission is stated or requested more formally."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "could",
+                        "definition": null
+                      },
+                      {
+                        "text": "may",
+                        "definition": null
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": null
+                      },
+                      {
+                        "text": "know how to",
+                        "definition": null
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "be to blame for",
+                        "definition": null
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 5,
+            "incorrect": 7,
+            "required": 4,
+            "covered": 3,
+            "missing": 1,
+            "unscored": 5,
+            "precision": 0.4166666666666666666666666667,
+            "coverage": 0.75,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 3,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.3,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "55390232-cae1-4eb6-a5aa-3d0d343f5b2b",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 281.916,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "019efe1a-678b-4126-9c86-871e1a667fb1",
+          "countCallId": null
+        },
+        {
+          "id": "26fddc3d-4458-4de1-b410-0d7165a04a6b",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1000.61,
+          "inputTokens": 1003,
+          "outputTokens": 95,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229875,
+          "actualUsd": 0.00014780,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "019efe1a-678b-4126-9c86-871e1a667fb1",
+          "countCallId": "55390232-cae1-4eb6-a5aa-3d0d343f5b2b"
+        },
+        {
+          "id": "567aa091-8500-4806-adc7-fa92f79295f8",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 307.971,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1474,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "019efe1a-678b-4126-9c86-871e1a667fb1",
+          "countCallId": null
+        },
+        {
+          "id": "e789af95-08a3-4786-8bae-99d73ccd32ce",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1982.684,
+          "inputTokens": 1474,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04833000,
+          "actualUsd": 0.00398800,
+          "countedInputTokens": 1474,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "019efe1a-678b-4126-9c86-871e1a667fb1",
+          "countCallId": "567aa091-8500-4806-adc7-fa92f79295f8"
+        },
+        {
+          "id": "31407549-8a2a-44e9-95c1-7a9f5c858431",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 377.254,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "6683b624-e109-4d64-8e38-03a5564a8300",
+          "countCallId": null
+        },
+        {
+          "id": "8d055dd2-a027-40c9-bc97-8c43a0722435",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 26400.273,
+          "inputTokens": 2753,
+          "outputTokens": 2330,
+          "reasoningTokens": 291,
+          "reservedUsd": 0.05472500,
+          "actualUsd": 0.02880600,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "6683b624-e109-4d64-8e38-03a5564a8300",
+          "countCallId": "31407549-8a2a-44e9-95c1-7a9f5c858431"
+        },
+        {
+          "id": "8db9810b-51ed-4a89-90bf-d77ae3d59bc3",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 402.367,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 3107,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "6683b624-e109-4d64-8e38-03a5564a8300",
+          "countCallId": null
+        },
+        {
+          "id": "00a292f0-df97-4082-8d8d-83d96abaf43d",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 13674.65,
+          "inputTokens": 3107,
+          "outputTokens": 1171,
+          "reasoningTokens": 397,
+          "reservedUsd": 0.05649500,
+          "actualUsd": 0.01792400,
+          "countedInputTokens": 3107,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "6683b624-e109-4d64-8e38-03a5564a8300",
+          "countCallId": "8db9810b-51ed-4a89-90bf-d77ae3d59bc3"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 21,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000021",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_0b6914f684bf483d98c7e4d11d0b845d",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 192.4851,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 4,
+            "covered": 0,
+            "missing": 4,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    },
+    {
+      "order": 22,
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000022",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_aa877d8ffbaa4826ae01752602336edd",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 9412.4521,
+          "firstUsableMs": 9412.4528,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": "Die F\u00E4higkeit oder das n\u00F6tige K\u00F6nnen haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or ability to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the capacity to do something."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Eine Sprache, ein Fach oder eine T\u00E4tigkeit beherrschen.",
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have a working knowledge of a subject or language."
+                      },
+                      {
+                        "text": "be proficient in",
+                        "definition": "To have enough skill or knowledge to use a language or perform an activity competently."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Aufgrund der Umst\u00E4nde die M\u00F6glichkeit haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or practical means to do something."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Ausdr\u00FCcken, dass etwas m\u00F6glicherweise geschieht oder zutrifft.",
+                    "translations": [
+                      {
+                        "text": "could",
+                        "definition": "Used to say that something is possible without claiming that it is certain."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "Used to indicate that something might happen or be true."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": "Die Erlaubnis haben, etwas zu tun.",
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "Used to ask for or grant permission, especially in formal contexts."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "first",
+                    "number": "singular"
+                  },
+                  {
+                    "text": "kann",
+                    "type": "finite",
+                    "mood": "indicative",
+                    "tense": "present",
+                    "person": "third",
+                    "number": "singular"
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 6,
+            "incorrect": 7,
+            "required": 6,
+            "covered": 5,
+            "missing": 1,
+            "unscored": 9,
+            "precision": 0.4615384615384615384615384615,
+            "coverage": 0.8333333333333333333333333333,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 2,
+                "incorrect": 0,
+                "required": 3,
+                "covered": 2,
+                "missing": 1,
+                "precision": 1,
+                "coverage": 0.6666666666666666666666666667
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "3d2288b1-071d-4c64-9508-744d46d6633d",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 236.3916,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0,
+          "actualUsd": 0,
+          "countedInputTokens": 508,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": null
+        },
+        {
+          "id": "94e59655-056c-4137-813b-7917966e40ec",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 9174.5246,
+          "inputTokens": 508,
+          "outputTokens": 751,
+          "reasoningTokens": 170,
+          "reservedUsd": 0.04350,
+          "actualUsd": 0.008526,
+          "countedInputTokens": 508,
+          "stage": "query_resolution",
+          "schema": "lexiloop_research_core_v1",
+          "role": "direct",
+          "jobId": null,
+          "countCallId": "3d2288b1-071d-4c64-9508-744d46d6633d"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 23,
+      "arm": "hybrid",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000023",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_4ac527f852934044bcbbca2476a88237",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 43986.078,
+          "firstUsableMs": 43480.0741,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill, strength, or other personal capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To have the ability to perform an action; this wording also works in grammatical environments where the modal can does not."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned a language or some material well enough to use or recall it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or practical means to do something because the circumstances allow it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something, as opposed to merely having the ability to do it."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something; often used to grant or request permission more formally."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To indicate that something is possibly true or may happen, without asserting that it is true or will happen."
+                      },
+                      {
+                        "text": "might",
+                        "definition": "To present an explanation or outcome tentatively as one possibility."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "be to blame",
+                        "definition": "To bear responsibility for what happened, especially when that responsibility is denied or questioned."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 8,
+            "required": 6,
+            "covered": 3,
+            "missing": 3,
+            "unscored": 9,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 0.5,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "caf671ed-560f-48e5-b40a-187a0ece27f4",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 265.922,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 998,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "23800a33-0573-4abe-a5d6-fb6cee7177e6",
+          "countCallId": null
+        },
+        {
+          "id": "98539179-a508-4dd2-805c-8a6ff70fca38",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1172.646,
+          "inputTokens": 998,
+          "outputTokens": 124,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229750,
+          "actualUsd": 0.00016180,
+          "countedInputTokens": 998,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "23800a33-0573-4abe-a5d6-fb6cee7177e6",
+          "countCallId": "caf671ed-560f-48e5-b40a-187a0ece27f4"
+        },
+        {
+          "id": "a947932c-1fe2-42b3-8c37-f6832862b3d2",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 284.515,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "23800a33-0573-4abe-a5d6-fb6cee7177e6",
+          "countCallId": null
+        },
+        {
+          "id": "e116fe8d-5148-4141-bfac-f90d124f74b7",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1907.622,
+          "inputTokens": 1498,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04845000,
+          "actualUsd": 0.00403600,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "23800a33-0573-4abe-a5d6-fb6cee7177e6",
+          "countCallId": "a947932c-1fe2-42b3-8c37-f6832862b3d2"
+        },
+        {
+          "id": "c388424a-7e00-4192-9b6d-b09e1bff8382",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 331.1,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "5ad3a9fa-f49b-4d62-b65a-975b89d817bb",
+          "countCallId": null
+        },
+        {
+          "id": "c3c4ed77-9393-40bb-a2dc-5a779cb43736",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 24418.703,
+          "inputTokens": 2753,
+          "outputTokens": 2171,
+          "reasoningTokens": 315,
+          "reservedUsd": 0.05472500,
+          "actualUsd": 0.02721600,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "5ad3a9fa-f49b-4d62-b65a-975b89d817bb",
+          "countCallId": "c388424a-7e00-4192-9b6d-b09e1bff8382"
+        },
+        {
+          "id": "9273c7b6-5924-440f-9623-927587d1f19e",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 314.144,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2775,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "5ad3a9fa-f49b-4d62-b65a-975b89d817bb",
+          "countCallId": null
+        },
+        {
+          "id": "55640d92-d2d5-45b0-b90b-e9fdba3d1888",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 9923.334,
+          "inputTokens": 2775,
+          "outputTokens": 826,
+          "reasoningTokens": 101,
+          "reservedUsd": 0.05483500,
+          "actualUsd": 0.01381000,
+          "countedInputTokens": 2775,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "5ad3a9fa-f49b-4d62-b65a-975b89d817bb",
+          "countCallId": "9273c7b6-5924-440f-9623-927587d1f19e"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 24,
+      "arm": "db_only",
+      "scenario": "cold",
+      "repetition": 2,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000024",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_e00c5a2153a24c85b44a2bdf7c81fd52",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "not_found",
+          "latencyMs": 191.5096,
+          "firstUsableMs": null,
+          "cacheHit": false,
+          "answer": {
+            "owners": []
+          },
+          "quality": {
+            "correct": 0,
+            "incorrect": 0,
+            "required": 6,
+            "covered": 0,
+            "missing": 6,
+            "unscored": 0,
+            "precision": null,
+            "coverage": 0,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "pos": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [],
+      "failure": null
+    }
+  ],
+  "aggregates": [
+    {
+      "arm": "db_only",
+      "scenario": "cold",
+      "requests": 8,
+      "successful": 8,
+      "failed": 0,
+      "cancelled": 0,
+      "meanMs": 332.4045125,
+      "p50Ms": 193.0858,
+      "p95Ms": 975.7916,
+      "physicalCalls": 0,
+      "countCalls": 0,
+      "generationCalls": 0,
+      "unknownCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "actualUsd": 0,
+      "unknownReservedUsd": 0,
+      "precision": null,
+      "coverage": 0,
+      "cacheHitRate": 0
+    },
+    {
+      "arm": "direct_llm",
+      "scenario": "cold",
+      "requests": 8,
+      "successful": 8,
+      "failed": 0,
+      "cancelled": 0,
+      "meanMs": 9091.2781125,
+      "p50Ms": 9710.455,
+      "p95Ms": 11046.7737,
+      "physicalCalls": 16,
+      "countCalls": 8,
+      "generationCalls": 8,
+      "unknownCalls": 0,
+      "inputTokens": 4082,
+      "outputTokens": 5630,
+      "reasoningTokens": 851,
+      "actualUsd": 0.064464,
+      "unknownReservedUsd": 0,
+      "precision": 0.4271844660194174757281553398,
+      "coverage": 0.95,
+      "cacheHitRate": 0
+    },
+    {
+      "arm": "hybrid",
+      "scenario": "cold",
+      "requests": 8,
+      "successful": 7,
+      "failed": 1,
+      "cancelled": 0,
+      "meanMs": 39496.116828571428571428571429,
+      "p50Ms": 42148.8741,
+      "p95Ms": 49663.2149,
+      "physicalCalls": 64,
+      "countCalls": 32,
+      "generationCalls": 32,
+      "unknownCalls": 0,
+      "inputTokens": 62375,
+      "outputTokens": 22335,
+      "reasoningTokens": 3632,
+      "actualUsd": 0.32461220,
+      "unknownReservedUsd": 0,
+      "precision": 0.4285714285714285714285714286,
+      "coverage": 0.65,
+      "cacheHitRate": 0
+    }
+  ],
+  "cancelled": false,
+  "failure": "incomplete_trial"
+}

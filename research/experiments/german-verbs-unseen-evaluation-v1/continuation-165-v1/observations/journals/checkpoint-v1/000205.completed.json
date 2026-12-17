@@ -1,0 +1,248 @@
+{
+  "order": 205,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V01-incomplete-lemma",
+  "query": "basteln",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000205",
+    "snapshotId": "V01-incomplete",
+    "storage": "lexiloop_benchmark_abf82935de384882b58f61fe036339bf",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": [
+        {
+          "lemma": "basteln",
+          "variant": "simple",
+          "partOfSpeech": "verb",
+          "senses": [
+            {
+              "sourceDefinition": "handwerklich kleine Gegenst\u00E4nde herstellen",
+              "translations": [
+                {
+                  "text": "make",
+                  "definition": null
+                }
+              ]
+            }
+          ],
+          "forms": [
+            {
+              "text": "basteln",
+              "type": "infinitive",
+              "mood": null,
+              "tense": null,
+              "person": null,
+              "number": null
+            },
+            {
+              "text": "bastelst",
+              "type": "finite",
+              "mood": "indicative",
+              "tense": "present",
+              "person": "second",
+              "number": "singular"
+            },
+            {
+              "text": "bastelst",
+              "type": "finite",
+              "mood": "subjunctive_i",
+              "tense": "present",
+              "person": "second",
+              "number": "singular"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 8907.1593,
+      "firstUsableMs": 8907.1601,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "basteln",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Kleine Gegenst\u00E4nde, Dekorationen oder Modelle als Freizeitbesch\u00E4ftigung von Hand herstellen.",
+                "translations": [
+                  {
+                    "text": "do crafts",
+                    "definition": "Make decorative or practical objects by hand as a leisure activity."
+                  },
+                  {
+                    "text": "make things by hand",
+                    "definition": "Create objects such as decorations, toys, or models using simple materials and tools."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "An etwas arbeiten, indem man Verschiedenes ausprobiert und nach und nach \u00C4nderungen vornimmt.",
+                "translations": [
+                  {
+                    "text": "tinker with",
+                    "definition": "Experiment with something by making small adjustments or trying out different ways to improve it."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Etwas mit einfachen oder gerade verf\u00FCgbaren Mitteln improvisiert herstellen.",
+                "translations": [
+                  {
+                    "text": "cobble together",
+                    "definition": "Put something together in an improvised way using whatever materials or resources are available."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "basteln",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "basteln",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "basteln",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "basteln",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "basteln",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 2,
+        "incorrect": 4,
+        "required": 4,
+        "covered": 2,
+        "missing": 2,
+        "unscored": 9,
+        "precision": 0.3333333333333333333333333333,
+        "coverage": 0.5,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 4,
+            "required": 2,
+            "covered": 0,
+            "missing": 2,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "eca5a37d-0265-448e-b29a-10db39386655",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 280.7932,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "9f949a68-479a-4122-ac18-a2e8412048d6",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8621.1925,
+      "inputTokens": 509,
+      "outputTokens": 704,
+      "reasoningTokens": 126,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.008058,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "eca5a37d-0265-448e-b29a-10db39386655"
+    }
+  ],
+  "failure": null
+}

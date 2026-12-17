@@ -1,0 +1,289 @@
+{
+  "order": 63,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V07-empty-lemma",
+  "query": "schwellen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000063",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_fd5bffe1822e4e7abf757c758a1b2322",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 50459.51,
+      "firstUsableMs": 49995.4474,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "schwellen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "swell",
+                    "definition": "To become larger, as when tissue becomes inflamed or a material absorbs moisture."
+                  },
+                  {
+                    "text": "puff up",
+                    "definition": "To become visibly swollen, especially around the eyes or elsewhere on the face."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "swell",
+                    "definition": "To grow progressively louder or fuller, as music or a chorus of voices does."
+                  },
+                  {
+                    "text": "grow louder",
+                    "definition": "To increase in loudness over time, without necessarily becoming fuller in tone."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "swell",
+                    "definition": "To build in intensity, as a feeling of pride or anger does."
+                  },
+                  {
+                    "text": "intensify",
+                    "definition": "To become more strongly felt, without the figurative image of swelling."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "swell",
+                    "definition": "To make something expand or bulge, as wind does to a sail."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 5,
+        "incorrect": 4,
+        "required": 5,
+        "covered": 5,
+        "missing": 0,
+        "unscored": 7,
+        "precision": 0.5555555555555555555555555556,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 3,
+            "incorrect": 4,
+            "required": 3,
+            "covered": 3,
+            "missing": 0,
+            "precision": 0.4285714285714285714285714286,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": "pending_review"
+    }
+  ],
+  "calls": [
+    {
+      "id": "570280b1-393e-4c38-abe2-4b29fb953dc6",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 418.92,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "77c07faa-a622-42fd-9a59-78ad141add06",
+      "countCallId": null
+    },
+    {
+      "id": "378be6c0-c6db-436e-a1f0-880210217115",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 2206.603,
+      "inputTokens": 999,
+      "outputTokens": 95,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00014740,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "77c07faa-a622-42fd-9a59-78ad141add06",
+      "countCallId": "570280b1-393e-4c38-abe2-4b29fb953dc6"
+    },
+    {
+      "id": "003b129d-1351-4f6e-8c35-6a2710cca13d",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 369.724,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1462,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "77c07faa-a622-42fd-9a59-78ad141add06",
+      "countCallId": null
+    },
+    {
+      "id": "bee3675b-c5e5-420b-9490-1d8734a8b7ba",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1977.568,
+      "inputTokens": 1462,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04827000,
+      "actualUsd": 0.00396400,
+      "countedInputTokens": 1462,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "77c07faa-a622-42fd-9a59-78ad141add06",
+      "countCallId": "003b129d-1351-4f6e-8c35-6a2710cca13d"
+    },
+    {
+      "id": "776cba7e-f87d-4dd0-bc17-23071b193c1d",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 550.398,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "e454edd4-e43b-49f1-9f90-67c8507cb33b",
+      "countCallId": null
+    },
+    {
+      "id": "66e40576-756f-46db-9539-0735699b8a77",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 23771.362,
+      "inputTokens": 2797,
+      "outputTokens": 1725,
+      "reasoningTokens": 512,
+      "reservedUsd": 0.05494500,
+      "actualUsd": 0.02284400,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "e454edd4-e43b-49f1-9f90-67c8507cb33b",
+      "countCallId": "776cba7e-f87d-4dd0-bc17-23071b193c1d"
+    },
+    {
+      "id": "541b2137-df22-4afd-b0d9-cf2ce8ac7295",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 591.997,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2726,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "e454edd4-e43b-49f1-9f90-67c8507cb33b",
+      "countCallId": null
+    },
+    {
+      "id": "662e81a3-8d35-4b4d-a058-e6ef81623f75",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 15383.697,
+      "inputTokens": 2726,
+      "outputTokens": 1037,
+      "reasoningTokens": 503,
+      "reservedUsd": 0.05459000,
+      "actualUsd": 0.01582200,
+      "countedInputTokens": 2726,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "e454edd4-e43b-49f1-9f90-67c8507cb33b",
+      "countCallId": "541b2137-df22-4afd-b0d9-cf2ce8ac7295"
+    }
+  ],
+  "failure": null
+}

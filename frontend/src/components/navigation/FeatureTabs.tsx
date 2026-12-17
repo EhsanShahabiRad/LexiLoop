@@ -27,7 +27,7 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
         onClick={() => onChange("saved")}
       >
         <svg className="feature-tab-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-        {t("tabs.saved")}
+        {t("tabs.leitner")}
       </button>
       <button
         type="button"
@@ -38,8 +38,10 @@ export function FeatureTabs({ activeTab, onChange }: FeatureTabsProps) {
         <svg className="feature-tab-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 6h7l2 3h9v12H3z" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
         {t("tabs.collections")}
       </button>
-      <button type="button" className="feature-tab disabled" disabled>
-        {t("tabs.review")} <span>{t("common.states.soon")}</span>
+      <button type="button" className={activeTab === "review" ? "feature-tab active" : "feature-tab"}
+        aria-current={activeTab === "review" ? "page" : undefined} onClick={() => onChange("review")}>
+        <svg className="feature-tab-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 3h14v18H5zM8 11l3 3 5-6" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
+        {t("tabs.review")}
       </button>
       <button type="button" className="feature-tab disabled" disabled>
         {t("tabs.audio")} <span>{t("common.states.soon")}</span>

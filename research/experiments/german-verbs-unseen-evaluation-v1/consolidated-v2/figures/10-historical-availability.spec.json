@@ -1,0 +1,262 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Historical result availability:descriptive comparison only. Counts are usable/executed;stages differ in vocabulary,state mix,reuse,scenario and missingness. Test03 selection N20;combined evidence from separate execution batches. Test02 is a selected historical reassessment.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Historical result availability:descriptive comparison only",
+    "subtitle": [
+      "Counts are usable/executed;stages differ in vocabulary,state mix,reuse,scenario and missingness.",
+      "Test03 selection N20;combined evidence from separate execution batches. Test02 is a selected historical reassessment."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "Pilot N4 / DB only",
+          "series": "DB only",
+          "value": 33.333333333333336,
+          "note": "84/252"
+        },
+        {
+          "label": "Pilot N4 / Direct LLM",
+          "series": "Direct LLM",
+          "value": 100,
+          "note": "252/252"
+        },
+        {
+          "label": "Pilot N4 / Hybrid",
+          "series": "Hybrid",
+          "value": 88.0952380952381,
+          "note": "222/252"
+        },
+        {
+          "label": "Refined N4 / DB only",
+          "series": "DB only",
+          "value": 33.333333333333336,
+          "note": "84/252"
+        },
+        {
+          "label": "Refined N4 / Direct LLM",
+          "series": "Direct LLM",
+          "value": 98.82352941176471,
+          "note": "168/170"
+        },
+        {
+          "label": "Refined N4 / Hybrid",
+          "series": "Hybrid",
+          "value": 100,
+          "note": "170/170"
+        },
+        {
+          "label": "Test02 N4 / DB only",
+          "series": "DB only",
+          "value": 33.333333333333336,
+          "note": "8/24"
+        },
+        {
+          "label": "Test02 N4 / Direct LLM",
+          "series": "Direct LLM",
+          "value": 100,
+          "note": "24/24"
+        },
+        {
+          "label": "Test02 N4 / Hybrid",
+          "series": "Hybrid",
+          "value": 100,
+          "note": "24/24"
+        },
+        {
+          "label": "Test03 combined / DB only",
+          "series": "DB only",
+          "value": 36.58536585365854,
+          "note": "45/123"
+        },
+        {
+          "label": "Test03 combined / Direct LLM",
+          "series": "Direct LLM",
+          "value": 99.1869918699187,
+          "note": "122/123"
+        },
+        {
+          "label": "Test03 combined / Hybrid",
+          "series": "Hybrid",
+          "value": 98.38709677419355,
+          "note": "122/124"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        110
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Usable executed requests (%)",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial",
+      "labelFontSize": 12
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "value",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -52,6 +52,7 @@ export function useCollections(pairId: string, client: ApiClient) {
   }, [selectedCollectionId, refreshCollectionItems]);
 
   function selectCollection(id: string) {
+    if (id === selectedRef.current) return;
     selectedRef.current = id;
     reads.current++;
     setCollectionItems([]);
@@ -74,12 +75,23 @@ export function useCollections(pairId: string, client: ApiClient) {
     }
   }
 
+  async function createNamedCollection(name: string, tags: string[] = []): Promise<CollectionDto | null> {
+    if (!name.trim()) return null;
+    let created: CollectionDto | null = null;
+    const success = await mutate(() => client.createCollection({ languagePairId: pairId, name: name.trim(), tags }),
+      value => {
+        created = value;
+        setCollections(current => [...current.filter(item => item.id !== value.id), value]);
+      }, t("status.collectionCreated"));
+    return success ? created : null;
+  }
+
   return {
     ...state, collections, selectedCollectionId, selectedCollection, collectionItems, busy,
     itemsStatus: itemState.status, itemsMessage: itemState.message,
     newCollectionName, newCollectionTags, renameCollectionName,
     setNewCollectionName, setNewCollectionTags, setRenameCollectionName,
-    selectCollection, loadCollections, refreshCollectionItems,
+    selectCollection, loadCollections, refreshCollectionItems, createNamedCollection,
     forgetMeaning: (id: string) => {
       reads.current++;
       setCollectionItems(current => current.filter(item => item.userMeaningId !== id));
@@ -88,13 +100,13 @@ export function useCollections(pairId: string, client: ApiClient) {
       event.preventDefault();
       const name = newCollectionName.trim();
       if (!name) return false;
-      return mutate(() => client.createCollection({ languagePairId: pairId, name,
-        tags: [...new Set(newCollectionTags.split(",").map(tag => tag.trim()).filter(Boolean))] }),
-      created => {
-        setCollections(current => [...current.filter(item => item.id !== created.id), created]);
+      const created = await createNamedCollection(name,
+        [...new Set(newCollectionTags.split(",").map(tag => tag.trim()).filter(Boolean))]);
+      if (created) {
         selectCollection(created.id);
         setNewCollectionName(""); setNewCollectionTags("");
-      }, t("status.collectionCreated"));
+      }
+      return created !== null;
     },
     renameCollection: async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -132,6 +144,15 @@ export function useCollections(pairId: string, client: ApiClient) {
           setCollectionItems(current => [...current.filter(item => item.userMeaningId !== id), added]);
         }
       }, t("status.meaningAddedToCollection"));
+    },
+    removeSavedFromCollection: async (collectionId: string, id: string) => {
+      if (!collections.some(c => c.id === collectionId)) return false;
+      return mutate(() => client.removeCollectionItem(collectionId, id), () => {
+        if (selectedRef.current === collectionId) {
+          reads.current++;
+          setCollectionItems(current => current.filter(item => item.userMeaningId !== id));
+        }
+      }, t("status.meaningRemovedFromCollection"));
     },
     removeItemFromCollection: async (id: string) => {
       const collectionId = selectedRef.current;

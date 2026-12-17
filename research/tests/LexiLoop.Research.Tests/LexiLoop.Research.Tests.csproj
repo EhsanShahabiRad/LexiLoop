@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LexiLoop.Research.Evaluation/LexiLoop.Research.Evaluation.csproj" />
+    <ProjectReference Include="../../tools/LexiLoop.DictionaryEvaluation/LexiLoop.DictionaryEvaluation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="LexiLoop.Infrastructure.Tests" />
+    <Compile Include="../../../backend/tests/LexiLoop.Infrastructure.Tests/OpenAiDictionaryTestRig.cs" Link="Support/OpenAiDictionaryTestRig.cs" />
+    <Compile Include="../../../backend/tests/LexiLoop.Infrastructure.Tests/DictionaryAiTestWork.cs" Link="Support/DictionaryAiTestWork.cs" />
+    <Compile Include="../../../backend/tests/LexiLoop.Infrastructure.Tests/DictionaryRuntimeTestDatabase.cs" Link="Support/DictionaryRuntimeTestDatabase.cs" />
+    <None Update="Fixtures/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

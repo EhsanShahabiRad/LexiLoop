@@ -1,0 +1,271 @@
+{
+  "version": "lexiloop-benchmark-wire-evidence-v1",
+  "id": "670f4a21-157b-4984-9084-5b26162f851a",
+  "binding": {
+    "arm": "direct_llm",
+    "snapshot": "V01-incomplete",
+    "trialId": "000208"
+  },
+  "durationMs": 4690.3479,
+  "httpStatus": 200,
+  "errorBodyOmitted": false,
+  "body": {
+    "access_programs": {
+      "cyber": "standard"
+    },
+    "background": false,
+    "billing": {
+      "payer": "developer"
+    },
+    "completed_at": 1797311729,
+    "created_at": 1797311724,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0306afbb12962bd6016b20ccec9ad087d2bee68159fe3a3407",
+    "image": {
+      "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": "Resolve the query into German verb dictionary owners with English reference language. Return common distinct senses, English translations and a separate English definition for each translation. Include only infinitive and atomic forms exactly matching the German input query, with all valid grammatical slots. Do not include unrelated conjugations, examples, personal data or commentary. Preserve separable/reflexive identities. partOfSpeech must be verb. variant must use simple, separable_prefix_stress, inseparable_stem_stress or unknown. English queries must return matching German verb owners. Use status completed and reasonCode null for supported owners. Use status not_found and reasonCode not_found for no supported result; status uncertain and reasonCode insufficient_confidence when unsure. Both require an empty owners array. No reference answers or database content are supplied.",
+    "max_output_tokens": 4096,
+    "max_tool_calls": null,
+    "model": "gpt-6.2-sol",
+    "moderation": null,
+    "object": "response",
+    "output": [
+      {
+        "content": [
+          {
+            "annotations": [],
+            "logprobs": [],
+            "text": "{\n  \u0022status\u0022: \u0022completed\u0022,\n  \u0022reasonCode\u0022: null,\n  \u0022owners\u0022: [\n    {\n      \u0022lemma\u0022: \u0022basteln\u0022,\n      \u0022variant\u0022: \u0022simple\u0022,\n      \u0022partOfSpeech\u0022: \u0022verb\u0022,\n      \u0022senses\u0022: [\n        {\n          \u0022sourceDefinition\u0022: \u0022Kleine Gegenst\u00E4nde wie Dekorationen, Spielzeug oder Modelle von Hand herstellen.\u0022,\n          \u0022translations\u0022: [\n            {\n              \u0022text\u0022: \u0022do crafts\u0022,\n              \u0022definition\u0022: \u0022To make decorative or practical objects by hand as a creative activity.\u0022\n            },\n            {\n              \u0022text\u0022: \u0022make things by hand\u0022,\n              \u0022definition\u0022: \u0022To create objects such as models, toys, or decorations using simple materials and tools.\u0022\n            }\n          ]\n        },\n        {\n          \u0022sourceDefinition\u0022: \u0022An einem Gegenstand oder Projekt t\u00FCfteln, um es zu reparieren, zu ver\u00E4ndern oder weiterzuentwickeln.\u0022,\n          \u0022translations\u0022: [\n            {\n              \u0022text\u0022: \u0022tinker with\u0022,\n              \u0022definition\u0022: \u0022To make small, often experimental changes to something in an effort to fix or improve it.\u0022\n            }\n          ]\n        }\n      ],\n      \u0022forms\u0022: [\n        {\n          \u0022text\u0022: \u0022basteln\u0022,\n          \u0022type\u0022: \u0022infinitive\u0022,\n          \u0022mood\u0022: null,\n          \u0022tense\u0022: null,\n          \u0022person\u0022: null,\n          \u0022number\u0022: null\n        },\n        {\n          \u0022text\u0022: \u0022bastelst\u0022,\n          \u0022type\u0022: \u0022finite\u0022,\n          \u0022mood\u0022: \u0022indicative\u0022,\n          \u0022tense\u0022: \u0022present\u0022,\n          \u0022person\u0022: \u0022second\u0022,\n          \u0022number\u0022: \u0022singular\u0022\n        }\n      ]\n    }\n  ]\n}",
+            "type": "output_text"
+          }
+        ],
+        "id": "msg_0306afbb12962bd6016b20cced346887d2b7173d2e00f30514",
+        "phase": "final_answer",
+        "role": "assistant",
+        "status": "completed",
+        "type": "message"
+      }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_options": {
+      "mode": "explicit",
+      "ttl": "30m"
+    },
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+      "context": "all_turns",
+      "effort": "medium",
+      "mode": "standard",
+      "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+      "format": {
+        "description": null,
+        "name": "lexiloop_research_core_v1",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "not_found",
+                "uncertain"
+              ]
+            },
+            "reasonCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "owners": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lemma": {
+                    "type": "string"
+                  },
+                  "variant": {
+                    "type": "string",
+                    "enum": [
+                      "simple",
+                      "separable_prefix_stress",
+                      "inseparable_stem_stress",
+                      "unknown"
+                    ]
+                  },
+                  "partOfSpeech": {
+                    "type": "string",
+                    "enum": [
+                      "verb"
+                    ]
+                  },
+                  "senses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sourceDefinition": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "translations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "definition": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "definition"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "sourceDefinition",
+                        "translations"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "mood": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tense": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "person": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "number": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "type",
+                        "mood",
+                        "tense",
+                        "person",
+                        "number"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "lemma",
+                  "variant",
+                  "partOfSpeech",
+                  "senses",
+                  "forms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status",
+            "reasonCode",
+            "owners"
+          ],
+          "additionalProperties": false
+        },
+        "strict": true,
+        "type": "json_schema"
+      },
+      "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+      "image_gen": {
+        "input_tokens": 0,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "total_tokens": 0
+      },
+      "web_search": {
+        "num_requests": 0
+      }
+    },
+    "tools": [],
+    "top_logprobs": 0,
+    "top_p": 1.0,
+    "truncation": "disabled",
+    "usage": {
+      "input_tokens": 510,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 359,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 869
+    },
+    "user": null,
+    "metadata": {}
+  }
+}

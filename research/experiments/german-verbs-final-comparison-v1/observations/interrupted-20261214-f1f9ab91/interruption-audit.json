@@ -1,0 +1,331 @@
+{
+  "kind": "interruption_audit_with_exploratory_complete_repetitions",
+  "originalRunId": "7751b4f8-f066-42fa-93e5-11af21f8bb23",
+  "interruptedRunId": "f1f9ab91-6406-4db3-a252-97e16cfdf36a",
+  "acceptedFinalComparison": false,
+  "plannedTrials": 324,
+  "initializedTrials": 256,
+  "executedRequests": 592,
+  "unstartedRequestSlots": 164,
+  "executionByArm": [
+    {
+      "arm": "db_only",
+      "executed": 252,
+      "unstarted": 0,
+      "observedFailures": []
+    },
+    {
+      "arm": "direct_llm",
+      "executed": 170,
+      "unstarted": 82,
+      "observedFailures": [
+        {
+          "key": "direct_llm|repeated|schlafen-cold-form|2|2",
+          "failure": "invalid_form"
+        },
+        {
+          "key": "direct_llm|cold|lernen-cold-form|3|1",
+          "failure": "provider_http_failure"
+        }
+      ]
+    },
+    {
+      "arm": "hybrid",
+      "executed": 170,
+      "unstarted": 82,
+      "observedFailures": [
+        {
+          "key": "hybrid|concurrent|koennen-cold-lemma|1|1",
+          "failure": "pending_review"
+        },
+        {
+          "key": "hybrid|concurrent|koennen-cold-lemma|1|2",
+          "failure": "pending_review"
+        },
+        {
+          "key": "hybrid|concurrent|koennen-cold-lemma|1|3",
+          "failure": "pending_review"
+        }
+      ]
+    }
+  ],
+  "dbOnlySupplementaryControl": {
+    "checked": 252,
+    "strictOrderMatches": 216,
+    "contentAndMultiplicityMatches": 252,
+    "contentDifferences": []
+  },
+  "completeRepetitions": 2,
+  "exploratorySubset": {
+    "selection": "Post-hoc first chronological fully initialized repetitions; no output-based lexical selection; all failures retained; original three-repetition protocol remains incomplete",
+    "original": [
+      {
+        "arm": "db_only",
+        "requests": 168,
+        "clean": 168,
+        "failed": 0,
+        "conceptsCovered": 98,
+        "conceptsRequired": 280,
+        "selectedConceptCoverage": 0.35,
+        "physicalCalls": 0,
+        "countCalls": 0,
+        "generationCalls": 0,
+        "knownUsd": 0,
+        "unknownGenerations": 0,
+        "translationOccurrences": 98,
+        "publishedDefinitions": 98,
+        "pendingDefinitions": 0,
+        "scenarios": [
+          {
+            "scenario": "cold",
+            "requests": 24,
+            "clean": 24,
+            "failed": 0,
+            "cleanMeanMs": 365.9456083333334,
+            "cacheHits": 8
+          },
+          {
+            "scenario": "repeated",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 323.6434541666667,
+            "cacheHits": 24
+          },
+          {
+            "scenario": "concurrent",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 344.8380458333333,
+            "cacheHits": 24
+          }
+        ]
+      },
+      {
+        "arm": "direct_llm",
+        "requests": 168,
+        "clean": 168,
+        "failed": 0,
+        "conceptsCovered": 251,
+        "conceptsRequired": 280,
+        "selectedConceptCoverage": 0.8964285714285715,
+        "physicalCalls": 336,
+        "countCalls": 168,
+        "generationCalls": 168,
+        "knownUsd": 1.334226,
+        "unknownGenerations": 0,
+        "translationOccurrences": 969,
+        "publishedDefinitions": 969,
+        "pendingDefinitions": 0,
+        "scenarios": [
+          {
+            "scenario": "cold",
+            "requests": 24,
+            "clean": 24,
+            "failed": 0,
+            "cleanMeanMs": 9064.452695833334,
+            "cacheHits": 0
+          },
+          {
+            "scenario": "repeated",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 8933.307549999996,
+            "cacheHits": 0
+          },
+          {
+            "scenario": "concurrent",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 11405.443719444444,
+            "cacheHits": 0
+          }
+        ]
+      },
+      {
+        "arm": "hybrid",
+        "requests": 168,
+        "clean": 147,
+        "failed": 21,
+        "conceptsCovered": 217,
+        "conceptsRequired": 280,
+        "selectedConceptCoverage": 0.775,
+        "physicalCalls": 375,
+        "countCalls": 192,
+        "generationCalls": 183,
+        "knownUsd": 1.7573248,
+        "unknownGenerations": 0,
+        "translationOccurrences": 629,
+        "publishedDefinitions": 610,
+        "pendingDefinitions": 19,
+        "scenarios": [
+          {
+            "scenario": "cold",
+            "requests": 24,
+            "clean": 21,
+            "failed": 3,
+            "cleanMeanMs": 23176.704452380953,
+            "cacheHits": 8
+          },
+          {
+            "scenario": "repeated",
+            "requests": 72,
+            "clean": 66,
+            "failed": 6,
+            "cleanMeanMs": 8686.426253030304,
+            "cacheHits": 52
+          },
+          {
+            "scenario": "concurrent",
+            "requests": 72,
+            "clean": 60,
+            "failed": 12,
+            "cleanMeanMs": 21418.177478333335,
+            "cacheHits": 24
+          }
+        ]
+      }
+    ],
+    "current": [
+      {
+        "arm": "db_only",
+        "requests": 168,
+        "clean": 168,
+        "failed": 0,
+        "conceptsCovered": 98,
+        "conceptsRequired": 280,
+        "selectedConceptCoverage": 0.35,
+        "physicalCalls": 0,
+        "countCalls": 0,
+        "generationCalls": 0,
+        "knownUsd": 0,
+        "unknownGenerations": 0,
+        "translationOccurrences": 98,
+        "publishedDefinitions": 98,
+        "pendingDefinitions": 0,
+        "scenarios": [
+          {
+            "scenario": "cold",
+            "requests": 24,
+            "clean": 24,
+            "failed": 0,
+            "cleanMeanMs": 381.20140833333335,
+            "cacheHits": 8
+          },
+          {
+            "scenario": "repeated",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 322.1251055555555,
+            "cacheHits": 24
+          },
+          {
+            "scenario": "concurrent",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 387.20017777777775,
+            "cacheHits": 24
+          }
+        ]
+      },
+      {
+        "arm": "direct_llm",
+        "requests": 168,
+        "clean": 167,
+        "failed": 1,
+        "conceptsCovered": 252,
+        "conceptsRequired": 280,
+        "selectedConceptCoverage": 0.9,
+        "physicalCalls": 336,
+        "countCalls": 168,
+        "generationCalls": 168,
+        "knownUsd": 1.334436,
+        "unknownGenerations": 0,
+        "translationOccurrences": 971,
+        "publishedDefinitions": 971,
+        "pendingDefinitions": 0,
+        "scenarios": [
+          {
+            "scenario": "cold",
+            "requests": 24,
+            "clean": 24,
+            "failed": 0,
+            "cleanMeanMs": 11522.364866666665,
+            "cacheHits": 0
+          },
+          {
+            "scenario": "repeated",
+            "requests": 72,
+            "clean": 71,
+            "failed": 1,
+            "cleanMeanMs": 11289.35888169014,
+            "cacheHits": 0
+          },
+          {
+            "scenario": "concurrent",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 14131.009124999993,
+            "cacheHits": 0
+          }
+        ]
+      },
+      {
+        "arm": "hybrid",
+        "requests": 168,
+        "clean": 165,
+        "failed": 3,
+        "conceptsCovered": 238,
+        "conceptsRequired": 280,
+        "selectedConceptCoverage": 0.85,
+        "physicalCalls": 384,
+        "countCalls": 192,
+        "generationCalls": 192,
+        "knownUsd": 1.7728508,
+        "unknownGenerations": 0,
+        "translationOccurrences": 1045,
+        "publishedDefinitions": 944,
+        "pendingDefinitions": 101,
+        "scenarios": [
+          {
+            "scenario": "cold",
+            "requests": 24,
+            "clean": 24,
+            "failed": 0,
+            "cleanMeanMs": 27009.51245416667,
+            "cacheHits": 8
+          },
+          {
+            "scenario": "repeated",
+            "requests": 72,
+            "clean": 72,
+            "failed": 0,
+            "cleanMeanMs": 9570.655847222224,
+            "cacheHits": 56
+          },
+          {
+            "scenario": "concurrent",
+            "requests": 72,
+            "clean": 69,
+            "failed": 3,
+            "cleanMeanMs": 26045.040091304352,
+            "cacheHits": 24
+          }
+        ]
+      }
+    ]
+  },
+  "limitations": [
+    "No completion, superiority or causal claim from interrupted or post-hoc subset evidence",
+    "Original/new raw runs and reference are not rewritten or pooled",
+    "Array-order normalization applies only to supplementary DB-only answer-content control, preserving values and multiplicity",
+    "Known costs are usage-derived, not provider invoice; unknown generation remains withheld",
+    "Coverage is frozen selected-concept matching, not independently established linguistic accuracy"
+  ]
+}

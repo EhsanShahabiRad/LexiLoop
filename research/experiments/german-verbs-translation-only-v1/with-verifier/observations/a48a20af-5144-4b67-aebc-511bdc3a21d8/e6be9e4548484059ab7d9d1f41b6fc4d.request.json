@@ -1,0 +1,54 @@
+{
+  "id": "e6be9e45-4848-4059-ab7d-9d1f41b6fc4d",
+  "observationId": "T04A-051",
+  "kind": "count",
+  "endpoint": "/v1/responses/input_tokens",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+    "input": "{\u0022canonicalInfinitive\u0022:\u0022gleiten\u0022,\u0022candidates\u0022:[{\u0022candidateId\u0022:\u0022T04A-051:C0001\u0022,\u0022originalText\u0022:\u0022to glide\u0022},{\u0022candidateId\u0022:\u0022T04A-051:C0002\u0022,\u0022originalText\u0022:\u0022to slide\u0022},{\u0022candidateId\u0022:\u0022T04A-051:C0003\u0022,\u0022originalText\u0022:\u0022to slip\u0022},{\u0022candidateId\u0022:\u0022T04A-051:C0004\u0022,\u0022originalText\u0022:\u0022to skim\u0022},{\u0022candidateId\u0022:\u0022T04A-051:C0005\u0022,\u0022originalText\u0022:\u0022to coast\u0022}]}",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_test04b_paired_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "review",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

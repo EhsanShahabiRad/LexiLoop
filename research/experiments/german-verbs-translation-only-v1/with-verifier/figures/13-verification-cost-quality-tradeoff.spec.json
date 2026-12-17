@@ -1,0 +1,270 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Additional cost and correct retention per verb;no universal threshold",
+  "background": "white",
+  "width": 1000,
+  "height": 430,
+  "padding": {
+    "left": 100,
+    "right": 90,
+    "top": 100,
+    "bottom": 80
+  },
+  "title": {
+    "text": "Additional verification cost and correct retention per verb",
+    "subtitle": [
+      "Paired80observations;798original candidates;20previously evaluated verbs;source-based agent judgments,not expert gold.",
+      "Each point is one verb; coincident points can overlap. Zero-executed/zero-correct cases omitted; no universal threshold."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12
+  },
+  "data": [
+    {
+      "name": "dots",
+      "values": [
+        {
+          "verb": "basteln",
+          "category": "Regular",
+          "x": 0.003337,
+          "y": 72.72727272727273,
+          "note": "16/22"
+        },
+        {
+          "verb": "murmeln",
+          "category": "Regular",
+          "x": 0.003065,
+          "y": 100,
+          "note": "13/13"
+        },
+        {
+          "verb": "pflücken",
+          "category": "Regular",
+          "x": 0.0014415,
+          "y": 100,
+          "note": "8/8"
+        },
+        {
+          "verb": "flüstern",
+          "category": "Regular",
+          "x": 0.0022429999999999998,
+          "y": 100,
+          "note": "8/8"
+        },
+        {
+          "verb": "kneifen",
+          "category": "Irregular",
+          "x": 0.004968,
+          "y": 80.76923076923077,
+          "note": "21/26"
+        },
+        {
+          "verb": "gleiten",
+          "category": "Irregular",
+          "x": 0.0031915000000000003,
+          "y": 56.25,
+          "note": "9/16"
+        },
+        {
+          "verb": "schwellen",
+          "category": "Irregular",
+          "x": 0.005705,
+          "y": 52.94117647058823,
+          "note": "18/34"
+        },
+        {
+          "verb": "sollen",
+          "category": "Modal",
+          "x": 0.0045455,
+          "y": 60,
+          "note": "21/35"
+        },
+        {
+          "verb": "tasten",
+          "category": "Regular",
+          "x": 0.0042195,
+          "y": 43.47826086956522,
+          "note": "10/23"
+        },
+        {
+          "verb": "aufheben",
+          "category": "Separable",
+          "x": 0.007307000000000001,
+          "y": 88.75,
+          "note": "71/80"
+        },
+        {
+          "verb": "ausweichen",
+          "category": "Separable",
+          "x": 0.006204,
+          "y": 67.3076923076923,
+          "note": "35/52"
+        },
+        {
+          "verb": "vorbeikommen",
+          "category": "Separable",
+          "x": 0.0049945,
+          "y": 86.11111111111111,
+          "note": "31/36"
+        },
+        {
+          "verb": "entziehen",
+          "category": "Inseparable",
+          "x": 0.005743,
+          "y": 80.55555555555556,
+          "note": "29/36"
+        },
+        {
+          "verb": "verschweigen",
+          "category": "Inseparable",
+          "x": 0.0036455,
+          "y": 82.14285714285714,
+          "note": "23/28"
+        },
+        {
+          "verb": "bewältigen",
+          "category": "Inseparable",
+          "x": 0.0053325000000000004,
+          "y": 69.44444444444444,
+          "note": "25/36"
+        },
+        {
+          "verb": "erkundigen",
+          "category": "Reflexive",
+          "x": 0.0045335,
+          "y": 27.77777777777778,
+          "note": "5/18"
+        },
+        {
+          "verb": "vergewissern",
+          "category": "Reflexive",
+          "x": 0.004145,
+          "y": 25,
+          "note": "6/24"
+        },
+        {
+          "verb": "streichen",
+          "category": "Polysemous",
+          "x": 0.0100565,
+          "y": 84.41558441558442,
+          "note": "65/77"
+        },
+        {
+          "verb": "tragen",
+          "category": "Polysemous",
+          "x": 0.007359500000000001,
+          "y": 53.191489361702125,
+          "note": "25/47"
+        },
+        {
+          "verb": "werfen",
+          "category": "Polysemous",
+          "x": 0.004503999999999999,
+          "y": 82.5,
+          "note": "33/40"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [
+        0,
+        0.012067799999999998
+      ],
+      "range": "width",
+      "zero": true
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        110
+      ],
+      "range": "height",
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "dots",
+        "field": "category"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "title": "Known additional USD per executed verifier observation",
+      "titleFont": "Arial",
+      "labelFont": "Arial"
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Retained / original correct occurrences(%)",
+      "titleFont": "Arial",
+      "labelFont": "Arial",
+      "grid": true,
+      "gridColor": "#e5e7eb"
+    }
+  ],
+  "marks": [
+    {
+      "type": "symbol",
+      "from": {
+        "data": "dots"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "x"
+          },
+          "y": {
+            "scale": "y",
+            "field": "y"
+          },
+          "size": {
+            "value": 95
+          },
+          "fill": {
+            "scale": "color",
+            "field": "category"
+          },
+          "opacity": {
+            "value": 0.75
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial"
+    }
+  ]
+}

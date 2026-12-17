@@ -1,0 +1,226 @@
+{
+  "order": 343,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V16-incomplete-lemma",
+  "query": "erkundigen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000343",
+    "snapshotId": "V16-incomplete",
+    "storage": "lexiloop_benchmark_913fa2751435459fb6ffbe2ba21121f3",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": [
+        {
+          "lemma": "erkundigen",
+          "variant": "inseparable_stem_stress",
+          "partOfSpeech": "verb",
+          "senses": [
+            {
+              "sourceDefinition": "sich durch Fragen informieren",
+              "translations": [
+                {
+                  "text": "inquire",
+                  "definition": null
+                }
+              ]
+            }
+          ],
+          "forms": [
+            {
+              "text": "erkundigen",
+              "type": "infinitive",
+              "mood": null,
+              "tense": null,
+              "person": null,
+              "number": null
+            },
+            {
+              "text": "erkundigst",
+              "type": "finite",
+              "mood": "indicative",
+              "tense": "present",
+              "person": "second",
+              "number": "singular"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 8615.0872,
+      "firstUsableMs": 8615.0878,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "sich erkundigen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Bei jemandem oder einer Stelle nachfragen, um etwas zu erfahren.",
+                "translations": [
+                  {
+                    "text": "to inquire",
+                    "definition": "To ask someone or an organization for information."
+                  },
+                  {
+                    "text": "to ask about",
+                    "definition": "To ask for information about a particular person, thing, or situation."
+                  },
+                  {
+                    "text": "to make inquiries",
+                    "definition": "To seek information by asking people or contacting relevant organizations."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "erkundigen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "erkundigen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "erkundigen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "erkundigen",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "erkundigen",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 0,
+        "incorrect": 5,
+        "required": 4,
+        "covered": 0,
+        "missing": 4,
+        "unscored": 8,
+        "precision": 0,
+        "coverage": 0,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "pos": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 3,
+            "required": 2,
+            "covered": 0,
+            "missing": 2,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "7779a4ac-17fd-472b-b8e4-f461258d33ff",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 258.3328,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "453641d6-eb28-49fe-bfd3-8166ea6e4dec",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8355.4418,
+      "inputTokens": 509,
+      "outputTokens": 670,
+      "reasoningTokens": 209,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.007718,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "7779a4ac-17fd-472b-b8e4-f461258d33ff"
+    }
+  ],
+  "failure": null
+}

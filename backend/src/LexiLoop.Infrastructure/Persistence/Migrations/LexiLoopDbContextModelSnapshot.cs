@@ -2458,11 +2458,18 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("learning_status");
 
+                    b.Property<int>("LeitnerBox")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("leitner_box");
+
                     b.Property<DateTime?>("NextReviewAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("next_review_at_utc");
 
                     b.Property<int>("ReviewCount")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer")
                         .HasColumnName("review_count");
 
@@ -2479,7 +2486,10 @@ namespace LexiLoop.Infrastructure.Persistence.Migrations
                     b.HasIndex("LanguagePairId", "SenseTranslationId")
                         .IsUnique();
 
-                    b.ToTable("user_meanings", (string)null);
+                    b.ToTable("user_meanings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_meanings_leitner_box", "leitner_box >= 1 AND leitner_box <= 5");
+                        });
                 });
 
             modelBuilder.Entity("LexiLoop.Domain.Models.Users.User", b =>

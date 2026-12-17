@@ -1,0 +1,294 @@
+{
+  "order": 57,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V06-empty-lemma",
+  "query": "gleiten",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000057",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_fa6aa142d6a2448488c100d86941f3ef",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 32080.8321,
+      "firstUsableMs": 31617.7446,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "gleiten",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "glide",
+                    "definition": "To move smoothly and steadily across a surface or through water."
+                  },
+                  {
+                    "text": "slide",
+                    "definition": "To move smoothly along a surface while remaining in contact with it."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "glide",
+                    "definition": "To fly without using engine power or actively flapping the wings."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "slip",
+                    "definition": "To move unintentionally because a grip or firm footing is lost."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "sweep",
+                    "definition": "Of the eyes or gaze, to pass across a scene in one continuous movement."
+                  },
+                  {
+                    "text": "glide",
+                    "definition": "Of the eyes or gaze, to move smoothly from one point to another."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "slip into",
+                    "definition": "To enter a different state gradually or without noticing the change."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 5,
+        "required": 4,
+        "covered": 4,
+        "missing": 0,
+        "unscored": 7,
+        "precision": 0.4444444444444444444444444444,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 5,
+            "required": 2,
+            "covered": 2,
+            "missing": 0,
+            "precision": 0.2857142857142857142857142857,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "33a1b254-2198-4829-8593-c7272cc469f7",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 487.721,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "532194e2-069d-4e32-b3c3-071550f256d6",
+      "countCallId": null
+    },
+    {
+      "id": "d36ec1ea-ea69-4838-843e-cd376091d284",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1165.45,
+      "inputTokens": 998,
+      "outputTokens": 94,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229750,
+      "actualUsd": 0.00014680,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "532194e2-069d-4e32-b3c3-071550f256d6",
+      "countCallId": "33a1b254-2198-4829-8593-c7272cc469f7"
+    },
+    {
+      "id": "9f33a300-2bf8-472f-a9fa-76771a2194e9",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 636.437,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1459,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "532194e2-069d-4e32-b3c3-071550f256d6",
+      "countCallId": null
+    },
+    {
+      "id": "dbcfbf09-f21e-4d7b-890e-b098268f4571",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1970.919,
+      "inputTokens": 1459,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04825500,
+      "actualUsd": 0.00395800,
+      "countedInputTokens": 1459,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "532194e2-069d-4e32-b3c3-071550f256d6",
+      "countCallId": "9f33a300-2bf8-472f-a9fa-76771a2194e9"
+    },
+    {
+      "id": "1ff0d752-f88a-4534-a440-50e9d1401438",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 547.36,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "ef088554-4243-4d5c-a78e-f41256cdcf99",
+      "countCallId": null
+    },
+    {
+      "id": "00c5c47f-177f-4442-a0dd-378800496b12",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 13968.045,
+      "inputTokens": 2794,
+      "outputTokens": 1178,
+      "reasoningTokens": 88,
+      "reservedUsd": 0.05493000,
+      "actualUsd": 0.01736800,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "ef088554-4243-4d5c-a78e-f41256cdcf99",
+      "countCallId": "1ff0d752-f88a-4534-a440-50e9d1401438"
+    },
+    {
+      "id": "159fdf9d-01b0-4644-894d-aa0c89e41e9e",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 536.244,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2532,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "ef088554-4243-4d5c-a78e-f41256cdcf99",
+      "countCallId": null
+    },
+    {
+      "id": "872df443-ff07-43a3-b2b1-2315e515f168",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7406.806,
+      "inputTokens": 2532,
+      "outputTokens": 562,
+      "reasoningTokens": 127,
+      "reservedUsd": 0.05362000,
+      "actualUsd": 0.01068400,
+      "countedInputTokens": 2532,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "ef088554-4243-4d5c-a78e-f41256cdcf99",
+      "countCallId": "159fdf9d-01b0-4644-894d-aa0c89e41e9e"
+    }
+  ],
+  "failure": null
+}

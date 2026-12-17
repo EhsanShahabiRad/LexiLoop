@@ -1,0 +1,224 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Actual AI stage and estimated combined latency. Test04A recordedN=80 of80;no verifier;previously evaluated20verbs. Actual stage includes token counting and rate admission. Combined adds the frozen DB median;whisker=P95,not a confidence interval.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Actual AI stage and estimated combined latency",
+    "subtitle": [
+      "Test04A recordedN=80 of80;no verifier;previously evaluated20verbs.",
+      "Actual stage includes token counting and rate admission. Combined adds the frozen DB median;whisker=P95,not a confidence interval."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "Actual generation",
+          "series": "Actual generation",
+          "value": 3.767555550000001,
+          "high": 20.9221569,
+          "note": "N=80"
+        },
+        {
+          "label": "Estimated combined",
+          "series": "Estimated combined",
+          "value": 3.7819253000000006,
+          "high": 20.936526650000005,
+          "note": "N=80"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        23.448909848000007
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Seconds",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "rule",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "high"
+          },
+          "stroke": {
+            "value": "#374151"
+          },
+          "strokeWidth": {
+            "value": 2
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "high",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

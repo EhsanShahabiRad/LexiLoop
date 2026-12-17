@@ -79,11 +79,11 @@ it("keeps a failed save unsaved and allows a second attempt through the vocabula
 it("shows collection name conflicts without dropping existing collections", async () => {
   clientView(); await screen.findByText("Loaded vocabulary");
   fireEvent.click(feature("Collections"));
-  await screen.findByRole("button", { name: /Leitner/ });
+  await screen.findByRole("button", { name: "Leitner system" });
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Leitner" } });
   fireEvent.click(screen.getByRole("button", { name: "Create Collection" }));
   expect(await screen.findByText("A collection with this name already exists.")).toBeTruthy();
-  expect(screen.getByRole("button", { name: /Leitner/ })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Leitner system" })).toBeTruthy();
 });
 
 it("prompts for a pair on an empty account and creates one", async () => {
@@ -102,13 +102,16 @@ it("prompts for a pair on an empty account and creates one", async () => {
 
 it("reports collection-item failures and recovers in Saved", async () => {
   const client = fixtureClient();
-  await client.saveMeaning({ languagePairId: pair.id, senseTranslationId: meaning.senseTranslationId });
+  const saved = await client.saveMeaning({ languagePairId: pair.id, senseTranslationId: meaning.senseTranslationId });
+  await client.addCollectionItem("leitner", saved.id);
   const normal = client.getCollectionItems;
   vi.spyOn(client, "getCollectionItems").mockRejectedValue(new Error("Items unavailable"));
   clientView(client); await screen.findByText("Loaded vocabulary");
-  fireEvent.click(feature("Saved")); await screen.findByText("Items unavailable");
+  fireEvent.click(feature("Leitner"));
+  fireEvent.change(screen.getByLabelText("Collections"), { target: { value: "leitner" } });
+  await screen.findByText("Items unavailable");
   vi.spyOn(client, "getCollectionItems").mockImplementation(normal);
   fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Added" }).hasAttribute("disabled")).toBe(true));
+  await screen.findByText("to go", { selector: "span > bdi" });
   expect(screen.queryByText("Items unavailable")).toBeNull();
 });

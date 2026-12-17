@@ -1,0 +1,178 @@
+{
+  "version": "lexiloop-benchmark-wire-evidence-v1",
+  "id": "770ea3f1-7600-46af-be93-a59359b38b58",
+  "binding": {
+    "arm": "direct_llm",
+    "snapshot": "empty",
+    "trialId": "000110"
+  },
+  "endpoint": "/v1/responses",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Resolve the query into German verb dictionary owners with English reference language. Return common distinct senses, English translations and a separate English definition for each translation. Include only infinitive and atomic forms exactly matching the German input query, with all valid grammatical slots. Do not include unrelated conjugations, examples, personal data or commentary. Preserve separable/reflexive identities. partOfSpeech must be verb. variant must use simple, separable_prefix_stress, inseparable_stem_stress or unknown. English queries must return matching German verb owners. Use status completed and reasonCode null for supported owners. Use status not_found and reasonCode not_found for no supported result; status uncertain and reasonCode insufficient_confidence when unsure. Both require an empty owners array. No reference answers or database content are supplied.",
+    "input": "{\u0022query\u0022:\u0022ausweichen\u0022,\u0022queryLanguage\u0022:\u0022de\u0022,\u0022learningLanguage\u0022:\u0022de\u0022,\u0022referenceLanguage\u0022:\u0022en\u0022}",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_research_core_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "completed",
+                "not_found",
+                "uncertain"
+              ]
+            },
+            "reasonCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "owners": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "lemma": {
+                    "type": "string"
+                  },
+                  "variant": {
+                    "type": "string",
+                    "enum": [
+                      "simple",
+                      "separable_prefix_stress",
+                      "inseparable_stem_stress",
+                      "unknown"
+                    ]
+                  },
+                  "partOfSpeech": {
+                    "type": "string",
+                    "enum": [
+                      "verb"
+                    ]
+                  },
+                  "senses": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sourceDefinition": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "translations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "definition": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "text",
+                              "definition"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "sourceDefinition",
+                        "translations"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "forms": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "mood": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tense": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "person": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "number": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "text",
+                        "type",
+                        "mood",
+                        "tense",
+                        "person",
+                        "number"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "lemma",
+                  "variant",
+                  "partOfSpeech",
+                  "senses",
+                  "forms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "status",
+            "reasonCode",
+            "owners"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "reasoning": {
+      "effort": "medium"
+    },
+    "max_output_tokens": 4096,
+    "store": false,
+    "service_tier": "default",
+    "prompt_cache_options": {
+      "mode": "explicit"
+    }
+  }
+}

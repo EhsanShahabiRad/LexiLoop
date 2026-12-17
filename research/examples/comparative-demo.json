@@ -1,0 +1,266 @@
+{
+  "version": "lexiloop-comparative-benchmark-v1",
+  "id": "synthetic-core-demo",
+  "referenceStatus": "synthetic",
+  "evidence": [
+    {
+      "id": "fixture",
+      "source": "Synthetic fixture; not a linguistic reference",
+      "locator": "BenchmarkDemoFactory.Generated"
+    }
+  ],
+  "cases": [
+    {
+      "id": "headword",
+      "query": "gehen",
+      "queryLanguage": "de",
+      "snapshotId": "cold",
+      "expected": [
+        {
+          "id": "lemma",
+          "category": "lemma",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "gehen"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "go",
+          "category": "translation",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "go"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "definition",
+          "category": "definition",
+          "key": "gehen|simple|go",
+          "allowedValues": [
+            "To move from one place to another."
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        }
+      ],
+      "expectedEmpty": false
+    },
+    {
+      "id": "form",
+      "query": "geht",
+      "queryLanguage": "de",
+      "snapshotId": "cold",
+      "expected": [
+        {
+          "id": "lemma",
+          "category": "lemma",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "gehen"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "go",
+          "category": "translation",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "go"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "definition",
+          "category": "definition",
+          "key": "gehen|simple|go",
+          "allowedValues": [
+            "To move from one place to another."
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        }
+      ],
+      "expectedEmpty": false
+    },
+    {
+      "id": "reverse",
+      "query": "go",
+      "queryLanguage": "en",
+      "snapshotId": "cold",
+      "expected": [
+        {
+          "id": "lemma",
+          "category": "lemma",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "gehen"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "go",
+          "category": "translation",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "go"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "definition",
+          "category": "definition",
+          "key": "gehen|simple|go",
+          "allowedValues": [
+            "To move from one place to another."
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        }
+      ],
+      "expectedEmpty": false
+    },
+    {
+      "id": "preloaded",
+      "query": "gehen",
+      "queryLanguage": "de",
+      "snapshotId": "warm",
+      "expected": [
+        {
+          "id": "lemma",
+          "category": "lemma",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "gehen"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "go",
+          "category": "translation",
+          "key": "gehen|simple",
+          "allowedValues": [
+            "go"
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        },
+        {
+          "id": "definition",
+          "category": "definition",
+          "key": "gehen|simple|go",
+          "allowedValues": [
+            "To move from one place to another."
+          ],
+          "evidenceIds": [
+            "fixture"
+          ],
+          "required": true
+        }
+      ],
+      "expectedEmpty": false
+    },
+    {
+      "id": "unsupported",
+      "query": "not-a-supported-verb",
+      "queryLanguage": "de",
+      "snapshotId": "cold",
+      "expected": [],
+      "expectedEmpty": true
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "cold",
+      "initialData": {
+        "owners": []
+      }
+    },
+    {
+      "id": "warm",
+      "initialData": {
+        "owners": [
+          {
+            "lemma": "gehen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "go",
+                    "definition": "To move from one place to another."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "gehen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "geht",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "arms": [
+    "db_only",
+    "direct_llm",
+    "hybrid"
+  ],
+  "scenarios": [
+    "cold",
+    "repeated",
+    "concurrent"
+  ],
+  "repetitions": 3,
+  "repeatedRequests": 3,
+  "concurrentClients": 3,
+  "requestTimeoutSeconds": 180,
+  "rotateArmOrder": true
+}

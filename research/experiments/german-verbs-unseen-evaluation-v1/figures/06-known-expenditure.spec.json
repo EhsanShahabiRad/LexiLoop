@@ -1,0 +1,199 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Known calculated API expenditure per executed request. Configured usage/rate accounting,not provider invoice. N123 DB-only;N41 Direct;N41 Hybrid. One unpriced generation has USD0.043525 reserved separately;zero-price unknown token-count rows also retained.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Known calculated API expenditure per executed request",
+    "subtitle": [
+      "Configured usage/rate accounting,not provider invoice. N123 DB-only;N41 Direct;N41 Hybrid.",
+      "One unpriced generation has USD0.043525 reserved separately;zero-price unknown token-count rows also retained."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "DB only",
+          "series": "DB only",
+          "value": 0,
+          "note": "$0.00000"
+        },
+        {
+          "label": "Direct LLM",
+          "series": "Direct LLM",
+          "value": 0.009322682926829268,
+          "note": "$0.00932"
+        },
+        {
+          "label": "Hybrid",
+          "series": "Hybrid",
+          "value": 0.022964748780487813,
+          "note": "$0.02296"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        1.12
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Known calculated USD / executed request",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "value",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

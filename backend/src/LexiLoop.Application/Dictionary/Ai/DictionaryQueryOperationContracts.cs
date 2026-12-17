@@ -77,6 +77,13 @@ public interface IDictionaryQueryWorkJournal
     Task<IDisposable> DispatchAsync(Guid attemptId, CancellationToken token);
     Task SettleGenerationAsync(Guid attemptId, int inputTokens, int outputTokens,
         int reasoningTokens, decimal actualUsd, CancellationToken token);
+    Task SettleGenerationWithCacheAsync(Guid attemptId, int inputTokens, int outputTokens,
+        int reasoningTokens, decimal actualUsd, DictionaryAiCacheUsage cache, CancellationToken token)
+    {
+        cache.Validate(inputTokens);
+        if (!cache.IsEmpty) throw new DictionaryAiProviderException("usage_mismatch");
+        return SettleGenerationAsync(attemptId, inputTokens, outputTokens, reasoningTokens, actualUsd, token);
+    }
     Task UnknownAsync(Guid attemptId, CancellationToken token);
 }
 

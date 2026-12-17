@@ -1,0 +1,263 @@
+{
+  "order": 27,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V03-empty-lemma",
+  "query": "pfl\u00FCcken",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000027",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_78064ea051d448be88c58bdd8ba1ac9f",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 23090.1159,
+      "firstUsableMs": 22633.7479,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "pfl\u00FCcken",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pick",
+                    "definition": "To gather flowers, fruit, or other plant parts by removing them by hand."
+                  },
+                  {
+                    "text": "pluck",
+                    "definition": "To pull a flower, fruit, or leaf free from the plant by hand."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pluck out of the air",
+                    "definition": "To reach out and catch a ball cleanly while it is still in flight."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 3,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "afec3212-d503-4dbd-a4d9-fd78894bf26c",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 300.491,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1001,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "c68b064d-7bfe-4fac-a6bf-561719e01c39",
+      "countCallId": null
+    },
+    {
+      "id": "bde18e38-cef2-4edf-b634-b8a306c89aa3",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1086.038,
+      "inputTokens": 1001,
+      "outputTokens": 94,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229825,
+      "actualUsd": 0.00014710,
+      "countedInputTokens": 1001,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "c68b064d-7bfe-4fac-a6bf-561719e01c39",
+      "countCallId": "afec3212-d503-4dbd-a4d9-fd78894bf26c"
+    },
+    {
+      "id": "3b45deef-2a3c-4274-beff-381616a70c5c",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 332.48,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1468,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "c68b064d-7bfe-4fac-a6bf-561719e01c39",
+      "countCallId": null
+    },
+    {
+      "id": "815548fd-a9d9-44ef-87f3-225a0025ada4",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2172.932,
+      "inputTokens": 1468,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04830000,
+      "actualUsd": 0.00397600,
+      "countedInputTokens": 1468,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "c68b064d-7bfe-4fac-a6bf-561719e01c39",
+      "countCallId": "3b45deef-2a3c-4274-beff-381616a70c5c"
+    },
+    {
+      "id": "adfd9308-5c7d-49a0-a37d-fe911deb7981",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 426.98,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2803,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "7415bec3-d075-472d-9f58-7e2fec5d38ba",
+      "countCallId": null
+    },
+    {
+      "id": "d34aa8c0-7ba6-4169-b596-5a4c36f8cac1",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9917.924,
+      "inputTokens": 2803,
+      "outputTokens": 732,
+      "reasoningTokens": 204,
+      "reservedUsd": 0.05497500,
+      "actualUsd": 0.01292600,
+      "countedInputTokens": 2803,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "7415bec3-d075-472d-9f58-7e2fec5d38ba",
+      "countCallId": "adfd9308-5c7d-49a0-a37d-fe911deb7981"
+    },
+    {
+      "id": "c45b78e4-5d38-4c9d-a2d6-6a7f6331cf2b",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 347.876,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1690,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "7415bec3-d075-472d-9f58-7e2fec5d38ba",
+      "countCallId": null
+    },
+    {
+      "id": "662d45ab-dfa2-4619-86f6-0c331fa334fe",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 3491.28,
+      "inputTokens": 1690,
+      "outputTokens": 239,
+      "reasoningTokens": 27,
+      "reservedUsd": 0.04941000,
+      "actualUsd": 0.00577000,
+      "countedInputTokens": 1690,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "7415bec3-d075-472d-9f58-7e2fec5d38ba",
+      "countCallId": "c45b78e4-5d38-4c9d-a2d6-6a7f6331cf2b"
+    }
+  ],
+  "failure": null
+}

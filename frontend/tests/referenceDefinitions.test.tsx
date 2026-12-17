@@ -11,8 +11,9 @@ import { translationCardsResult } from "./translationCardsFixture";
 beforeEach(async () => { await i18n.changeLanguage("en"); });
 function props(value = translationCardsResult()): ComponentProps<typeof DictionaryTab> {
   return { pair, onSearchWord: vi.fn(), actions: { vocabulary: [], savingIds: [], canSave: true, save: vi.fn(async () => true),
-    collections: [], collectionItems: [], selectedCollectionId: "", collectionsBusy: false, canUseCollections: false, collectionMessage: "",
-    addToCollection: vi.fn(async () => false) }, lookupResult: value, lookupText: value.queryText, queryLanguage: "de", hasLookupAttempted: true,
+    collections: [], collectionsBusy: false, collectionsStatus: "ready", collectionMessage: "",
+    createCollection: vi.fn(async () => null), reloadCollections: vi.fn(async () => {}),
+    readCollectionItems: vi.fn(async () => []), removeFromCollection: vi.fn(async () => true) }, lookupResult: value, lookupText: value.queryText, queryLanguage: "de", hasLookupAttempted: true,
     detailStates: {}, loadDetails: vi.fn(), moreStatus: "idle", loadMore: vi.fn(), recentSearches: [], historyUnavailable: false,
     status: "idle", message: "",
     onLookupTextChange: vi.fn(), onQueryLanguageChange: vi.fn(), onLookup: vi.fn(), onRecentSearch: vi.fn(),

@@ -36,7 +36,7 @@ public sealed class DictionaryReferenceDefinitionTests
         rig.QualityRespond=(call,_)=>
         {
             if(call.IsCount)return Task.FromResult(rig.DefaultReply(call));
-            var request=JsonSerializer.Deserialize<DictionaryAiCoreQualityRequest>(JsonNode.Parse(call.Body)!["input"]!.GetValue<string>(),OpenAiDictionaryTestRig.JsonOptions)!;
+            var request=JsonSerializer.Deserialize<DictionaryAiCoreQualityRequest>(call.InputText,OpenAiDictionaryTestRig.JsonOptions)!;
             var result=new DictionaryAiCoreQualityResult(request.SchemaVersion,request.Stage,"completed",new(request.Candidates.Select(i=>
             {
                 var v=verdict?.Invoke(i)??"pass";

@@ -1,0 +1,293 @@
+{
+  "order": 308,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V12-empty-lemma",
+  "query": "vorbeikommen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000308",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_07714c2058a943c496f696d9d8c8247d",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 35334.7289,
+      "firstUsableMs": 34885.79,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "vorbeikommen",
+            "variant": "separable_prefix_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "stop by",
+                    "definition": null
+                  },
+                  {
+                    "text": "drop by",
+                    "definition": null
+                  },
+                  {
+                    "text": "come by",
+                    "definition": null
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pass by",
+                    "definition": "To move past a person or place as part of one\u0027s route."
+                  },
+                  {
+                    "text": "go past",
+                    "definition": "To travel onward beyond a person, building, or other point along the way."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "get past",
+                    "definition": "To manage to move beyond a person or obstacle blocking the way."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "there\u0027s no getting around",
+                    "definition": "Used to say that a person, requirement, or issue cannot be bypassed or ignored."
+                  },
+                  {
+                    "text": "can\u0027t avoid",
+                    "definition": "To have no way of avoiding dealing with someone or addressing something."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 5,
+        "incorrect": 5,
+        "required": 5,
+        "covered": 5,
+        "missing": 0,
+        "unscored": 5,
+        "precision": 0.5,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 3,
+            "incorrect": 5,
+            "required": 3,
+            "covered": 3,
+            "missing": 0,
+            "precision": 0.375,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "0b86f798-4502-44c2-9ab0-81afaa369981",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 300.653,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "b5bfedb4-5496-4daa-9da0-9c0b6a196b5e",
+      "countCallId": null
+    },
+    {
+      "id": "6cb92535-8ce1-4644-8ab8-a7982a548cc3",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1300.166,
+      "inputTokens": 1000,
+      "outputTokens": 100,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229800,
+      "actualUsd": 0.00015000,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "b5bfedb4-5496-4daa-9da0-9c0b6a196b5e",
+      "countCallId": "0b86f798-4502-44c2-9ab0-81afaa369981"
+    },
+    {
+      "id": "1b9cce37-fefd-448d-8fd1-8e0f2598f503",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 315.649,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1469,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "b5bfedb4-5496-4daa-9da0-9c0b6a196b5e",
+      "countCallId": null
+    },
+    {
+      "id": "bb83de74-b5d7-4ba8-b37e-5bd235bc0f8d",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1906.678,
+      "inputTokens": 1469,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04830500,
+      "actualUsd": 0.00397800,
+      "countedInputTokens": 1469,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "b5bfedb4-5496-4daa-9da0-9c0b6a196b5e",
+      "countCallId": "1b9cce37-fefd-448d-8fd1-8e0f2598f503"
+    },
+    {
+      "id": "fc18bd4c-5740-41ac-a328-b6623ac7c49a",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 544.809,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2804,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "801d7132-df49-4662-8d22-790df3297b52",
+      "countCallId": null
+    },
+    {
+      "id": "e2773697-54d1-454f-a680-05844cbd919d",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 15923.07,
+      "inputTokens": 2804,
+      "outputTokens": 1301,
+      "reasoningTokens": 197,
+      "reservedUsd": 0.05498000,
+      "actualUsd": 0.01861800,
+      "countedInputTokens": 2804,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "801d7132-df49-4662-8d22-790df3297b52",
+      "countCallId": "fc18bd4c-5740-41ac-a328-b6623ac7c49a"
+    },
+    {
+      "id": "0e33abf7-d98c-4bde-a387-04e2c20d46df",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 429.557,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2576,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "801d7132-df49-4662-8d22-790df3297b52",
+      "countCallId": null
+    },
+    {
+      "id": "ef668cd8-e06d-4e01-9c5c-144e6c6599b2",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9852.796,
+      "inputTokens": 2576,
+      "outputTokens": 782,
+      "reasoningTokens": 309,
+      "reservedUsd": 0.05384000,
+      "actualUsd": 0.01297200,
+      "countedInputTokens": 2576,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "801d7132-df49-4662-8d22-790df3297b52",
+      "countCallId": "0e33abf7-d98c-4bde-a387-04e2c20d46df"
+    }
+  ],
+  "failure": null
+}

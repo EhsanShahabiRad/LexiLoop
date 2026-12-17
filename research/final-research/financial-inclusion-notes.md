@@ -1,0 +1,3 @@
+# Financial inclusion and role limits
+
+See financial-summary.json for unique recorded attempt IDs. Known token totals are sums of reported usage only;unknown usage remains unobserved,not zero. Count requests and non-count Responses operations are separate. Verification-role846is a recorded-role/stage/schema subset of2352non-countoperations;the remaining1506include identity mapping and content generation. Exact physical wire transmission is not established for a request without terminal evidence. Total knownUSD19.2198773andunknownreservationUSD0.0870250are scoped to the inventoried archived execution receipts,not provider invoices or exhaustive account billing.

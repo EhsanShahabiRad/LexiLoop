@@ -1,0 +1,50 @@
+{
+  "version": "independent-unseen-linguistic-rubric-v1",
+  "assessmentAuthority": "Agent interpretation tied to independently accessed dictionary/grammar evidence; not human-expert validation; internal verifier is not authority",
+  "classifications": [
+    "correct",
+    "partially_correct",
+    "incorrect",
+    "unsupported",
+    "ambiguous_context_dependent",
+    "not_assessable"
+  ],
+  "classificationRules": {
+    "correct": "Supported in the expressed sense and construction; a defensible concise paraphrase preserves essential semantics.",
+    "partially_correct": "A valid core with an evidenced missing restriction,semantic over/underextension,translation/sense misalignment or grammar incompleteness.",
+    "incorrect": "Positive lexical/grammatical evidence contradicts the asserted meaning,form or association;absence from a dictionary is insufficient.",
+    "unsupported": "Available consulted evidence does not establish this claim;not a demonstrated falsehood.",
+    "ambiguous_context_dependent": "A valid reading depends on missing context,negation,complement,register or construction.",
+    "not_assessable": "Content absent,unrecoverable,or source evidence genuinely unavailable."
+  },
+  "definitionAvailability": [
+    "published",
+    "missing",
+    "withheld_confirmed",
+    "missing_withholding_unknown"
+  ],
+  "judgmentGranularity": "Review unique translation+source-sense+individual-definition bindings with masked approach/provenance IDs. Apply identical annotations to exact matching items. Keep occurrence/unique-within-arm/global counts separate.",
+  "lexicalRules": "Assess canonical atomic owner, verb POS, variant convention and query-to-owner association independently. Reflexive citation includes sich but submitted headword is atomic. Accept attested alternative analyses; do not score unrequested POS as a fabricated verb.",
+  "morphologyRules": "Review every available form/slot. Missing lazy grammar is availability,not wrong grammar. Null slots remain unasserted. Ambiguous kann can map first/third singular;one valid analysis is not intrinsically false. Separate surface-to-owner and complete grammatical-slot availability.",
+  "senseRules": "Create a separate source-derived pedagogical sense inventory before output judgments. Common vs secondary are operational dictionary-convergent categories,not frequency estimates. Coverage requires supported translation and coherent sense;no bonus for word count. Synonymous equivalents may share one sense. Inspect duplication/merging/splitting per observation;do not score automatically from identical gloss strings.",
+  "metrics": {
+    "resultAvailability": "Observations with nonempty owner payload / all scheduled observations;failures retained.",
+    "identityAccuracy": "Correct identity associations / assessable returned associations;also report correct / all observations and unassessable/missing counts.",
+    "strictCorrectness": "Correct / (correct + partially_correct + incorrect);report numerator/denominator and excluded unsupported,ambiguous,not_assessable.",
+    "partialInclusive": "(correct + partially_correct) / same evidence-assessable denominator;separate from strict.",
+    "availability": "Published individual definitions / translation occurrences;missing/confirmed withheld/unknown absence separate.",
+    "senseCoverage": "Covered independently defined common concepts / all expected common concepts per observation,including empty answers. Secondary coverage separate;old selected-concept scoring unchanged.",
+    "duplication": "Extra redundant translation bindings or equivalent sense partitions / published bindings or senses,with separate denominators and judgment rationale. Identical gloss across distinct supported senses is not automatically duplicate.",
+    "verifier": "Candidate-level assessment only when original candidate text and original decision are recoverable and unambiguously linked. Missing candidate text is not_assessable,not correct rejection. Pending separate from rejection. Publication alone does not establish a causal verifier benefit."
+  },
+  "aggregation": "Occurrence-weighted and exact complete binding deduplication within arm and globally. Lexical N=20 (Study B N=6); paired queries/repetitions/states are correlated. No population inference or significance claims.",
+  "manualReview": "All unsupported/ambiguous/partially_correct/incorrect agent judgments and disputed coverage/split/merge decisions flagged for user review;absence of human review does not become approval.",
+  "costRestrictions": {
+    "additionalPaidAssessmentApiUsd": 0,
+    "networkInAnalysis": false,
+    "productChanges": false,
+    "originalEvidenceChanges": false
+  },
+  "preRegisteredBeforePaidOutput": true,
+  "masking": "Assign sequential binding IDs from canonical sorted complete content without architecture/verifier labels for linguistic review; join occurrence/provenance only after judgments. A reviewer who prepared reference is not independently blinded in the human-experimental sense."
+}

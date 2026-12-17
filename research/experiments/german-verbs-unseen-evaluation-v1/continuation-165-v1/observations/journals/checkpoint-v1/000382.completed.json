@@ -1,0 +1,186 @@
+{
+  "order": 382,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V20-empty-form",
+  "query": "warf",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000382",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_4d97378d0eb24f83a831eaeeb635de48",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 11068.1744,
+      "firstUsableMs": 11068.175,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "werfen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Etwas mit einer Armbewegung durch die Luft bef\u00F6rdern.",
+                "translations": [
+                  {
+                    "text": "throw",
+                    "definition": "To send something through the air by moving your arm and releasing it."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Licht oder einen Schatten auf etwas fallen lassen.",
+                "translations": [
+                  {
+                    "text": "cast",
+                    "definition": "To cause light or a shadow to fall on a surface."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Einen Blick auf jemanden oder etwas richten.",
+                "translations": [
+                  {
+                    "text": "cast a glance",
+                    "definition": "To look briefly at someone or something."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Von einem weiblichen Tier: Junge zur Welt bringen.",
+                "translations": [
+                  {
+                    "text": "give birth",
+                    "definition": "To deliver one or more young, especially of an animal such as a dog or cat."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "warf",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "warf",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 2,
+        "required": 5,
+        "covered": 4,
+        "missing": 1,
+        "unscored": 6,
+        "precision": 0.6666666666666666666666666667,
+        "coverage": 0.8,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 2,
+            "required": 3,
+            "covered": 2,
+            "missing": 1,
+            "precision": 0.5,
+            "coverage": 0.6666666666666666666666666667
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "e550951d-1868-478b-a1a4-12f77d22a0b2",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 251.5713,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 507,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "001a3507-e32f-4a8b-a03d-a9a6897b6e38",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 10815.1531,
+      "inputTokens": 507,
+      "outputTokens": 624,
+      "reasoningTokens": 210,
+      "reservedUsd": 0.043495,
+      "actualUsd": 0.007254,
+      "countedInputTokens": 507,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "e550951d-1868-478b-a1a4-12f77d22a0b2"
+    }
+  ],
+  "failure": null
+}

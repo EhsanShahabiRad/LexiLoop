@@ -543,7 +543,7 @@ public sealed class DictionaryVerbFlowHttpTests
                 }
                 if (state.Failure == "invalid_json")
                 {
-                    return Envelope("{");
+                    return Envelope("{", body.RootElement.GetProperty("model").GetString()!);
                 }
                 var request = JsonSerializer.Deserialize<DictionaryCoreCoverageRequest>(input, Json)!;
                 if (state.Failure == "uncertain")
@@ -587,12 +587,12 @@ public sealed class DictionaryVerbFlowHttpTests
             {
                 throw new InvalidOperationException("Search must not invoke optional enrichment.");
             }
-            return Envelope(JsonSerializer.Serialize(result, result.GetType(), Json));
+            return Envelope(JsonSerializer.Serialize(result, result.GetType(), Json), body.RootElement.GetProperty("model").GetString()!);
         }
 
-        private static HttpResponseMessage Envelope(string payload) => Reply(JsonSerializer.Serialize(new
+        private static HttpResponseMessage Envelope(string payload, string model) => Reply(JsonSerializer.Serialize(new
         {
-            model = OpenAiDictionaryPolicy.Model, status = "completed", error = (string?)null, incomplete_details = (string?)null,
+            model, status = "completed", error = (string?)null, incomplete_details = (string?)null,
             output = new[] { new { type = "message", role = "assistant", status = "completed",
                 content = new[] { new { type = "output_text", text = payload } } } },
             usage = new { input_tokens = 100, output_tokens = 10, output_tokens_details = new { reasoning_tokens = 0 } }

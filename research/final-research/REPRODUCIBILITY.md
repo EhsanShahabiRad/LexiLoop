@@ -1,0 +1,3 @@
+# Reproducibility
+
+Closure consolidation is deterministic from recorded JSON. Exact-byte source freeze is in source-freeze.json and verified with verify-freeze.mjs. Original registered reproduction entry points are indexed in archive/evidence-index.json. Historical reproduction must use a private mirror because some registered scripts rewrite historical results even when byte-identical. Pinned Vega6.4.2,resvg2.6.2,WASM,localArial,.NET10andexistingNuGetpackages are machine-dependent. Do not fetch models,regenerate requests or connect to a DB. See FINAL_VERIFICATION.md for actual performed checks versus blocked/skipped reproduction.

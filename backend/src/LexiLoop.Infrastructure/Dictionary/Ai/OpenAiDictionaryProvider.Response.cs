@@ -5,9 +5,9 @@ namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
 public sealed partial class OpenAiDictionaryProvider
 {
-    private string Payload(JsonElement root)
+    private string Payload(JsonElement root, string expectedModel)
     {
-        ValidateModel(root);
+        ValidateModel(root, expectedModel);
         if (JsonString(root, "status") != "completed"
             || root.TryGetProperty("error", out var error) && error.ValueKind != JsonValueKind.Null
             || root.TryGetProperty("incomplete_details", out var incomplete) && incomplete.ValueKind != JsonValueKind.Null

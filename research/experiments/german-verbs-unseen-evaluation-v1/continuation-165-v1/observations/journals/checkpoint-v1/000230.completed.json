@@ -1,0 +1,290 @@
+{
+  "order": 230,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V05-empty-lemma",
+  "query": "kneifen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000230",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_7e4a6e95f20647199c1a5e363691e71b",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 30940.5827,
+      "firstUsableMs": 30511.4141,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "kneifen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "Squeeze someone\u0027s skin, usually between the thumb and forefinger."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "Press uncomfortably against part of the body because the fit is too tight."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "chicken out",
+                    "definition": "Decide not to do something you were going to do because you lose your nerve."
+                  },
+                  {
+                    "text": "bottle out",
+                    "definition": "Back out of something because you cannot summon the courage to do it."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "snip",
+                    "definition": "Cut through something thin, such as wire, with a quick squeeze of a cutting tool."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "have cramps",
+                    "definition": "Feel gripping pains in the abdomen."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 5,
+        "incorrect": 3,
+        "required": 5,
+        "covered": 5,
+        "missing": 0,
+        "unscored": 6,
+        "precision": 0.625,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 3,
+            "incorrect": 3,
+            "required": 3,
+            "covered": 3,
+            "missing": 0,
+            "precision": 0.5,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "045b84ea-129b-42e3-8a06-a0d38039fc6b",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 234.374,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "638e3b40-f8b6-41ff-885e-3d6f3a051054",
+      "countCallId": null
+    },
+    {
+      "id": "7d4e472a-d216-49c0-a569-7b21424182a6",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 909.799,
+      "inputTokens": 998,
+      "outputTokens": 94,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229750,
+      "actualUsd": 0.00014680,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "638e3b40-f8b6-41ff-885e-3d6f3a051054",
+      "countCallId": "045b84ea-129b-42e3-8a06-a0d38039fc6b"
+    },
+    {
+      "id": "03b8b3c3-de08-4bfd-97c1-469f46f0ed0f",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 279.4,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1459,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "638e3b40-f8b6-41ff-885e-3d6f3a051054",
+      "countCallId": null
+    },
+    {
+      "id": "30bfc205-1c83-4c08-b296-1c0a885de98e",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1756.962,
+      "inputTokens": 1459,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04825500,
+      "actualUsd": 0.00395800,
+      "countedInputTokens": 1459,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "638e3b40-f8b6-41ff-885e-3d6f3a051054",
+      "countCallId": "03b8b3c3-de08-4bfd-97c1-469f46f0ed0f"
+    },
+    {
+      "id": "490e7342-558d-47b1-93d4-d396896e881c",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 357.236,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "b0e23337-a1d6-47fb-862a-3e4a7bb97a3e",
+      "countCallId": null
+    },
+    {
+      "id": "328e7e00-03fa-469b-bc41-0093ab0f5119",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 14537.843,
+      "inputTokens": 2794,
+      "outputTokens": 1217,
+      "reasoningTokens": 223,
+      "reservedUsd": 0.05493000,
+      "actualUsd": 0.01775800,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "b0e23337-a1d6-47fb-862a-3e4a7bb97a3e",
+      "countCallId": "490e7342-558d-47b1-93d4-d396896e881c"
+    },
+    {
+      "id": "838e4254-1bd5-4fd2-924c-125481b6da40",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 299.504,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2388,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "b0e23337-a1d6-47fb-862a-3e4a7bb97a3e",
+      "countCallId": null
+    },
+    {
+      "id": "3ab5c22b-b46c-4af9-ae32-c64222b4eeb4",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7700.588,
+      "inputTokens": 2388,
+      "outputTokens": 561,
+      "reasoningTokens": 170,
+      "reservedUsd": 0.05290000,
+      "actualUsd": 0.01038600,
+      "countedInputTokens": 2388,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "b0e23337-a1d6-47fb-862a-3e4a7bb97a3e",
+      "countCallId": "838e4254-1bd5-4fd2-924c-125481b6da40"
+    }
+  ],
+  "failure": null
+}

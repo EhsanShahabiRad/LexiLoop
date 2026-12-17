@@ -1,0 +1,191 @@
+{
+  "order": 319,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V14-empty-lemma",
+  "query": "verschweigen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000319",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_19da98d7e2a042d7803522bff65826be",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 7470.3054,
+      "firstUsableMs": 7470.3063,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "verschweigen",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Etwas bewusst nicht sagen oder erw\u00E4hnen.",
+                "translations": [
+                  {
+                    "text": "withhold",
+                    "definition": "To deliberately not share information with someone."
+                  },
+                  {
+                    "text": "keep quiet about",
+                    "definition": "To deliberately avoid telling others about something one knows."
+                  },
+                  {
+                    "text": "leave unmentioned",
+                    "definition": "To deliberately omit a fact or detail from what one says or writes."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "verschweigen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 8,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "975580d5-49cd-4d73-8d1c-0ead41a3ca04",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 239.4717,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "80daed6b-091d-493b-85a9-ceb729f3efb2",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7229.319,
+      "inputTokens": 509,
+      "outputTokens": 571,
+      "reasoningTokens": 114,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.006728,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "975580d5-49cd-4d73-8d1c-0ead41a3ca04"
+    }
+  ],
+  "failure": null
+}

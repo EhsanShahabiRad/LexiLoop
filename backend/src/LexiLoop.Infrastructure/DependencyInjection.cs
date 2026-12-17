@@ -8,6 +8,7 @@ using LexiLoop.Application.Dictionary;
 using LexiLoop.Application.Dictionary.Ai;
 using LexiLoop.Application.Dictionary.Review;
 using LexiLoop.Application.Languages;
+using LexiLoop.Application.Learning;
 using LexiLoop.Application.UserLanguagePairs;
 using LexiLoop.Application.UserVocabulary;
 using Microsoft.EntityFrameworkCore;
@@ -83,6 +84,7 @@ public static class DependencyInjection
         services.AddSingleton(new DictionaryResolutionPolicy(256, "de-verb-v1"));
         services.AddScoped<IDictionaryResolutionService, DictionaryResolutionService>();
         services.AddScoped<IUserVocabularyService, EfUserVocabularyService>();
+        services.AddScoped<ILeitnerReviewService, EfLeitnerReviewService>();
         services.AddScoped<ICollectionService, EfCollectionService>();
 
         return services;

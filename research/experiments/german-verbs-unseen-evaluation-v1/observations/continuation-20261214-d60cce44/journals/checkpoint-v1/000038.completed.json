@@ -1,0 +1,210 @@
+{
+  "order": 38,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V05-empty-lemma",
+  "query": "kneifen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000038",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_96b9e1c3ffa649c6a92dba25cec406de",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 11219.8338,
+      "firstUsableMs": 11219.8343,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "kneifen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Haut oder Gewebe zwischen zwei Fingern oder mit einem Werkzeug fest zusammendr\u00FCcken.",
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "To squeeze someone\u0027s skin between two fingers or with a tool, often causing pain."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Zu eng sitzen und dadurch unangenehm dr\u00FCcken.",
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "Of clothing or footwear, to press uncomfortably against part of the body because it fits too tightly."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Die Augenlider so weit schlie\u00DFen, dass die Augen nur noch einen Spalt offen sind.",
+                "translations": [
+                  {
+                    "text": "squint",
+                    "definition": "To partly close the eyes, especially in bright light or when trying to see more clearly."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Aus Angst oder mangelndem Mut vor etwas zur\u00FCckschrecken.",
+                "translations": [
+                  {
+                    "text": "chicken out",
+                    "definition": "To decide not to do something because of fear or a loss of courage."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "kneifen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "kneifen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "kneifen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "kneifen",
+                "type": "finite",
+                "mood": "subjunctive",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "kneifen",
+                "type": "finite",
+                "mood": "subjunctive",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 5,
+        "incorrect": 1,
+        "required": 5,
+        "covered": 5,
+        "missing": 0,
+        "unscored": 9,
+        "precision": 0.8333333333333333333333333333,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 3,
+            "incorrect": 1,
+            "required": 3,
+            "covered": 3,
+            "missing": 0,
+            "precision": 0.75,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "158e95dd-fa4e-4f45-9a4e-b0ec4b9a560c",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 311.6494,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 508,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "0a22468b-2703-49b2-ba30-76ce45d5a008",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 10906.6743,
+      "inputTokens": 508,
+      "outputTokens": 804,
+      "reasoningTokens": 203,
+      "reservedUsd": 0.04350,
+      "actualUsd": 0.009056,
+      "countedInputTokens": 508,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "158e95dd-fa4e-4f45-9a4e-b0ec4b9a560c"
+    }
+  ],
+  "failure": null
+}

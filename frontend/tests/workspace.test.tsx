@@ -72,15 +72,14 @@ describe("learning workspace", () => {
     });
     expect(save).toHaveBeenCalledTimes(1); hook.unmount();
     await mount(client);
-    fireEvent.click(feature("Saved"));
+    fireEvent.click(feature("Leitner"));
     expect(await screen.findByText("to go", { selector: "span > bdi" })).toBeTruthy();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Added" }).hasAttribute("disabled")).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(await client.getVocabulary(pair.id)).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm removal" }));
-    await screen.findByText("No saved words yet.");
+    await screen.findByText("No items here yet.");
     fireEvent.click(feature("Dictionary"));
     expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
     fireEvent.click(feature("Collections"));
@@ -98,8 +97,12 @@ describe("learning workspace", () => {
     fireEvent.change(screen.getByLabelText("Tags"), { target: { value: "A1, A1, test" } });
     fireEvent.click(screen.getByRole("button", { name: "Create Collection" }));
     await screen.findByRole("button", { name: "Travel" });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Add" }).hasAttribute("disabled")).toBe(false));
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    const travel = (await client.getCollections(pair.id)).find(c => c.name === "Travel")!;
+    await client.addCollectionItem(travel.id, (await client.getVocabulary(pair.id))[0].id);
+    fireEvent.click(feature("Dictionary")); await search();
+    fireEvent.click(feature("Collections"));
+    fireEvent.click(screen.getByRole("button", { name: "Leitner system", pressed: false }));
+    fireEvent.click(screen.getByRole("button", { name: "Travel" }));
     await screen.findByRole("button", { name: "Remove from Collection" });
     expect((await client.getCollections(pair.id)).find(item => item.name === "Travel")?.tags).toEqual(["A1", "test"]);
     fireEvent.click(screen.getByRole("button", { name: "Remove from Collection" }));
@@ -114,19 +117,21 @@ describe("learning workspace", () => {
     expect(await client.getVocabulary(pair.id)).toHaveLength(1);
   });
 
-  it("offers a collection target in Saved and filters vocabulary", async () => {
+  it("filters Saved by collection membership before applying the text filter", async () => {
     const client = fixtureClient();
     await client.saveMeaning({ languagePairId: pair.id, senseTranslationId: meaning.senseTranslationId });
     const collection = await client.createCollection({ languagePairId: pair.id, name: "Travel" });
     await mount(client);
-    fireEvent.click(feature("Saved"));
-    fireEvent.change(screen.getByLabelText("Add to collection"), { target: { value: collection.id } });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Add" }).hasAttribute("disabled")).toBe(false));
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    await screen.findByRole("button", { name: "Added" });
-    fireEvent.change(screen.getByLabelText("Filter saved meanings"), { target: { value: "unknown" } });
+    fireEvent.click(feature("Leitner"));
+    await screen.findByText("to go", { selector: "span > bdi" });
+    fireEvent.change(screen.getByLabelText("Collections"), { target: { value: collection.id } });
+    await screen.findByText("No items here yet.");
+    expect(screen.queryByText("to go", { selector: "span > bdi" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Collections"), { target: { value: "leitner" } });
+    await screen.findByText("to go", { selector: "span > bdi" });
+    fireEvent.change(screen.getByLabelText("Filter collection words"), { target: { value: "unknown" } });
     expect(screen.getByText("No matching saved meanings.")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Filter saved meanings"), { target: { value: "GO" } });
+    fireEvent.change(screen.getByLabelText("Filter collection words"), { target: { value: "GO" } });
     expect(screen.getByText("to go", { selector: "span > bdi" })).toBeTruthy();
   });
 
@@ -187,13 +192,13 @@ describe("learning workspace", () => {
     render(<ThemeProvider><App user={user} onSignOut={() => {}} client={client} /></ThemeProvider>);
     await screen.findByText("Saved unavailable");
     saved.mockRestore();
-    fireEvent.click(screen.getByRole("button", { name: "Retry saved vocabulary" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry word data" }));
     await screen.findByText("Loaded vocabulary");
     fireEvent.click(feature("Collections"));
     await screen.findByText("Lists unavailable");
     lists.mockRestore();
     fireEvent.click(screen.getByRole("button", { name: "Retry collections" }));
-    await screen.findByRole("button", { name: /Leitner/ });
+    await screen.findByRole("button", { name: "Leitner system", pressed: true });
   });
 
   it("does not display the old pair's delayed saved data after switching", async () => {
@@ -203,10 +208,10 @@ describe("learning workspace", () => {
     render(<ThemeProvider><App user={user} onSignOut={() => {}} client={client} /></ThemeProvider>);
     await screen.findByRole("button", { name: /German.*English/ });
     await switchToFrench();
-    fireEvent.click(feature("Saved"));
+    fireEvent.click(feature("Leitner"));
     await act(async () => { pending.resolve([meaning]); });
     expect(screen.queryByText("to go", { selector: "span > bdi" })).toBeNull();
-    expect(await screen.findByText("No saved words yet.")).toBeTruthy();
+    expect(await screen.findByText(i18n.t("collections.states.noSelection"))).toBeTruthy();
   });
 
   it("ignores delayed collection item responses after another collection is selected", async () => {

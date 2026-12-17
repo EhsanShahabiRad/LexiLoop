@@ -16,7 +16,7 @@ async function searchCards(client = translationCardsClient()) {
   return client;
 }
 
-it("shows POS headers and only definitions and translations within each card", async () => {
+it("keeps summary cards limited to POS, definition, translation and detail selection", async () => {
   const client = translationCardsClient();
   const response = translationCardsResult();
   response.matches[0].lexeme.senses[0].registerLabel = "formal register";
@@ -59,6 +59,6 @@ it("uses the POS code and starts details only on explicit card selection", async
   const cards = screen.getAllByRole("region", { name: "verb" });
   expect(cards).toHaveLength(5);
   expect(details).not.toHaveBeenCalled();
-  fireEvent.click(within(cards[0]).getByRole("button"));
+  fireEvent.click(within(cards[0]).getByRole("button", { name: "Open details for to go" }));
   await waitFor(() => expect(details).toHaveBeenCalledTimes(1));
 });

@@ -1,0 +1,284 @@
+{
+  "order": 24,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V02-empty-form",
+  "query": "murmelte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000024",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_c048498eb4e54a119bb429cdb670ae8a",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 28247.4177,
+      "firstUsableMs": 27737.9657,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "murmeln",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "murmur",
+                    "definition": "To say something so softly that it is hard to hear."
+                  },
+                  {
+                    "text": "mutter",
+                    "definition": "To say something under one\u0027s breath, often to oneself or in annoyance."
+                  },
+                  {
+                    "text": "mumble",
+                    "definition": "To speak quietly without articulating the words clearly enough to be understood."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "murmur",
+                    "definition": "To make a soft, steady sound as water flows."
+                  },
+                  {
+                    "text": "babble",
+                    "definition": "To make a gentle, rippling sound as a stream flows along."
+                  },
+                  {
+                    "text": "burble",
+                    "definition": "To make a soft, bubbling sound as water flows."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "murmelte",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 5,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 7,
+        "precision": 0.375,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 5,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.1666666666666666666666666667,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "b66f1663-ec71-496a-b01d-b92612c4e921",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 276.6,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "ef4257b5-331c-45c6-a35b-4793a26c821a",
+      "countCallId": null
+    },
+    {
+      "id": "fb6879fb-62e2-4a35-8734-42e1ad4460ce",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1195.451,
+      "inputTokens": 999,
+      "outputTokens": 125,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00016240,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "ef4257b5-331c-45c6-a35b-4793a26c821a",
+      "countCallId": "b66f1663-ec71-496a-b01d-b92612c4e921"
+    },
+    {
+      "id": "88b0c68a-9b09-4244-a67b-6fb2b60ac87d",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 292.708,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1492,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "ef4257b5-331c-45c6-a35b-4793a26c821a",
+      "countCallId": null
+    },
+    {
+      "id": "808e6495-c5ef-40dc-8af3-facff7ab668a",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1777.938,
+      "inputTokens": 1492,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04842000,
+      "actualUsd": 0.00402400,
+      "countedInputTokens": 1492,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "ef4257b5-331c-45c6-a35b-4793a26c821a",
+      "countCallId": "88b0c68a-9b09-4244-a67b-6fb2b60ac87d"
+    },
+    {
+      "id": "67bdb669-157d-4c59-b1a3-894d7daa96aa",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 426.965,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "e3d2bcf2-9854-4c5e-9b97-13eecb1ce8f5",
+      "countCallId": null
+    },
+    {
+      "id": "4300b945-48fb-4661-8d0d-8800ce376d22",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 11536.601,
+      "inputTokens": 2797,
+      "outputTokens": 965,
+      "reasoningTokens": 218,
+      "reservedUsd": 0.05494500,
+      "actualUsd": 0.01524400,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "e3d2bcf2-9854-4c5e-9b97-13eecb1ce8f5",
+      "countCallId": "67bdb669-157d-4c59-b1a3-894d7daa96aa"
+    },
+    {
+      "id": "47ef261d-73a5-48ed-ab45-5b9b5d04608e",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 316.479,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2083,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "e3d2bcf2-9854-4c5e-9b97-13eecb1ce8f5",
+      "countCallId": null
+    },
+    {
+      "id": "25a6d364-91d7-48e3-addc-f707e88c30c7",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7192.938,
+      "inputTokens": 2083,
+      "outputTokens": 531,
+      "reasoningTokens": 197,
+      "reservedUsd": 0.05137500,
+      "actualUsd": 0.00947600,
+      "countedInputTokens": 2083,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "e3d2bcf2-9854-4c5e-9b97-13eecb1ce8f5",
+      "countCallId": "47ef261d-73a5-48ed-ab45-5b9b5d04608e"
+    }
+  ],
+  "failure": null
+}

@@ -46,37 +46,6 @@ it("opens and focuses only the chosen sense, reuses cached details and keeps sum
   expect(document.querySelectorAll(".meaning-detail-panel")).toHaveLength(1);
 });
 
-it("saves the chosen equivalent and adds only its saved identity to the selected collection", async () => {
-  const client = translationCardsClient(); const travel = await client.createCollection({ languagePairId: pair.id, name: "Travel" });
-  const save = vi.spyOn(client, "saveMeaning"); const add = vi.spyOn(client, "addCollectionItem");
-  await mountSearch(client); const panel = selectCard("to leave"); const ui = within(panel);
-  await ui.findByText("Stored details are available.");
-  fireEvent.change(ui.getByLabelText("Collection for to leave"), { target: { value: travel.id } });
-  expect((ui.getByRole("button", { name: "Add to collection" }) as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(ui.getByRole("button", { name: "Save" }));
-  await ui.findByRole("button", { name: "saved" });
-  await waitFor(() => expect((ui.getByRole("button", { name: "Add to collection" }) as HTMLButtonElement).disabled).toBe(false));
-  fireEvent.click(ui.getByRole("button", { name: "Add to collection" }));
-  await ui.findByRole("button", { name: "Added" });
-  expect(save).toHaveBeenCalledTimes(1);
-  expect(save).toHaveBeenCalledWith({ languagePairId: pair.id, senseTranslationId: "card-translation-1-0" });
-  expect(add).toHaveBeenCalledTimes(1); expect(add).toHaveBeenCalledWith(travel.id, "meaning-card-translation-1-0");
-});
-
-it("shows a collection failure without losing the saved meaning and permits an explicit retry", async () => {
-  const client = translationCardsClient(); const travel = await client.createCollection({ languagePairId: pair.id, name: "Travel" });
-  const normal = client.addCollectionItem; const add = vi.spyOn(client, "addCollectionItem")
-    .mockRejectedValueOnce(new Error("Collection update failed")).mockImplementation(normal);
-  await mountSearch(client); const ui = within(selectCard("to leave"));
-  fireEvent.change(ui.getByLabelText("Collection for to leave"), { target: { value: travel.id } });
-  fireEvent.click(ui.getByRole("button", { name: "Save" })); await ui.findByRole("button", { name: "saved" });
-  await waitFor(() => expect((ui.getByRole("button", { name: "Add to collection" }) as HTMLButtonElement).disabled).toBe(false));
-  fireEvent.click(ui.getByRole("button", { name: "Add to collection" }));
-  await ui.findByRole("alert"); expect(await client.getVocabulary(pair.id)).toHaveLength(1);
-  fireEvent.click(ui.getByRole("button", { name: "Add to collection" })); await ui.findByRole("button", { name: "Added" });
-  expect(add).toHaveBeenCalledTimes(2);
-});
-
 it("keeps relations and examples tied to the selected meaning", async () => {
   const client = translationCardsClient(); const response = translationCardsResult(); const match = response.matches[0];
   const example = { id: "owned-example", senseId: "card-sense-0", senseTranslationId: "card-translation-0-0",
@@ -206,13 +175,14 @@ it("switches equivalents within one sense without duplicate work and saves only 
   expect(screen.getByRole("button", { name: "Open details for to go" }).getAttribute("aria-expanded")).toBe("false");
   await act(async () => { release(); });
   const selected = within(panel); await selected.findByText("Stored details are available.");
-  expect(selected.getAllByRole("button", { name: "Save" })).toHaveLength(1);
-  expect(selected.queryByLabelText("Collection for to go")).toBeNull();
-  fireEvent.click(selected.getByRole("button", { name: "Save" }));
-  await selected.findByRole("button", { name: "saved" });
+  expect(selected.queryByRole("button", { name: "Save" })).toBeNull();
+  expect(screen.getAllByRole("button", { name: /Save to Leitner/ })).toHaveLength(1);
+  await waitFor(() => expect((selected.getByRole("button", { name: "Save to Leitner" }) as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(selected.getByRole("button", { name: "Save to Leitner" }));
+  await screen.findByText("Saved to Leitner");
   expect(save).toHaveBeenCalledWith({ languagePairId: pair.id, senseTranslationId: "card-translation-0-1" });
   selectCard("to go"); await act(async () => { await Promise.resolve(); });
   expect(details).toHaveBeenCalledTimes(1);
-  expect(within(panel).getByRole("button", { name: "Save" })).toBeTruthy();
-  expect(within(panel).queryByRole("button", { name: "saved" })).toBeNull();
+  expect(within(panel).getByRole("button", { name: "Save to Leitner" })).toBeTruthy();
+  await waitFor(() => expect(within(panel).getByRole("button", { name: "Save to Leitner" }).getAttribute("aria-pressed")).toBe("false"));
 });

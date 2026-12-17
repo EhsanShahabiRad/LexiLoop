@@ -139,18 +139,22 @@ public sealed partial class EfDictionaryAiRuntimeStore
         foreach (var mapping in identityMappings) identityOwners[mapping.Candidate] = mapping.Owner;
     }
 
-    private static async Task<DictionarySource> SourceAsync(LexiLoopDbContext db, DictionaryAiStageWork work, CancellationToken token)
+    private async Task<DictionarySource> SourceAsync(LexiLoopDbContext db, DictionaryAiStageWork work, CancellationToken token)
     {
-        var prompt = OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion);
+        var prompt = OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion, models);
         var limits = OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion);
-        var version = $"{OpenAiDictionaryPolicy.Model}|{prompt}|{work.Scope.SchemaVersion}|de-verb-v1|{limits}";
+        var profile = OpenAiDictionaryPolicy.ModelFor(work.Scope.SchemaVersion, models: models);
+        var version = $"{profile.Model}|{prompt}|{work.Scope.SchemaVersion}|de-verb-v1|{limits}|{OpenAiDictionaryPolicy.ModelRoutingVersion}"
+            + "|settings:" + JsonSerializer.Serialize(profile, Json);
         var source = await db.DictionarySources.SingleOrDefaultAsync(item => item.Name == "OpenAI dictionary" && item.Version == version, token);
         if (source is null)
         {
             source = new("OpenAI dictionary", DictionarySourceKind.Generated, version,
                 attribution: JsonSerializer.Serialize(new
                 {
-                    provider = "OpenAI", model = OpenAiDictionaryPolicy.Model,
+                    provider = "OpenAI", model = profile.Model, reasoningEffort = profile.ReasoningEffort,
+                    modelProfile = profile,
+                    modelRoutingVersion = OpenAiDictionaryPolicy.ModelRoutingVersion,
                     promptVersion = prompt, work.Scope.SchemaVersion,
                     work.Scope.CompletenessProfileVersion, limitsVersion = limits
                 }, Json));

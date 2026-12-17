@@ -10,7 +10,8 @@ public sealed class UserMeaningConfiguration : IEntityTypeConfiguration<UserMean
 {
     public void Configure(EntityTypeBuilder<UserMeaning> builder)
     {
-        builder.ToTable("user_meanings");
+        builder.ToTable("user_meanings", table => table.HasCheckConstraint(
+            "ck_user_meanings_leitner_box", "leitner_box >= 1 AND leitner_box <= 5"));
 
         builder.HasKey(userMeaning => userMeaning.Id);
 
@@ -37,6 +38,12 @@ public sealed class UserMeaningConfiguration : IEntityTypeConfiguration<UserMean
 
         builder.Property(userMeaning => userMeaning.ReviewCount)
             .HasColumnName("review_count")
+            .IsConcurrencyToken()
+            .IsRequired();
+
+        builder.Property(userMeaning => userMeaning.LeitnerBox)
+            .HasColumnName("leitner_box")
+            .HasDefaultValue(1)
             .IsRequired();
 
         builder.Property(userMeaning => userMeaning.CorrectCount)

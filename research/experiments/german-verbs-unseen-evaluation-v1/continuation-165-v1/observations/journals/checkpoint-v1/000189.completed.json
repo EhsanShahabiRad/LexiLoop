@@ -1,0 +1,357 @@
+{
+  "order": 189,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V20-empty-lemma",
+  "query": "werfen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000189",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_5cca186ccc0d47728697d772531323c4",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 72066.7746,
+      "firstUsableMs": 38865.3473,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "werfen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "throw",
+                    "definition": "Send something through the air by swinging the arm and releasing it."
+                  },
+                  {
+                    "text": "hurl",
+                    "definition": "Throw something through the air with considerable force."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "roll",
+                    "definition": "Toss dice so that the faces that land uppermost determine the result."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "cast a glance",
+                    "definition": "Direct a brief look at someone or something."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "cast a shadow",
+                    "definition": "Block light so that a dark shape appears on a surface."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "give birth",
+                    "definition": null
+                  },
+                  {
+                    "text": "whelp",
+                    "definition": null
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "throw oneself",
+                    "definition": "Move one\u0027s whole body suddenly and forcefully in a particular direction."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "throw",
+                    "definition": "Bring an opponent to the ground with a grappling technique."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "warp",
+                    "definition": "Become bent or twisted out of shape, as wood can when drying unevenly."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 8,
+        "required": 5,
+        "covered": 4,
+        "missing": 1,
+        "unscored": 8,
+        "precision": 0.3333333333333333333333333333,
+        "coverage": 0.8,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 8,
+            "required": 3,
+            "covered": 2,
+            "missing": 1,
+            "precision": 0.2,
+            "coverage": 0.6666666666666666666666666667
+          }
+        }
+      },
+      "failure": "invalid_candidate"
+    }
+  ],
+  "calls": [
+    {
+      "id": "488f7a28-53fb-4b16-ae15-67b3de9b9356",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 275.453,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 997,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "13d10d8b-e08c-4a53-8990-d82605c9d5bc",
+      "countCallId": null
+    },
+    {
+      "id": "0a9a9dd8-2b8d-4eab-9de6-e0ec07242a0d",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1545.188,
+      "inputTokens": 997,
+      "outputTokens": 93,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229725,
+      "actualUsd": 0.00014620,
+      "countedInputTokens": 997,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "13d10d8b-e08c-4a53-8990-d82605c9d5bc",
+      "countCallId": "488f7a28-53fb-4b16-ae15-67b3de9b9356"
+    },
+    {
+      "id": "0448208f-c2f5-4b2a-a503-523cb5b505de",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 308.16,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1456,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "13d10d8b-e08c-4a53-8990-d82605c9d5bc",
+      "countCallId": null
+    },
+    {
+      "id": "bdc39ce1-dea5-4357-a0cd-08466081afed",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1851.22,
+      "inputTokens": 1456,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04824000,
+      "actualUsd": 0.00395200,
+      "countedInputTokens": 1456,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "13d10d8b-e08c-4a53-8990-d82605c9d5bc",
+      "countCallId": "0448208f-c2f5-4b2a-a503-523cb5b505de"
+    },
+    {
+      "id": "f852cbda-33c2-4361-bb38-5db795b8778f",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 316.489,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2791,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "31b2a475-508b-4c39-b188-3e0f9fac6145",
+      "countCallId": null
+    },
+    {
+      "id": "1d42be39-372c-43ee-bf05-e10867f0d314",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 19151.179,
+      "inputTokens": 2791,
+      "outputTokens": 1676,
+      "reasoningTokens": 160,
+      "reservedUsd": 0.05491500,
+      "actualUsd": 0.02234200,
+      "countedInputTokens": 2791,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "31b2a475-508b-4c39-b188-3e0f9fac6145",
+      "countCallId": "f852cbda-33c2-4361-bb38-5db795b8778f"
+    },
+    {
+      "id": "2ac05196-2f89-49d0-a1f1-a37891285763",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 272.34,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 3171,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "31b2a475-508b-4c39-b188-3e0f9fac6145",
+      "countCallId": null
+    },
+    {
+      "id": "791e2260-4c36-4db3-80bc-c5a367c30cdb",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 10615.431,
+      "inputTokens": 3171,
+      "outputTokens": 895,
+      "reasoningTokens": 259,
+      "reservedUsd": 0.05681500,
+      "actualUsd": 0.01529200,
+      "countedInputTokens": 3171,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "31b2a475-508b-4c39-b188-3e0f9fac6145",
+      "countCallId": "2ac05196-2f89-49d0-a1f1-a37891285763"
+    },
+    {
+      "id": "c54524fa-05d2-4346-a460-43e61f971f08",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1134.653,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 3841,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "2293a0f1-8b1a-40ca-8b32-f707090f4df3",
+      "countCallId": null
+    },
+    {
+      "id": "ca8d2fe1-076a-4078-a922-e298b7e07f2e",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 29883.997,
+      "inputTokens": 3841,
+      "outputTokens": 2460,
+      "reasoningTokens": 909,
+      "reservedUsd": 0.06016500,
+      "actualUsd": 0.03228200,
+      "countedInputTokens": 3841,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "2293a0f1-8b1a-40ca-8b32-f707090f4df3",
+      "countCallId": "c54524fa-05d2-4346-a460-43e61f971f08"
+    }
+  ],
+  "failure": null
+}

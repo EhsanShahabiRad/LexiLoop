@@ -7,6 +7,9 @@ namespace LexiLoop.Infrastructure.Dictionary.Ai;
 // One logical runtime per database. PostgreSQL owns attempts and the exclusive dispatch lock.
 public sealed class DevelopmentDictionaryAi : IDictionaryQueryAllocation
 {
+    public const string UnknownCostPolicyVersion = "development-unknown-cost-isolation-v1";
+    internal static bool AllowsUnsettledHistory(IDictionaryQueryAllocation? allocation, DictionaryQueryRuntimePolicy? policy) =>
+        allocation is DevelopmentDictionaryAi && policy is { Enabled: true, EnforceCostLimits: false };
     private int stopped;
     public Guid AllocationId => new("a013acc5-fec3-41cb-9f7b-65ac3acf503a");
     public bool IsActive => Volatile.Read(ref stopped) == 0;

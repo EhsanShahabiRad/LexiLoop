@@ -19,8 +19,10 @@ public sealed partial class EfDictionaryAiRuntimeStore(
     DictionaryQueryDispatchGate? queryGate = null,
     OpenAiDictionaryCallLimiter? queryLimiter = null,
     ICurrentUserService? queryUser = null,
-    LexiLoop.Application.Dictionary.Review.IDictionaryCorrectionReviewer? correctionReviewer = null) : IDictionaryAiRuntimeStore, IDictionaryAiWorkAttemptRecorder
+    LexiLoop.Application.Dictionary.Review.IDictionaryCorrectionReviewer? correctionReviewer = null,
+    OpenAiDictionaryModels? dictionaryModels = null) : IDictionaryAiRuntimeStore, IDictionaryAiWorkAttemptRecorder
 {
+    private readonly OpenAiDictionaryModels models = dictionaryModels ?? OpenAiDictionaryModels.Default;
     private readonly Dictionary<Guid, Binding> bindings = [];
     private readonly Dictionary<Guid, string> references = [];
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);

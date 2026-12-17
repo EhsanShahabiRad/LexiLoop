@@ -10,6 +10,7 @@ public sealed class OpenAiDictionaryRunBudget : IDisposable
     private decimal settledUsd;
     private int pending;
     private int unknown;
+    private int cancelled;
     private bool stopped;
     private readonly FileStream? journal;
     private readonly DateTime? expiresAtUtc;
@@ -43,7 +44,7 @@ public sealed class OpenAiDictionaryRunBudget : IDisposable
         get
         {
             lock (sync)
-                return new(RunId, MaximumUsd, accountedUsd, settledUsd, pending, unknown, stopped);
+                return new(RunId, MaximumUsd, accountedUsd, settledUsd, pending, unknown, stopped, cancelled);
         }
     }
 
@@ -61,7 +62,10 @@ public sealed class OpenAiDictionaryRunBudget : IDisposable
         lock (sync) EnsureOpen();
     }
 
-    public Reservation Reserve(int inputTokens, int maximumOutputTokens)
+    public Reservation Reserve(int inputTokens, int maximumOutputTokens, string model = OpenAiDictionaryPolicy.Model)
+        => ReserveProfile(inputTokens, maximumOutputTokens, OpenAiDictionaryPolicy.Profile(model));
+
+    internal Reservation ReserveProfile(int inputTokens, int maximumOutputTokens, OpenAiDictionaryModelProfile profile)
     {
         lock (sync)
         {
@@ -69,17 +73,19 @@ public sealed class OpenAiDictionaryRunBudget : IDisposable
             if (inputTokens is <= 0 or > OpenAiDictionaryPolicy.MaxInputTokens
                 || maximumOutputTokens is <= 0 or > 16_384)
                 throw Reject("invalid_run_reservation");
-            var amount = inputTokens * MaximumInputUsdPerToken
-                + maximumOutputTokens * OpenAiDictionaryPolicy.OutputUsdPerToken;
+            var amount = profile.Reservation(inputTokens, maximumOutputTokens);
             if (amount > MaximumUsd - accountedUsd) throw Reject("run_cost_limit");
             accountedUsd += amount;
             pending++;
             Persist();
-            return new(this, inputTokens, maximumOutputTokens, amount);
+            return new(this, inputTokens, maximumOutputTokens, amount, profile);
         }
     }
 
     public void Settle(Reservation reservation, int inputTokens, int outputTokens, int reasoningTokens)
+        => Settle(reservation, inputTokens, outputTokens, reasoningTokens, DictionaryAiCacheUsage.None);
+
+    internal void Settle(Reservation reservation, int inputTokens, int outputTokens, int reasoningTokens, DictionaryAiCacheUsage cache)
     {
         ArgumentNullException.ThrowIfNull(reservation);
         lock (sync)
@@ -93,11 +99,36 @@ public sealed class OpenAiDictionaryRunBudget : IDisposable
                 RetainUnknown(reservation);
                 throw Reject("usage_mismatch");
             }
-            var actual = Cost(inputTokens, outputTokens);
+            var actual = reservation.Profile.Cost(inputTokens, outputTokens, cache);
             accountedUsd -= reservation.ReservedUsd - actual;
             settledUsd += actual;
             pending--;
             reservation.State = 1;
+            Persist();
+        }
+    }
+
+    internal void MarkDispatched(Reservation reservation)
+    {
+        lock (sync)
+        {
+            EnsureOpen();
+            if (reservation.Owner != this || reservation.State != 0 || reservation.Dispatched)
+                throw Reject("invalid_run_reservation");
+            reservation.Dispatched = true;
+        }
+    }
+
+    internal void CancelBeforeDispatch(Reservation reservation)
+    {
+        lock (sync)
+        {
+            if (reservation.Owner != this || reservation.State != 0 || reservation.Dispatched)
+                throw Reject("invalid_run_reservation");
+            accountedUsd -= reservation.ReservedUsd;
+            pending--;
+            cancelled++;
+            reservation.State = 3;
             Persist();
         }
     }
@@ -165,28 +196,27 @@ public sealed class OpenAiDictionaryRunBudget : IDisposable
         }
     }
 
-    private static decimal Cost(int inputTokens, int outputTokens) =>
-        inputTokens * OpenAiDictionaryPolicy.InputUsdPerToken
-        + outputTokens * OpenAiDictionaryPolicy.OutputUsdPerToken;
-
     private static DictionaryAiProviderException Reject(string reason) => new(reason);
 
     public sealed record Snapshot(Guid RunId, decimal MaximumUsd, decimal AccountedUsd,
-        decimal SettledUsd, int PendingReservations, int UnknownReservations, bool IsStopped);
+        decimal SettledUsd, int PendingReservations, int UnknownReservations, bool IsStopped, int CancelledReservations = 0);
 
     public sealed class Reservation
     {
         internal Reservation(OpenAiDictionaryRunBudget owner, int inputTokens,
-            int maximumOutputTokens, decimal reservedUsd)
+            int maximumOutputTokens, decimal reservedUsd, OpenAiDictionaryModelProfile profile)
         {
             Owner = owner;
             InputTokens = inputTokens;
             MaximumOutputTokens = maximumOutputTokens;
             ReservedUsd = reservedUsd;
+            Profile = profile;
         }
 
         internal OpenAiDictionaryRunBudget Owner { get; }
+        internal OpenAiDictionaryModelProfile Profile { get; }
         internal int State { get; set; }
+        internal bool Dispatched { get; set; }
         public int InputTokens { get; }
         public int MaximumOutputTokens { get; }
         public decimal ReservedUsd { get; }

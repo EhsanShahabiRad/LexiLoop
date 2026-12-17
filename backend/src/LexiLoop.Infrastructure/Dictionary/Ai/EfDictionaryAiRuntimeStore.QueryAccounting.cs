@@ -9,6 +9,11 @@ namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
 public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJournal
 {
+    private bool AllowsUnsettledHistory => DevelopmentDictionaryAi.AllowsUnsettledHistory(queryAllocation, queryPolicy);
+    private void SuspendForUnknownCost()
+    {
+        if (!AllowsUnsettledHistory) queryAllocation?.Stop();
+    }
     public bool RequiresQueryWork => Enabled;
     public bool OwnsQueryWork(DictionaryAiWorkScope scope) =>
         queryWorks.Values.Any(item => item.Work.Scope == scope);
@@ -132,7 +137,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
             throw new DictionaryAiProviderException("work_not_owned");
         await EnsureQueryAttemptCapacityAsync(db, root, token);
         var attempt = new DictionaryQueryAttempt(root.Id, job.Id, DictionaryQueryRequestKind.InputCount,
-            number, null, null, 0, 0, OpenAiDictionaryPolicy.Model,
+            number, null, null, 0, 0, OpenAiDictionaryPolicy.ModelFor(scope.SchemaVersion, quality, models).Model,
             quality ? DictionaryAiCoreQualityContract.LimitsFor(scope.SchemaVersion) : DictionaryQueryDiscoveryContract.LimitsVersion, clock.UtcNow);
         db.DictionaryQueryAttempts.Add(attempt);
         await db.SaveChangesAsync(token);
@@ -162,19 +167,20 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         var count = await OwnedAttemptAsync(db, countAttemptId, token);
         if (count.JobId != job.Id || count.RequestKind != DictionaryQueryRequestKind.InputCount
             || count.State != DictionaryQueryAttemptState.Settled || count.CountedInputTokens != inputTokens
-            || maximumOutputTokens != OpenAiDictionaryPolicy.StageLimits(scope.Stage, scope.SchemaVersion).MaxOutputTokens)
+            || maximumOutputTokens != OpenAiDictionaryPolicy.StageLimits(scope.Stage, scope.SchemaVersion, QualityPrepared(job), models).MaxOutputTokens)
             throw new DictionaryAiProviderException("usage_mismatch");
         var number = await db.DictionaryQueryAttempts.CountAsync(item => item.JobId == job.Id
             && item.RequestKind == DictionaryQueryRequestKind.Generation, token) + 1;
         var quality = QualityPrepared(job);
         if (number > 2 || quality && (number != 2 || count.AttemptNumber != 2)
             || !quality && count.AttemptNumber != 1) throw new DictionaryAiProviderException("work_not_owned");
-        var usd = Math.Ceiling((inputTokens * OpenAiDictionaryRunBudget.MaximumInputUsdPerToken
-            + maximumOutputTokens * OpenAiDictionaryPolicy.OutputUsdPerToken) * 100000000m) / 100000000m;
+        var profile = OpenAiDictionaryPolicy.ModelFor(scope.SchemaVersion, quality, models);
+        if (count.ModelCode != profile.Model) throw new DictionaryAiProviderException("model_mismatch");
+        var usd = Math.Ceiling(profile.Reservation(inputTokens, maximumOutputTokens) * 100000000m) / 100000000m;
         await CheckQueryBudgetAsync(db, root, job, usd, inputTokens, maximumOutputTokens, token);
         await EnsureQueryAttemptCapacityAsync(db, root, token);
         var attempt = new DictionaryQueryAttempt(root.Id, job.Id, DictionaryQueryRequestKind.Generation,
-            number, count.Id, inputTokens, maximumOutputTokens, usd, OpenAiDictionaryPolicy.Model,
+            number, count.Id, inputTokens, maximumOutputTokens, usd, profile.Model,
             quality ? DictionaryAiCoreQualityContract.LimitsFor(scope.SchemaVersion) : DictionaryQueryDiscoveryContract.LimitsVersion, clock.UtcNow);
         db.DictionaryQueryAttempts.Add(attempt);
         await db.SaveChangesAsync(token);
@@ -212,19 +218,32 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         }
     }
 
-    public async Task SettleGenerationAsync(Guid attemptId, int inputTokens, int outputTokens,
+    public Task SettleGenerationAsync(Guid attemptId, int inputTokens, int outputTokens,
         int reasoningTokens, decimal actualUsd, CancellationToken token)
+        => SettleGenerationWithCacheAsync(attemptId, inputTokens, outputTokens, reasoningTokens,
+            actualUsd, DictionaryAiCacheUsage.None, token);
+
+    private static OpenAiDictionaryModelProfile RecordedModelProfile(DictionaryQueryAttempt attempt, DictionaryQueryJob job)
     {
-        await using var db = Open();
-        await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, token);
-        await LockAsync(db, token);
-        var attempt = await OwnedAttemptAsync(db, attemptId, token);
-        var expected = Math.Ceiling((inputTokens * OpenAiDictionaryPolicy.InputUsdPerToken
-            + outputTokens * OpenAiDictionaryPolicy.OutputUsdPerToken) * 100000000m) / 100000000m;
-        if (actualUsd != expected) throw new DictionaryAiProviderException("usage_mismatch");
-        attempt.SettleGeneration(inputTokens, outputTokens, reasoningTokens, actualUsd, clock.UtcNow);
-        await db.SaveChangesAsync(token);
-        await tx.CommitAsync(token);
+        try
+        {
+            if (job.ContextJson is null) return OpenAiDictionaryPolicy.Profile(attempt.ModelCode);
+            using var context = JsonDocument.Parse(job.ContextJson);
+            if (context.RootElement.TryGetProperty("providerPolicy", out var policy))
+            {
+                var profile = policy.GetProperty(attempt.AttemptNumber == 2 ? "verification" : "generation")
+                    .Deserialize<OpenAiDictionaryModelProfile>(Json);
+                if (profile is null || profile.Model != attempt.ModelCode
+                    || profile.InputUsdPerToken <= 0 || profile.OutputUsdPerToken <= 0)
+                    throw new DictionaryAiProviderException("usage_mismatch");
+                return profile;
+            }
+            return OpenAiDictionaryPolicy.Profile(attempt.ModelCode);
+        }
+        catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            throw new DictionaryAiProviderException("usage_mismatch");
+        }
     }
 
     public async Task UnknownAsync(Guid attemptId, CancellationToken token)
@@ -237,7 +256,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         else if (attempt.State == DictionaryQueryAttemptState.Dispatching)
         {
             attempt.MarkUnknown("unknown_billing");
-            queryAllocation?.Stop();
+            SuspendForUnknownCost();
             var root = await db.DictionaryQueryOperations.SingleAsync(item => item.Id == attempt.OperationId, token);
             await StopQueryAsync(db, root, "unknown_billing", token);
         }
@@ -262,7 +281,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryWorkJou
         var candidates = await db.DictionaryQueryCandidates.Where(item => rootIds.Contains(item.OperationId)).ToDictionaryAsync(item => item.Id, token);
         var attempts = await db.DictionaryQueryAttempts.Where(item => rootIds.Contains(item.OperationId)
             && item.RequestKind == DictionaryQueryRequestKind.Generation && item.State != DictionaryQueryAttemptState.Cancelled).ToArrayAsync(token);
-        if (attempts.Any(item => item.State == DictionaryQueryAttemptState.Unknown))
+        if (!AllowsUnsettledHistory && attempts.Any(item => item.State == DictionaryQueryAttemptState.Unknown))
         {
             queryAllocation?.Stop();
             throw new DictionaryAiProviderException("unknown_billing");

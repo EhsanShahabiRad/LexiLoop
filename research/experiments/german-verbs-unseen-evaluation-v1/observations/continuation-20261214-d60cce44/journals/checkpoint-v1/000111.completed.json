@@ -1,0 +1,306 @@
+{
+  "order": 111,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V11-empty-lemma",
+  "query": "ausweichen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000111",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_75498f837d8545e393b38be820975969",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 38032.4598,
+      "firstUsableMs": 37557.2404,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "ausweichen",
+            "variant": "separable_prefix_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "dodge",
+                    "definition": "To move quickly aside to avoid being hit or colliding with something."
+                  },
+                  {
+                    "text": "move aside",
+                    "definition": "To shift out of someone\u0027s or something\u0027s path to prevent contact."
+                  },
+                  {
+                    "text": "swerve",
+                    "definition": "To make a sudden change of direction to avoid an obstacle or collision."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "evade",
+                    "definition": "To avoid answering a question or dealing directly with a difficult issue."
+                  },
+                  {
+                    "text": "dodge",
+                    "definition": "To sidestep a question or issue instead of addressing it directly."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "avoid",
+                    "definition": "To deliberately keep from meeting someone or getting into an unwelcome situation."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "switch to",
+                    "definition": "To start using a different option because the original one is unavailable or impractical."
+                  },
+                  {
+                    "text": "fall back on",
+                    "definition": "To rely on a backup option when the preferred one cannot be used."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "move to",
+                    "definition": "To go to or use a different location because the intended one is unsuitable."
+                  },
+                  {
+                    "text": "relocate to",
+                    "definition": "To transfer an event or activity to another site when the original site cannot be used."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 5,
+        "incorrect": 7,
+        "required": 5,
+        "covered": 5,
+        "missing": 0,
+        "unscored": 10,
+        "precision": 0.4166666666666666666666666667,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 3,
+            "incorrect": 7,
+            "required": 3,
+            "covered": 3,
+            "missing": 0,
+            "precision": 0.3,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "bd4ebc1f-be24-4d61-8981-6e9d3af1bbf2",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 278.935,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "7208f065-5b44-4a34-9be1-8b7f8be8c662",
+      "countCallId": null
+    },
+    {
+      "id": "960dd649-92db-4730-a0a0-65c57bd64adb",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1229.2,
+      "inputTokens": 999,
+      "outputTokens": 99,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00014940,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "7208f065-5b44-4a34-9be1-8b7f8be8c662",
+      "countCallId": "bd4ebc1f-be24-4d61-8981-6e9d3af1bbf2"
+    },
+    {
+      "id": "983c2e60-712f-4fc3-a995-f026448e1b71",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 302.904,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1466,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "7208f065-5b44-4a34-9be1-8b7f8be8c662",
+      "countCallId": null
+    },
+    {
+      "id": "0f9eb7b9-110b-46e5-b3e8-52b14209da42",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1776.97,
+      "inputTokens": 1466,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04829000,
+      "actualUsd": 0.00397200,
+      "countedInputTokens": 1466,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "7208f065-5b44-4a34-9be1-8b7f8be8c662",
+      "countCallId": "983c2e60-712f-4fc3-a995-f026448e1b71"
+    },
+    {
+      "id": "0bdc0720-cd5f-4bcc-9580-ac59734ffb11",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 442.188,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2801,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "7e69753e-cb01-4891-b189-61509d3edbce",
+      "countCallId": null
+    },
+    {
+      "id": "996efb9e-c419-47ca-a6c1-3517db375036",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 18912.652,
+      "inputTokens": 2801,
+      "outputTokens": 1555,
+      "reasoningTokens": 189,
+      "reservedUsd": 0.05496500,
+      "actualUsd": 0.02115200,
+      "countedInputTokens": 2801,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "7e69753e-cb01-4891-b189-61509d3edbce",
+      "countCallId": "0bdc0720-cd5f-4bcc-9580-ac59734ffb11"
+    },
+    {
+      "id": "4e003789-3a65-4737-b66a-1863cf5c45b1",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 717.298,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 3022,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "7e69753e-cb01-4891-b189-61509d3edbce",
+      "countCallId": null
+    },
+    {
+      "id": "e08c1f26-8c7b-4954-981b-1e4fcbfdda5a",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9185.292,
+      "inputTokens": 3022,
+      "outputTokens": 722,
+      "reasoningTokens": 173,
+      "reservedUsd": 0.05607000,
+      "actualUsd": 0.01326400,
+      "countedInputTokens": 3022,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "7e69753e-cb01-4891-b189-61509d3edbce",
+      "countCallId": "4e003789-3a65-4737-b66a-1863cf5c45b1"
+    }
+  ],
+  "failure": null
+}

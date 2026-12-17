@@ -26,7 +26,7 @@ async function home() {
   await screen.findByRole("region", { name: "Recent searches" });
 }
 function card(index: number) {
-  fireEvent.click(within(screen.getAllByRole("region", { name: "Verb" })[index]).getByRole("button"));
+  fireEvent.click(within(screen.getAllByRole("region", { name: "Verb" })[index]).getByRole("button", { name: /^Open details for / }));
 }
 
 it("puts search before the hero, hides recents during results and restores them on Back", async () => {

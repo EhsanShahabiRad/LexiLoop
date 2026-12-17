@@ -1,0 +1,185 @@
+{
+  "order": 310,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V12-empty-form",
+  "query": "vorbeigekommen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000310",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_d80e453cf2964a1d99a95aa952e5129d",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 5728.7298,
+      "firstUsableMs": 5728.7303,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "vorbeikommen",
+            "variant": "separable_prefix_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Sich an jemandem oder etwas vorbei bewegen.",
+                "translations": [
+                  {
+                    "text": "pass by",
+                    "definition": "To move past a person, object, or place."
+                  },
+                  {
+                    "text": "get past",
+                    "definition": "To manage to move beyond someone or something that is in the way."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Jemanden oder einen Ort kurz besuchen.",
+                "translations": [
+                  {
+                    "text": "come by",
+                    "definition": "To come to a place for a short visit."
+                  },
+                  {
+                    "text": "drop by",
+                    "definition": "To make a brief, informal visit."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "An etwas nicht vorbeikommen: Etwas nicht umgehen oder au\u00DFer Acht lassen k\u00F6nnen.",
+                "translations": [
+                  {
+                    "text": "not be able to get around",
+                    "definition": "To be unable to avoid dealing with an obligation, fact, or problem."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "vorbeikommen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "vorbeigekommen",
+                "type": "past_participle",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 3,
+        "required": 5,
+        "covered": 4,
+        "missing": 1,
+        "unscored": 7,
+        "precision": 0.5714285714285714285714285714,
+        "coverage": 0.8,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 3,
+            "required": 3,
+            "covered": 2,
+            "missing": 1,
+            "precision": 0.4,
+            "coverage": 0.6666666666666666666666666667
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "cd8b076b-f959-4089-953a-f9f188e388f2",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 271.3658,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 511,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "925724c1-f5c4-4c66-b2ec-396006bfec41",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 5455.9514,
+      "inputTokens": 511,
+      "outputTokens": 420,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.043515,
+      "actualUsd": 0.005222,
+      "countedInputTokens": 511,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "cd8b076b-f959-4089-953a-f9f188e388f2"
+    }
+  ],
+  "failure": null
+}

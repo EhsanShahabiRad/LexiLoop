@@ -60,7 +60,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryQueryOperati
                 return new(QueryContract,"reused",current.Id,matches,
                     await QueryProgressAsync(db,current,0,null,cancellationToken),current.LastFailureCode);
             if (prior.Any(r => r.AllocationId == queryAllocation!.AllocationId
-                && (r.LastFailureCode == "unknown_billing" || queryPolicy?.EnforceCostLimits != false
+                && (r.LastFailureCode == "unknown_billing" && !AllowsUnsettledHistory || queryPolicy?.EnforceCostLimits != false
                     && r.LastFailureCode is "chain_budget_limit" or "job_cost_limit" or "run_cost_limit")))
                 return new(QueryContract,"not_admitted",null,matches,null,"allocation_inactive");
             if (queryGate?.Ready != true) return new(QueryContract,"not_admitted",null,matches,null,"provider_suspended");

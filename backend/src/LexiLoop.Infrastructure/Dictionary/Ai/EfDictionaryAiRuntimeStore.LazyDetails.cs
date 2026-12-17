@@ -95,7 +95,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
                 &&r.LearningLanguageId==learning&&r.ReferenceLanguageId==reference
                 &&r.AllocationId==queryAllocation!.AllocationId&&r.LimitsVersion==DictionaryQueryCapacity.LimitsVersion)
                 .OrderByDescending(r=>r.CreatedAtUtc).ToArrayAsync(token);
-            if(roots.Any(r=>r.LastFailureCode == "unknown_billing" || queryPolicy?.EnforceCostLimits != false
+            if(roots.Any(r=>r.LastFailureCode == "unknown_billing" && !AllowsUnsettledHistory || queryPolicy?.EnforceCostLimits != false
                 && r.LastFailureCode is "chain_budget_limit" or "job_cost_limit" or "run_cost_limit"))
                 return await MapLazyDetailsAsync(db,request,owner,"unavailable",null,"allocation_inactive",token);
             DictionaryQueryOperation? root=null;

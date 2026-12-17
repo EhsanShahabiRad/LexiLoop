@@ -1,0 +1,307 @@
+{
+  "order": 90,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V09-empty-form",
+  "query": "tastete",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000090",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_ea14f48872d44de08ceb3b263d5357cc",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 42404.9383,
+      "firstUsableMs": 41969.8147,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "tasten",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "feel around",
+                    "definition": null
+                  },
+                  {
+                    "text": "grope around",
+                    "definition": null
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "feel for",
+                    "definition": "To try to locate a particular object by touch rather than by sight."
+                  },
+                  {
+                    "text": "grope for",
+                    "definition": "To reach about for something you cannot see, trying to locate it by touch."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "feel one\u0027s way",
+                    "definition": "To move cautiously by using touch to find a path you cannot see clearly."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "feel one\u0027s way",
+                    "definition": "To make cautious progress in an unfamiliar situation without knowing what will work."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "palpate",
+                    "definition": "To examine a body part by touch to assess an underlying structure or finding."
+                  },
+                  {
+                    "text": "feel",
+                    "definition": "To detect a pulse or another physical finding with the fingers."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "tastete",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 6,
+        "required": 4,
+        "covered": 4,
+        "missing": 0,
+        "unscored": 7,
+        "precision": 0.4,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 6,
+            "required": 2,
+            "covered": 2,
+            "missing": 0,
+            "precision": 0.25,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "d2710bbc-84df-49b5-9b48-cc0c45a5f581",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 358.906,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "e8f72507-040b-470f-b2fb-377c25dff08e",
+      "countCallId": null
+    },
+    {
+      "id": "748c9ce3-cf19-4e8b-bbdd-9d870c80f14a",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1256.07,
+      "inputTokens": 999,
+      "outputTokens": 124,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00016190,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "e8f72507-040b-470f-b2fb-377c25dff08e",
+      "countCallId": "d2710bbc-84df-49b5-9b48-cc0c45a5f581"
+    },
+    {
+      "id": "15c56f88-73b2-4738-88ef-0f0719431e08",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 695.843,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1490,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "e8f72507-040b-470f-b2fb-377c25dff08e",
+      "countCallId": null
+    },
+    {
+      "id": "9a127769-aff4-4487-949c-95ec8430f3a3",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1996.534,
+      "inputTokens": 1490,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04841000,
+      "actualUsd": 0.00402000,
+      "countedInputTokens": 1490,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "e8f72507-040b-470f-b2fb-377c25dff08e",
+      "countCallId": "15c56f88-73b2-4738-88ef-0f0719431e08"
+    },
+    {
+      "id": "5c6833ab-5cfc-468d-a109-58e6ba7567f9",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 533.959,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "71bf40fd-fe7d-4d41-9097-0b988ab41f0a",
+      "countCallId": null
+    },
+    {
+      "id": "6a3a0370-813e-466e-91bc-45a565156205",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 20434.613,
+      "inputTokens": 2794,
+      "outputTokens": 1474,
+      "reasoningTokens": 281,
+      "reservedUsd": 0.05493000,
+      "actualUsd": 0.02032800,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "71bf40fd-fe7d-4d41-9097-0b988ab41f0a",
+      "countCallId": "5c6833ab-5cfc-468d-a109-58e6ba7567f9"
+    },
+    {
+      "id": "3903058f-8a7f-4db2-ab1e-aef9f5fca655",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 395.406,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2754,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "71bf40fd-fe7d-4d41-9097-0b988ab41f0a",
+      "countCallId": null
+    },
+    {
+      "id": "8cb79c74-129e-444a-a3f6-cc4377097807",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 11819.414,
+      "inputTokens": 2754,
+      "outputTokens": 857,
+      "reasoningTokens": 365,
+      "reservedUsd": 0.05473000,
+      "actualUsd": 0.01407800,
+      "countedInputTokens": 2754,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "71bf40fd-fe7d-4d41-9097-0b988ab41f0a",
+      "countCallId": "3903058f-8a7f-4db2-ab1e-aef9f5fca655"
+    }
+  ],
+  "failure": null
+}

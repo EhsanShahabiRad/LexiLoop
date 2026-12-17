@@ -1,0 +1,281 @@
+{
+  "order": 36,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V04-empty-form",
+  "query": "fl\u00FCsterte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000036",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_48ae770df71b49ee9bc155c84586d118",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 29801.4634,
+      "firstUsableMs": 29342.3091,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "fl\u00FCstern",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "whisper",
+                    "definition": "To speak very quietly, typically using breath without voicing the words."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "whisper",
+                    "definition": null
+                  },
+                  {
+                    "text": "say in a whisper",
+                    "definition": null
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "whisper",
+                    "definition": "To make a soft, continuous or intermittent sound resembling whispered speech."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "fl\u00FCsterte",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 2,
+        "required": 4,
+        "covered": 4,
+        "missing": 0,
+        "unscored": 3,
+        "precision": 0.6666666666666666666666666667,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 2,
+            "required": 2,
+            "covered": 2,
+            "missing": 0,
+            "precision": 0.5,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "f03e58d8-3b41-4723-ab0e-ff82c357372f",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 298.33,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1002,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "7db32adb-19bf-4acb-9005-410adda58b3a",
+      "countCallId": null
+    },
+    {
+      "id": "36700711-dec4-4c72-aaf6-835065c9cd61",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1665.965,
+      "inputTokens": 1002,
+      "outputTokens": 126,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229850,
+      "actualUsd": 0.00016320,
+      "countedInputTokens": 1002,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "7db32adb-19bf-4acb-9005-410adda58b3a",
+      "countCallId": "f03e58d8-3b41-4723-ab0e-ff82c357372f"
+    },
+    {
+      "id": "6bc692c0-950e-46c5-b5a2-414f45bae5d9",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 331.132,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1502,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "7db32adb-19bf-4acb-9005-410adda58b3a",
+      "countCallId": null
+    },
+    {
+      "id": "2c1822eb-f0fe-4b11-b250-ff2ac1ad03da",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1934.192,
+      "inputTokens": 1502,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04847000,
+      "actualUsd": 0.00404400,
+      "countedInputTokens": 1502,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "7db32adb-19bf-4acb-9005-410adda58b3a",
+      "countCallId": "6bc692c0-950e-46c5-b5a2-414f45bae5d9"
+    },
+    {
+      "id": "cee8a904-e204-4eed-977f-7fd2e5bd6b80",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 398.387,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2803,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "40b501dc-e82d-482a-8982-2022c6384d8f",
+      "countCallId": null
+    },
+    {
+      "id": "4a6163a8-8614-433b-a68e-482c79ddd746",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 10670.537,
+      "inputTokens": 2803,
+      "outputTokens": 810,
+      "reasoningTokens": 138,
+      "reservedUsd": 0.05497500,
+      "actualUsd": 0.01370600,
+      "countedInputTokens": 2803,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "40b501dc-e82d-482a-8982-2022c6384d8f",
+      "countCallId": "cee8a904-e204-4eed-977f-7fd2e5bd6b80"
+    },
+    {
+      "id": "30ad7e2e-d8b6-42f8-bb79-315cef2449d4",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 400.171,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1918,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "40b501dc-e82d-482a-8982-2022c6384d8f",
+      "countCallId": null
+    },
+    {
+      "id": "b4604908-3a43-4007-a4eb-800d4421fdae",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8809.183,
+      "inputTokens": 1918,
+      "outputTokens": 575,
+      "reasoningTokens": 280,
+      "reservedUsd": 0.05055000,
+      "actualUsd": 0.00958600,
+      "countedInputTokens": 1918,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "40b501dc-e82d-482a-8982-2022c6384d8f",
+      "countCallId": "30ad7e2e-d8b6-42f8-bb79-315cef2449d4"
+    }
+  ],
+  "failure": null
+}

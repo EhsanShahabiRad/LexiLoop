@@ -1,0 +1,91 @@
+{
+  "version": "lexiloop-unseen-aggregation-v1",
+  "status": "preregistered_before_paid_output",
+  "studies": {
+    "A": "All 40 empty cases; 240 planned slots; lexical N20.",
+    "B": "Six predetermined verbs; use Study A empty plus 144 additional slots; 216 matched slots, not 216 additional requests."
+  },
+  "execution": {
+    "planned": 384,
+    "executed": "Trial has initialized state and actual request sample, even if request latency is zero; initialization failures with no state are unstarted, not executed.",
+    "clean": "Executed sample with status other than failed, no sample or trial failure. Expected db_only empty not_found is clean.",
+    "usable": "Executed sample has at least one canonical owner with at least one translation. A nonempty owner without a translation is not usable.",
+    "partial": "Usable with failure or original durable pending/review/partial evidence. Keep result usability and linguistic pending status separate.",
+    "pending": "Report original decision/status and canonical publication evidence; do not infer pending merely from null definitions.",
+    "failure": "Actual failed sample / executed denominator; failure by exact safe code. Initialization failures and expired/budget-stopped placeholders separate."
+  },
+  "latency": {
+    "units": "milliseconds",
+    "groups": [
+      "all executed",
+      "clean",
+      "usable",
+      "cached database reuse",
+      "arm",
+      "state",
+      "category"
+    ],
+    "summaries": [
+      "n",
+      "mean",
+      "median using midpoint for even n",
+      "nearest rank p95",
+      "min",
+      "max"
+    ],
+    "firstUsable": "Use actual firstUsableMs if available; fallback completion timestamp in existing exporter must be marked estimated boundary."
+  },
+  "quality": {
+    "classes": [
+      "correct",
+      "partially_correct",
+      "incorrect",
+      "unsupported",
+      "ambiguous_context_dependent",
+      "not_assessable"
+    ],
+    "strict": "Correct/(correct+partially_correct+incorrect); unsupported, ambiguous and not_assessable excluded but reported.",
+    "lenient": "(correct+partially_correct)/same evidenced denominator; separate from strict.",
+    "availability": "Published nonempty English definition / all returned translation occurrences; missing versus confirmed withheld separated.",
+    "coverage": "Per expected concept, supported coherent translation binding = covered; compare against 53 frozen common and 28 selected secondary concepts for applicable verb. Empty/failure retains full expected denominator. Supplementary valid meanings never change frozen denominator.",
+    "deduplication": "Exact tuple: canonical owner+variant+query linkage where relevant+source sense+translation+individual definition+restrictions. Preserve original strings alongside NFC normalization; do not collapse polysemy by gloss alone.",
+    "identity": "Assess each returned owner/POS/variant association; report correctness among assessable associations and availability per executed query.",
+    "morphology": "Surface-owner linkage and asserted slots evaluated separately; missing lazy grammar is availability, not error. Syncretic weak preterite and participial ambiguity accepted.",
+    "verifier": "Compare independently judged original candidate binding to exact original verifier reference and publication linkage. Conditional/ambiguous binding => not_assessable. Correct acceptance, incorrect acceptance, justified/disputed rejection, pending and withheld separated. Precision/recall/specificity only if actual positive and negative independently assessed classes exist."
+  },
+  "financial": {
+    "known": "Sum actualUsd of distinct physical call IDs; incomplete unknown calls remain unknown with separate reserved exposure.",
+    "roles": "Mapping by resolution schema, verification by original role/attempt and wire binding, other generation separate; count calls zero known price only under documented counting semantics.",
+    "tokens": "Input/output sums and reasoning subset reported; never add reasoning tokens to output token bill again.",
+    "unitCosts": "Known calculated USD/executed, usable and clean denominator separately; no invoice reconciliation claim.",
+    "caching": "Provider token-cache receipts separate from canonical database cacheHit. Explicit prefix caching disabled does not assert zero provider cached input."
+  },
+  "breakEven": {
+    "paidCalls": 0,
+    "model": "n*D versus H0+(n-1)*Hr",
+    "minimum": "If D>Hr, ceil((H0-Hr)/(D-Hr)) bounded to at least 1, check inequality; otherwise report none unless already H0<=D.",
+    "observed": "Do not label fresh independent preloaded trials as observed repeated reuse of one generated DB.",
+    "assumptions": [
+      "comparable vocabulary",
+      "accepted canonical persistence",
+      "sufficient future coverage",
+      "no additional enrichment",
+      "fixed configured prices",
+      "reuse request cost estimated from state-matched observations"
+    ]
+  },
+  "historical": "Display separate sample sizes and stage labels; never pool previous vocabulary or infer isolated implementation effects from different samples.",
+  "figures": [
+    "availability-clean-rate",
+    "common-sense-coverage",
+    "translation-definition-classes",
+    "definition-availability",
+    "latency",
+    "known-api-expenditure",
+    "verification-cost-share",
+    "matched-state-effects",
+    "modelled-break-even",
+    "historical-comparison"
+  ],
+  "manualReview": "All partial/incorrect/unsupported/ambiguous and uncertain lineage judgments; source conflicts remain explicit."
+}

@@ -1,3 +1,4 @@
+import { ReviewTab } from "./learning/ReviewTab";
 import type { ApiClient } from "../api/client";
 import type { UserLanguagePairDto } from "../api/types";
 import type { FeatureTab } from "../shared/appTypes";
@@ -17,12 +18,11 @@ export function PairWorkspace({ pair, userId, activeTab, client }: {
   const dictionary = useDictionaryLookup(pair, userId, client);
   const vocabulary = useVocabulary(pair.id, client);
   const collections = useCollections(pair.id, client);
-  const vocabularyReady = vocabulary.status === "ready";
   return <div hidden={activeTab === "profile"} className="tab-panel">
-    {activeTab !== "collections" && <div className={activeTab === "dictionary" && vocabulary.status === "ready" ? "visually-hidden" : undefined}><StatusMessage status={vocabulary.status}
-      message={vocabulary.status === "loading" ? t("workspace.loadingSaved") : vocabulary.message} compact /></div>}
-    {vocabulary.status === "error" && <button onClick={() => void vocabulary.loadVocabulary()}>{t("workspace.retrySaved")}</button>}
-    {activeTab !== "dictionary" && <>
+    {activeTab !== "collections" && activeTab !== "review" && <div className={activeTab === "dictionary" && vocabulary.status === "ready" ? "visually-hidden" : undefined}><StatusMessage status={vocabulary.status}
+      message={vocabulary.status === "loading" ? t("listView.loadingWords") : vocabulary.message} compact /></div>}
+    {vocabulary.status === "error" && <button onClick={() => void vocabulary.loadVocabulary()}>{t("listView.retryData")}</button>}
+    {activeTab !== "dictionary" && activeTab !== "review" && <>
       <StatusMessage status={collections.status} message={collections.status === "loading" ? t("workspace.loadingCollections") : collections.message} compact />
       {collections.status === "error" && <button onClick={() => void collections.loadCollections()}>{t("workspace.retryCollections")}</button>}
     </>}
@@ -31,35 +31,28 @@ export function PairWorkspace({ pair, userId, activeTab, client }: {
       onLookup={dictionary.lookupDictionary} onRecentSearch={dictionary.lookupRecentSearch}
       onRemoveRecent={dictionary.removeRecentSearch} onClearRecent={dictionary.clearRecentSearches}
       onSearchWord={dictionary.searchWord} onBackToHome={dictionary.backToHome}
-      actions={{ vocabulary: vocabulary.vocabulary, savingIds: vocabulary.pendingIds, canSave: vocabularyReady,
-        save: async translation => { const saved = await vocabulary.saveMeaning(translation);
+      actions={{ vocabulary: vocabulary.vocabulary, savingIds: vocabulary.pendingIds,
+        canSave: vocabulary.status === "ready" || vocabulary.status === "error",
+        save: async (translation, collectionId) => { const saved = await vocabulary.saveMeaning(translation, collectionId);
           if (saved) await collections.refreshCollectionItems(); return saved; },
-        collections: collections.collections, collectionItems: collections.collectionItems, selectedCollectionId: collections.selectedCollectionId,
-        collectionsBusy: collections.busy, canUseCollections: collections.collections.length > 0 && collections.status !== "loading" && vocabularyReady,
+        collections: collections.collections, collectionsBusy: collections.busy, collectionsStatus: collections.status,
         collectionMessage: collections.message,
-        addToCollection: async (collectionId, meaningId) => {
-          if (!vocabulary.vocabulary.some(v => v.id === meaningId && v.languagePairId === pair.id)) return false;
-          return collections.addSavedToCollection(collectionId, meaningId);
-        } }} />}
+        createCollection: collections.createNamedCollection, reloadCollections: collections.loadCollections,
+        readCollectionItems: client.getCollectionItems, removeFromCollection: collections.removeSavedFromCollection }} />}
     {activeTab === "saved" && <>
-      {collections.itemsStatus === "error" && <div>
+      {collections.selectedCollectionId && collections.itemsStatus === "error" && <div>
         <StatusMessage status="error" message={collections.itemsMessage} compact />
         <button onClick={() => void collections.refreshCollectionItems()}>{t("auth.retry")}</button>
       </div>}
       <SavedVocabularyTab vocabulary={vocabulary.vocabulary}
       collections={collections.collections} selectedCollectionId={collections.selectedCollectionId}
-      collectionItems={collections.collectionItems} busy={collections.busy} pendingIds={vocabulary.pendingIds}
-      canUseCollections={collections.itemsStatus === "ready" && vocabularyReady}
-      onSelectCollection={collections.selectCollection} onAddToCollection={collections.addItemToCollection}
-      onRemoveSavedMeaning={async id => {
-        const removed = await vocabulary.removeSavedMeaning(id);
-        if (removed) {
-          collections.forgetMeaning(id);
-          await collections.refreshCollectionItems();
-        }
-        return removed;
-      }} /></>}
-    {activeTab === "collections" && <CollectionsTab model={collections}
-      vocabulary={vocabulary.vocabulary} vocabularyReady={vocabularyReady} />}
+      collectionItems={collections.collectionItems} busy={collections.busy}
+      collectionItemsStatus={collections.itemsStatus}
+      onSelectCollection={id => {
+        if (id && id !== collections.selectedCollectionId) collections.selectCollection(id);
+      }}
+      onRemoveFromCollection={id => collections.removeSavedFromCollection(collections.selectedCollectionId, id)} /></>}
+    {activeTab === "collections" && <CollectionsTab model={collections} />}
+    {activeTab === "review" && <ReviewTab pair={pair} client={client} onMembershipChange={collections.refreshCollectionItems} />}
   </div>;
 }

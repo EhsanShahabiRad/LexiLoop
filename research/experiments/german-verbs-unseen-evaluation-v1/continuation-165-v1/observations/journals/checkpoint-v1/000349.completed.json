@@ -1,0 +1,191 @@
+{
+  "order": 349,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V17-empty-lemma",
+  "query": "vergewissern",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000349",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_256ad3814cbe456293013bda7022b8bc",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 8940.3591,
+      "firstUsableMs": 8940.3596,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "sich vergewissern",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Sich durch Nachpr\u00FCfen oder Nachfragen Gewissheit \u00FCber etwas verschaffen.",
+                "translations": [
+                  {
+                    "text": "make sure",
+                    "definition": "Check that something is true or that a condition has been met."
+                  },
+                  {
+                    "text": "verify",
+                    "definition": "Establish that something is true or correct by checking the facts."
+                  },
+                  {
+                    "text": "ascertain",
+                    "definition": "Find out something for certain by checking or making inquiries."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "vergewissern",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 0,
+        "incorrect": 5,
+        "required": 3,
+        "covered": 0,
+        "missing": 3,
+        "unscored": 8,
+        "precision": 0,
+        "coverage": 0,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "pos": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 3,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "3ac526ad-5b58-4f4c-8f9a-5008fdeadf06",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 297.9287,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "11ddcbd2-3ed1-441a-9b54-f1b3f1492c81",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8640.9318,
+      "inputTokens": 510,
+      "outputTokens": 689,
+      "reasoningTokens": 214,
+      "reservedUsd": 0.04351,
+      "actualUsd": 0.00791,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "3ac526ad-5b58-4f4c-8f9a-5008fdeadf06"
+    }
+  ],
+  "failure": null
+}

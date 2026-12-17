@@ -107,11 +107,61 @@ public sealed class TranslationDefinitionTests
             Assert.Contains("NOT the sense count",prompt);
             Assert.Contains("uncertain definition, null text",prompt);
         });
-        Assert.Equal("lexiloop-openai-translation-definition-prompt-v2",rig.Provider.Usage[0].PromptVersion);
+        Assert.Equal("lexiloop-openai-compact-verb-core-prompt-v2",rig.Provider.Usage[0].PromptVersion);
         using var focused=new OpenAiDictionaryTestRig();var focus=Focus();
         DictionaryReferenceDefinitionTests.Respond(focused,Details(focus));
         await focused.Provider.ExecuteLazyAsync(await focused.WorkAsync(focus),default);
-        Assert.Equal(rig.Provider.Usage[0].PromptVersion,focused.Provider.Usage[0].PromptVersion);
+        Assert.Equal("lexiloop-openai-missing-translation-definition-prompt-v1",focused.Provider.Usage[0].PromptVersion);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task FocusRequestsOnlyMissingDefinitionsAndCountsAcceptedContextAsCovered(int cachedCount)
+    {
+        using var rig=new OpenAiDictionaryTestRig();var input=Focus();var candidate=Details(input);
+        input=input with {ExistingTranslationDefinitions=candidate.TranslationDefinitions.Take(cachedCount).Select(d=>
+            new DictionaryTranslationDefinitionContext(d.SenseRef,d.TranslationRef!,"en",d.Definition.Text!)).ToArray()};
+        candidate=candidate with {TranslationDefinitions=candidate.TranslationDefinitions.Skip(cachedCount).ToArray()};
+        var work=await rig.WorkAsync(input);DictionaryReferenceDefinitionTests.Respond(rig,candidate);
+        var outcome=Assert.IsType<DictionaryAiAcceptedStage>(await rig.Provider.ExecuteLazyAsync(work,default));
+        Assert.Equal(DictionaryAiCoreQualityContract.Payload(candidate),DictionaryAiCoreQualityContract.Payload(outcome.Result));
+        Assert.True(DictionaryLazyContract.DefinitionSetIsComplete(input,outcome.Result));
+        var call=Assert.Single(rig.Calls,c=>!c.IsCount&&!c.IsQuality);
+        var body=System.Text.Json.Nodes.JsonNode.Parse(call.Body)!;
+        var sent=System.Text.Json.Nodes.JsonNode.Parse(body["input"]!.GetValue<string>())!;
+        var targets=sent["requestedTranslationDefinitions"]!.AsArray();
+        Assert.Equal(2-cachedCount,targets.Count);
+        var schema=body["text"]!["format"]!["schema"]!;
+        Assert.Equal(2-cachedCount,schema["properties"]!["translationDefinitions"]!["maxItems"]!.GetValue<int>());
+        Assert.Equal(candidate.TranslationDefinitions.Select(d=>d.TranslationRef),targets.Select(t=>t!["translationRef"]!.GetValue<string>()));
+        Assert.Contains("Do not echo or rewrite existingTranslationDefinitions",body["instructions"]!.GetValue<string>());
+        Assert.Equal(cachedCount==2?2:4,rig.Calls.Count);
+        if(cachedCount==2)Assert.Null(work.CoreQualityApproval);
+        else
+        {
+            var proof=DictionaryAiCoreQualityContract.Create(work,candidate);
+            Assert.Equal(2-cachedCount,proof.Candidates.Count);
+            Assert.All(proof.Candidates,c=>Assert.Equal("translation_definition",c.Kind));
+            var stored=Details(input).TranslationDefinitions[0];
+            var changed=input with {ExistingTranslationDefinitions=[new(stored.SenseRef,stored.TranslationRef!,"en",stored.Definition.Text+" Changed.")]};
+            Assert.Throws<DictionaryAiProviderException>(()=>DictionaryAiCoreQualityContract.RequireApproval(work with{Request=changed},candidate));
+        }
+    }
+
+    [Fact]
+    public void FocusedOmissionsStayPendingAndCachedDefinitionsRemainImmutable()
+    {
+        var input=Focus();var candidate=Details(input);var stored=candidate.TranslationDefinitions[0];
+        input=input with {ExistingTranslationDefinitions=[new(stored.SenseRef,stored.TranslationRef!,"en",stored.Definition.Text!)]};
+        var omitted=candidate with{TranslationDefinitions=[]};
+        Assert.Equal("translation_definition_count",Assert.Throws<DictionaryAiContractException>(()=>DictionaryLazyContract.ValidateResult(input,omitted)).ValidationRule);
+        var pending=input with{DefinitionSetPolicy=DictionaryLazyContract.PendingDefinitionSetsPolicy};
+        DictionaryLazyContract.ValidateResult(pending,omitted);Assert.False(DictionaryLazyContract.DefinitionSetIsComplete(pending,omitted));
+        DictionaryLazyContract.ValidateResult(input,candidate);
+        var changed=candidate with{TranslationDefinitions=[stored with{Definition=stored.Definition with{Text=stored.Definition.Text+" Changed."}},candidate.TranslationDefinitions[1]]};
+        Assert.Equal("translation_definition_immutable",Assert.Throws<DictionaryAiContractException>(()=>DictionaryLazyContract.ValidateResult(input,changed)).ValidationRule);
     }
 
     [Fact]

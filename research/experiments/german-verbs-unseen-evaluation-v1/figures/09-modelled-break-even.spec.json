@@ -1,0 +1,279 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Offline model only;no extra API calls.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 90
+  },
+  "title": {
+    "text": "Exploratory cumulative API cost model",
+    "subtitle": [
+      "Comparable verb/query cold-generation and preloaded-reuse proxies;5 matched workload cells.",
+      "Modelled crossing near n=5;not observed repeated reuse. Assumes fixed prices,sufficient coverage,no enrichment."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12
+  },
+  "data": [
+    {
+      "name": "d",
+      "values": [
+        {
+          "n": 1,
+          "usd": 0.0103948,
+          "series": "Direct model"
+        },
+        {
+          "n": 1,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 2,
+          "usd": 0.0207896,
+          "series": "Direct model"
+        },
+        {
+          "n": 2,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 3,
+          "usd": 0.031184399999999998,
+          "series": "Direct model"
+        },
+        {
+          "n": 3,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 4,
+          "usd": 0.0415792,
+          "series": "Direct model"
+        },
+        {
+          "n": 4,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 5,
+          "usd": 0.05197399999999999,
+          "series": "Direct model"
+        },
+        {
+          "n": 5,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 6,
+          "usd": 0.062368799999999995,
+          "series": "Direct model"
+        },
+        {
+          "n": 6,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 7,
+          "usd": 0.0727636,
+          "series": "Direct model"
+        },
+        {
+          "n": 7,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 8,
+          "usd": 0.0831584,
+          "series": "Direct model"
+        },
+        {
+          "n": 8,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 9,
+          "usd": 0.09355319999999999,
+          "series": "Direct model"
+        },
+        {
+          "n": 9,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 10,
+          "usd": 0.10394799999999998,
+          "series": "Direct model"
+        },
+        {
+          "n": 10,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 11,
+          "usd": 0.1143428,
+          "series": "Direct model"
+        },
+        {
+          "n": 11,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 12,
+          "usd": 0.12473759999999999,
+          "series": "Direct model"
+        },
+        {
+          "n": 12,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 13,
+          "usd": 0.13513239999999999,
+          "series": "Direct model"
+        },
+        {
+          "n": 13,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 14,
+          "usd": 0.1455272,
+          "series": "Direct model"
+        },
+        {
+          "n": 14,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        },
+        {
+          "n": 15,
+          "usd": 0.15592199999999998,
+          "series": "Direct model"
+        },
+        {
+          "n": 15,
+          "usd": 0.04456134,
+          "series": "Hybrid model"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "linear",
+      "domain": [
+        1,
+        15
+      ],
+      "range": "width",
+      "nice": false,
+      "zero": false
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": {
+        "data": "d",
+        "field": "usd"
+      },
+      "range": "height",
+      "zero": true,
+      "nice": true
+    },
+    {
+      "name": "c",
+      "type": "ordinal",
+      "domain": [
+        "Direct model",
+        "Hybrid model"
+      ],
+      "range": [
+        "#2563eb",
+        "#0d9488"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "title": "Number of requests to the same sufficiently covered lexical content",
+      "tickMinStep": 1
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Modelled cumulative USD",
+      "grid": true,
+      "gridColor": "#e5e7eb"
+    }
+  ],
+  "legends": [
+    {
+      "stroke": "c",
+      "orient": "bottom",
+      "direction": "horizontal"
+    }
+  ],
+  "marks": [
+    {
+      "type": "group",
+      "from": {
+        "facet": {
+          "name": "series",
+          "data": "d",
+          "groupby": "series"
+        }
+      },
+      "marks": [
+        {
+          "type": "line",
+          "from": {
+            "data": "series"
+          },
+          "encode": {
+            "enter": {
+              "x": {
+                "scale": "x",
+                "field": "n"
+              },
+              "y": {
+                "scale": "y",
+                "field": "usd"
+              },
+              "stroke": {
+                "scale": "c",
+                "field": "series"
+              },
+              "strokeWidth": {
+                "value": 3
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -26,7 +26,8 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
 
     internal OpenAiDictionaryTestRig(bool enabled = true, TestClock? clock = null,
         OpenAiDictionaryCallLimiter? limiter = null, bool withAuthorizer = true,
-        ILogger<OpenAiDictionaryProvider>? logger = null)
+        ILogger<OpenAiDictionaryProvider>? logger = null, bool enforceCostLimits = true,
+        OpenAiDictionaryModels? models = null, OpenAiDictionaryRunBudget? runBudget = null)
     {
         Clock = clock ?? new();
         Authorizer = new(Clock);
@@ -37,7 +38,8 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
             CredentialReads++;
             return Credential();
         });
-        Provider = new(transport, Limiter, withAuthorizer ? [Authorizer] : [], enabled, Clock, logger: logger);
+        Provider = new(transport, Limiter, withAuthorizer ? [Authorizer] : [], enabled, Clock,
+            enforceCostLimits: enforceCostLimits, logger: logger, models: models, runBudget: runBudget);
     }
 
     private async Task<HttpResponseMessage> HandleAsync(HttpRequestMessage request, CancellationToken token)
@@ -49,14 +51,32 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
             Calls.Add(captured);
         }
 
-        if (captured.IsQuality)
-            return QualityRespond is null ? DefaultQualityReply(captured) : await QualityRespond(captured, token);
-        return Respond is null ? DefaultReply(captured) : await Respond(captured, token);
+        var reply = captured.IsQuality
+            ? QualityRespond is null ? DefaultQualityReply(captured) : await QualityRespond(captured, token)
+            : Respond is null ? DefaultReply(captured) : await Respond(captured, token);
+        return await MatchRequestedModelAsync(reply, captured, token);
+    }
+
+    internal static async Task<HttpResponseMessage> MatchRequestedModelAsync(HttpResponseMessage reply,
+        CapturedRequest captured, CancellationToken token)
+    {
+        var text = await reply.Content.ReadAsStringAsync(token);
+        if (text.Contains("synthetic-selected-model", StringComparison.Ordinal))
+        {
+            var envelope = JsonNode.Parse(text)!;
+            if (envelope["model"]?.GetValue<string>() == "synthetic-selected-model")
+            {
+                envelope["model"] = JsonNode.Parse(captured.Body)!["model"]!.DeepClone();
+                reply.Content.Dispose();
+                reply.Content = new StringContent(envelope.ToJsonString(), Encoding.UTF8, "application/json");
+            }
+        }
+        return reply;
     }
 
     internal async Task<DictionaryAiStageWork> WorkAsync(object request)
     {
-        var work = DictionaryCorrectionContractTests.Work(request);
+        var work = DictionaryAiTestWork.Create(request);
         return work with { Permit = (await Authorizer.GetPermitAsync(work.Scope))! };
     }
 
@@ -64,7 +84,7 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
     {
         if (call.IsCount) return DefaultReply(call);
         var request = JsonSerializer.Deserialize<DictionaryAiCoreQualityRequest>(
-            JsonNode.Parse(call.Body)!["input"]!.GetValue<string>(), JsonOptions)!;
+            call.InputText, JsonOptions)!;
         var result = new DictionaryAiCoreQualityResult(request.SchemaVersion, request.Stage, "completed",
             new(request.Candidates.Select(item => new DictionaryAiCoreQualityAssessment(item.Reference, "pass", [], null)).ToArray()), [], null);
         return Reply(Envelope(JsonSerializer.Serialize(result, JsonOptions)).ToJsonString());
@@ -77,7 +97,7 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
             return Reply("""{"object":"response.input_tokens","input_tokens":100}""");
         }
 
-        var stage = JsonNode.Parse(JsonNode.Parse(call.Body)!["input"]!.GetValue<string>())!["stage"]!.GetValue<string>();
+        var stage = JsonNode.Parse(call.InputText)!["stage"]!.GetValue<string>();
         object result = stage switch
         {
             "query_resolution" => Fixture.QueryResult!,
@@ -91,9 +111,10 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
         return Reply(Envelope(JsonSerializer.Serialize(result, result.GetType(), JsonOptions)).ToJsonString());
     }
 
-    internal static JsonObject Envelope(string payload, int input = 100, int output = 10) => new()
+    internal static JsonObject Envelope(string payload, int input = 100, int output = 10,
+        string model = "synthetic-selected-model") => new()
     {
-        ["model"] = OpenAiDictionaryPolicy.Model,
+        ["model"] = model,
         ["status"] = "completed",
         ["error"] = null,
         ["incomplete_details"] = null,
@@ -131,7 +152,16 @@ internal sealed class OpenAiDictionaryTestRig : IDisposable
     internal sealed record CapturedRequest(string Uri, string Body, string? AuthorizationScheme)
     {
         internal bool IsCount => Uri.EndsWith("/input_tokens", StringComparison.Ordinal);
-        internal bool IsQuality => JsonNode.Parse(JsonNode.Parse(Body)!["input"]!.GetValue<string>())!["schemaVersion"]!
+        internal string InputText
+        {
+            get
+            {
+                var input = JsonNode.Parse(Body)!["input"]!;
+                return input is JsonValue ? input.GetValue<string>()
+                    : input.AsArray().Last(n => n!["role"]!.GetValue<string>() == "user")!["content"]!.GetValue<string>();
+            }
+        }
+        internal bool IsQuality => JsonNode.Parse(InputText)!["schemaVersion"]!
             .GetValue<string>() is DictionaryAiCoreQualityContract.SchemaVersion or DictionaryAiCoreQualityContract.ReferenceSchemaVersion or DictionaryAiCoreQualityContract.TranslationDefinitionSchema;
     }
 

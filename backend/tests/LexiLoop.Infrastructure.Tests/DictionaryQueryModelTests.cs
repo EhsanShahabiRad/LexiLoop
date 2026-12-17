@@ -20,11 +20,11 @@ public sealed class DictionaryQueryModelTests
         AssertEntity<DictionaryQueryAttempt>(model, "dictionary_query_attempts", 21, 3, 2, 9);
         AssertEntity<DictionaryQueryResult>(model, "dictionary_query_results", 6, 3, 2, 1);
         Assert.Equal(31, model.GetEntityTypes().Count());
-        Assert.Equal(407, model.GetEntityTypes().Sum(entity => entity.GetProperties().Count()));
+        Assert.Equal(408, model.GetEntityTypes().Sum(entity => entity.GetProperties().Count()));
         Assert.Equal(84, model.GetEntityTypes().Sum(entity => entity.GetForeignKeys().Count()));
         Assert.Equal(94, model.GetEntityTypes().Sum(entity =>
             entity.GetIndexes().Count() + entity.GetKeys().Count(key => !key.IsPrimaryKey())));
-        Assert.Equal(84, model.GetEntityTypes().Sum(entity => entity.GetCheckConstraints().Count()));
+        Assert.Equal(85, model.GetEntityTypes().Sum(entity => entity.GetCheckConstraints().Count()));
         Assert.Equal(13, model.GetEntityTypes().Sum(entity => entity.GetIndexes().Count(index => index.GetFilter() is not null)));
         var operational = model.GetEntityTypes().Where(entity => entity.GetTableName()!.StartsWith("dictionary_query_")).ToArray();
         Assert.Equal(3, operational.Sum(entity => entity.GetKeys().Count(key => !key.IsPrimaryKey())));

@@ -42,7 +42,11 @@ public sealed record DictionaryAiProviderUsage(
     int? ReasoningTokens,
     decimal ReservedUsd,
     decimal? SettledUsd,
-    bool IsSettled);
+    bool IsSettled)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public DictionaryAiCacheUsage? CacheUsage { get; init; }
+}
 
 public interface IDictionaryAiProviderSession
 {

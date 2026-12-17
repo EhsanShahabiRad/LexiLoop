@@ -1,0 +1,1527 @@
+{
+  "version": "lexiloop-comparative-benchmark-v1",
+  "runId": "0e0df8dc-dc82-4732-ac1f-1614b4b83456",
+  "planId": "german-verbs-diagnostic-canary-30-v1",
+  "mode": "live",
+  "referenceStatus": "source_reviewed",
+  "measurementBoundary": "application_services",
+  "startedAtUtc": "2026-12-13T12:21:05.2501946Z",
+  "finishedAtUtc": "2026-12-13T12:23:13.0722503Z",
+  "plan": {
+    "version": "lexiloop-comparative-benchmark-v1",
+    "id": "german-verbs-diagnostic-canary-30-v1",
+    "referenceStatus": "source_reviewed",
+    "evidence": [
+      {
+        "id": "lernen-translation",
+        "source": "https://en.langenscheidt.com/german-english/lernen",
+        "locator": "Accessed 2026-12-12; Transitive verb entry: acquire knowledge/skills and study/practice; translation overview."
+      },
+      {
+        "id": "schlafen-translation",
+        "source": "https://en.langenscheidt.com/german-english/schlafen",
+        "locator": "Accessed 2026-12-12; Intransitive verb entry: sleep/be asleep; inattentiveness and overnight accommodation senses."
+      },
+      {
+        "id": "koennen-translation",
+        "source": "https://en.langenscheidt.com/german-english/koennen",
+        "locator": "Accessed 2026-12-12; Auxiliary verb entry: ability, learned skill and permission; examples using can."
+      },
+      {
+        "id": "anrufen-translation",
+        "source": "https://www.collinsdictionary.com/dictionary/german-english/anrufen",
+        "locator": "Accessed 2026-12-12; Separable irregular verb; telephone contact and appeal senses; present perfect forms."
+      },
+      {
+        "id": "lernen-form",
+        "source": "https://www.verbformen.com/conjugation/lernen.htm",
+        "locator": "Accessed 2026-12-12; Indicative \u003E Present: second person singular; Infinitive."
+      },
+      {
+        "id": "schlafen-form",
+        "source": "https://www.verbformen.com/conjugation/schlafen.htm",
+        "locator": "Accessed 2026-12-12; Indicative \u003E Present: second person singular; Infinitive. Do not use the erroneous prose summary of subjunctive forms."
+      },
+      {
+        "id": "koennen-form",
+        "source": "https://www.verbformen.com/conjugation/ko3nnen.htm",
+        "locator": "Accessed 2026-12-12; Indicative \u003E Present: first and third person singular; Infinitive. Do not use the erroneous prose summary of subjunctive forms."
+      },
+      {
+        "id": "anrufen-form",
+        "source": "https://www.verbformen.com/conjugation/anrufen.htm",
+        "locator": "Accessed 2026-12-12; Infinitive and participle tables; separable prefix and participle angerufen."
+      },
+      {
+        "id": "variant-mapping",
+        "source": "Documents/06_LexiLoop_AI_Dictionary_Specification.md",
+        "locator": "Accessed 2026-12-12; de-verb-v1 identity convention: simple unprefixed verbs versus separable_prefix_stress for anrufen; project category mapping, not a quoted dictionary label."
+      }
+    ],
+    "cases": [
+      {
+        "id": "koennen-cold-lemma",
+        "query": "k\u00F6nnen",
+        "queryLanguage": "de",
+        "snapshotId": "empty",
+        "expected": [
+          {
+            "id": "lemma",
+            "category": "lemma",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form",
+              "variant-mapping"
+            ],
+            "required": true
+          },
+          {
+            "id": "pos",
+            "category": "pos",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "verb"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "infinitive",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|infinitive||||",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "can"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "optional-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be able to",
+              "to be able to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-2",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be capable of",
+              "to be capable of"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-3",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "know how to",
+              "to know how to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-4",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be permitted to",
+              "to be permitted to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          }
+        ],
+        "expectedEmpty": false
+      },
+      {
+        "id": "koennen-cold-form",
+        "query": "kann",
+        "queryLanguage": "de",
+        "snapshotId": "empty",
+        "expected": [
+          {
+            "id": "lemma",
+            "category": "lemma",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form",
+              "variant-mapping"
+            ],
+            "required": true
+          },
+          {
+            "id": "pos",
+            "category": "pos",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "verb"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "infinitive",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|infinitive||||",
+            "allowedValues": [
+              "k\u00F6nnen"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "required-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "can"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": true
+          },
+          {
+            "id": "optional-translation-1",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be able to",
+              "to be able to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-2",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be capable of",
+              "to be capable of"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-3",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "know how to",
+              "to know how to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "optional-translation-4",
+            "category": "translation",
+            "key": "k\u00F6nnen|simple",
+            "allowedValues": [
+              "be permitted to",
+              "to be permitted to"
+            ],
+            "evidenceIds": [
+              "koennen-translation"
+            ],
+            "required": false
+          },
+          {
+            "id": "query-form-1",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|finite|indicative|present|first|singular",
+            "allowedValues": [
+              "kann"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          },
+          {
+            "id": "query-form-2",
+            "category": "form",
+            "key": "k\u00F6nnen|simple|finite|indicative|present|third|singular",
+            "allowedValues": [
+              "kann"
+            ],
+            "evidenceIds": [
+              "koennen-form"
+            ],
+            "required": true
+          }
+        ],
+        "expectedEmpty": false
+      }
+    ],
+    "snapshots": [
+      {
+        "id": "empty",
+        "initialData": {
+          "owners": []
+        }
+      }
+    ],
+    "arms": [
+      "hybrid"
+    ],
+    "scenarios": [
+      "repeated"
+    ],
+    "repetitions": 1,
+    "repeatedRequests": 3,
+    "concurrentClients": 1,
+    "requestTimeoutSeconds": 240,
+    "rotateArmOrder": true
+  },
+  "settings": {
+    "mappingProfile": "{\r\n  \u0022model\u0022: \u0022gpt-6-luna\u0022,\r\n  \u0022reasoningEffort\u0022: \u0022none\u0022,\r\n  \u0022inputUsdPerMillion\u0022: 0.1,\r\n  \u0022outputUsdPerMillion\u0022: 0.5,\r\n  \u0022timeoutSeconds\u0022: 20,\r\n  \u0022maxOutputTokens\u0022: 4096,\r\n  \u0022responseModel\u0022: null,\r\n  \u0022sendPromptCacheOptions\u0022: true\r\n}",
+    "contentProfile": "{\r\n  \u0022model\u0022: \u0022gpt-6.2-sol\u0022,\r\n  \u0022reasoningEffort\u0022: \u0022medium\u0022,\r\n  \u0022inputUsdPerMillion\u0022: 2,\r\n  \u0022outputUsdPerMillion\u0022: 10,\r\n  \u0022timeoutSeconds\u0022: 75,\r\n  \u0022maxOutputTokens\u0022: 4096,\r\n  \u0022responseModel\u0022: null,\r\n  \u0022sendPromptCacheOptions\u0022: true\r\n}",
+    "directProfile": "{\r\n  \u0022model\u0022: \u0022gpt-6.2-sol\u0022,\r\n  \u0022reasoningEffort\u0022: \u0022medium\u0022,\r\n  \u0022inputUsdPerMillion\u0022: 2,\r\n  \u0022outputUsdPerMillion\u0022: 10,\r\n  \u0022timeoutSeconds\u0022: 75,\r\n  \u0022maxOutputTokens\u0022: 4096,\r\n  \u0022responseModel\u0022: null,\r\n  \u0022sendPromptCacheOptions\u0022: true\r\n}",
+    "directInstructions": "Resolve the query into German verb dictionary owners with English reference language. Return common distinct senses, English translations and a separate English definition for each translation. Include only infinitive and atomic forms exactly matching the German input query, with all valid grammatical slots. Do not include unrelated conjugations, examples, personal data or commentary. Preserve separable/reflexive identities. partOfSpeech must be verb. variant must use simple, separable_prefix_stress, inseparable_stem_stress or unknown. English queries must return matching German verb owners. Use status completed and reasonCode null for supported owners. Use status not_found and reasonCode not_found for no supported result; status uncertain and reasonCode insufficient_confidence when unsure. Both require an empty owners array. No reference answers or database content are supplied.",
+    "directSchema": "{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022status\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022enum\u0022:[\u0022completed\u0022,\u0022not_found\u0022,\u0022uncertain\u0022]},\u0022reasonCode\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022owners\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022lemma\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022variant\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022enum\u0022:[\u0022simple\u0022,\u0022separable_prefix_stress\u0022,\u0022inseparable_stem_stress\u0022,\u0022unknown\u0022]},\u0022partOfSpeech\u0022:{\u0022type\u0022:\u0022string\u0022,\u0022enum\u0022:[\u0022verb\u0022]},\u0022senses\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022sourceDefinition\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022translations\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022text\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022definition\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]}},\u0022required\u0022:[\u0022text\u0022,\u0022definition\u0022],\u0022additionalProperties\u0022:false}}},\u0022required\u0022:[\u0022sourceDefinition\u0022,\u0022translations\u0022],\u0022additionalProperties\u0022:false}},\u0022forms\u0022:{\u0022type\u0022:\u0022array\u0022,\u0022items\u0022:{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022text\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022type\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022mood\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022tense\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022person\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]},\u0022number\u0022:{\u0022type\u0022:[\u0022string\u0022,\u0022null\u0022]}},\u0022required\u0022:[\u0022text\u0022,\u0022type\u0022,\u0022mood\u0022,\u0022tense\u0022,\u0022person\u0022,\u0022number\u0022],\u0022additionalProperties\u0022:false}}},\u0022required\u0022:[\u0022lemma\u0022,\u0022variant\u0022,\u0022partOfSpeech\u0022,\u0022senses\u0022,\u0022forms\u0022],\u0022additionalProperties\u0022:false}}},\u0022required\u0022:[\u0022status\u0022,\u0022reasonCode\u0022,\u0022owners\u0022],\u0022additionalProperties\u0022:false}",
+    "runtime": ".NET 10.0.5",
+    "target": "{\r\n  \u0022port\u0022: 55480,\r\n  \u0022dataDirectory\u0022: \u0022C:\\\\Users\\\\ehsan\\\\AppData\\\\Local\\\\Temp\\\\lexiloop-benchmark-phase3-20261212\\\\cluster\u0022\r\n}",
+    "rate": "20 physical requests/minute; 2 in-flight; all arms",
+    "hybridMonetaryPolicy": "Finite run-wide allocation; uncapped Development per-owner/query policy; token and rate limits preserved",
+    "databaseRetention": "Created databases retained for inspection; no existing data reset",
+    "approvalId": "d6760646-34cf-4c61-a0f7-6742056a6054",
+    "maximumUsd": "0.4"
+  },
+  "trials": [
+    {
+      "order": 1,
+      "arm": "hybrid",
+      "scenario": "repeated",
+      "repetition": 1,
+      "caseId": "koennen-cold-lemma",
+      "query": "k\u00F6nnen",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000001",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_51b800143694427b8ff581e292ab00bc",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 50905.2626,
+          "firstUsableMs": 50444.1168,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To possess the skill or capacity to perform the action named by the following verb."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned something well enough to use or reproduce it, rather than merely to know about it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something because the circumstances make it possible."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something; an ordinary way to ask for or give permission."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something; often more formal than \u0027can\u0027 when asking for or granting permission."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To indicate that something is possibly true or may happen, without asserting that it is certain."
+                      },
+                      {
+                        "text": "might",
+                        "definition": "To present something as a tentative possibility rather than as an established fact."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To identify an explanation or outcome as possible, without saying that it is the correct explanation or that it will occur."
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 4,
+            "covered": 3,
+            "missing": 1,
+            "unscored": 9,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.75,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        },
+        {
+          "occurrence": 2,
+          "status": "resolved",
+          "latencyMs": 1750.7183,
+          "firstUsableMs": 471.8169,
+          "cacheHit": true,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To possess the skill or capacity to perform the action named by the following verb."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned something well enough to use or reproduce it, rather than merely to know about it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something because the circumstances make it possible."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something; an ordinary way to ask for or give permission."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something; often more formal than \u0027can\u0027 when asking for or granting permission."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To indicate that something is possibly true or may happen, without asserting that it is certain."
+                      },
+                      {
+                        "text": "might",
+                        "definition": "To present something as a tentative possibility rather than as an established fact."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To identify an explanation or outcome as possible, without saying that it is the correct explanation or that it will occur."
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 4,
+            "covered": 3,
+            "missing": 1,
+            "unscored": 9,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.75,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        },
+        {
+          "occurrence": 3,
+          "status": "resolved",
+          "latencyMs": 1344.7615,
+          "firstUsableMs": 500.897,
+          "cacheHit": true,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To possess the skill or capacity to perform the action named by the following verb."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned something well enough to use or reproduce it, rather than merely to know about it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something because the circumstances make it possible."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To be allowed to do something; an ordinary way to ask for or give permission."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To have permission to do something; often more formal than \u0027can\u0027 when asking for or granting permission."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To indicate that something is possibly true or may happen, without asserting that it is certain."
+                      },
+                      {
+                        "text": "might",
+                        "definition": "To present something as a tentative possibility rather than as an established fact."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To identify an explanation or outcome as possible, without saying that it is the correct explanation or that it will occur."
+                      }
+                    ]
+                  }
+                ],
+                "forms": []
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 4,
+            "covered": 3,
+            "missing": 1,
+            "unscored": 9,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.75,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 0,
+                "missing": 1,
+                "precision": null,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 7,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.2222222222222222222222222222,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "5788158e-39b5-4b13-97ba-4745503af41e",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 2810.633,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "d684cc88-0cba-4e73-a47f-96499d8877a7",
+          "countCallId": null
+        },
+        {
+          "id": "e06c4553-6a02-4ac0-b43e-3e7637f14b4e",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1238.315,
+          "inputTokens": 1003,
+          "outputTokens": 95,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229875,
+          "actualUsd": 0.00014780,
+          "countedInputTokens": 1003,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "d684cc88-0cba-4e73-a47f-96499d8877a7",
+          "countCallId": "5788158e-39b5-4b13-97ba-4745503af41e"
+        },
+        {
+          "id": "ec91d94f-c8c0-469c-ac88-80c57d790ef9",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1692.47,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1474,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "d684cc88-0cba-4e73-a47f-96499d8877a7",
+          "countCallId": null
+        },
+        {
+          "id": "b45efdd7-6aaf-4014-9ed3-25a2d41a07e9",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 2326.831,
+          "inputTokens": 1474,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04833000,
+          "actualUsd": 0.00398800,
+          "countedInputTokens": 1474,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "d684cc88-0cba-4e73-a47f-96499d8877a7",
+          "countCallId": "ec91d94f-c8c0-469c-ac88-80c57d790ef9"
+        },
+        {
+          "id": "77bad37b-08b1-472e-a271-c2429e137fe8",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 481.04,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "6965bda7-395b-4e05-bb35-dd7e46a3776f",
+          "countCallId": null
+        },
+        {
+          "id": "42dda5e9-babd-455c-a415-a1e08d1822a2",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 23952.833,
+          "inputTokens": 2753,
+          "outputTokens": 2098,
+          "reasoningTokens": 272,
+          "reservedUsd": 0.05472500,
+          "actualUsd": 0.02648600,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "6965bda7-395b-4e05-bb35-dd7e46a3776f",
+          "countCallId": "77bad37b-08b1-472e-a271-c2429e137fe8"
+        },
+        {
+          "id": "e008658a-2481-4a66-b0d5-d47f17c24112",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 440.555,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2670,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "6965bda7-395b-4e05-bb35-dd7e46a3776f",
+          "countCallId": null
+        },
+        {
+          "id": "0a0f1ec7-ac39-4166-9aaf-0baf3aceea63",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 9434.616,
+          "inputTokens": 2670,
+          "outputTokens": 796,
+          "reasoningTokens": 213,
+          "reservedUsd": 0.05431000,
+          "actualUsd": 0.01330000,
+          "countedInputTokens": 2670,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "6965bda7-395b-4e05-bb35-dd7e46a3776f",
+          "countCallId": "e008658a-2481-4a66-b0d5-d47f17c24112"
+        }
+      ],
+      "failure": null
+    },
+    {
+      "order": 2,
+      "arm": "hybrid",
+      "scenario": "repeated",
+      "repetition": 1,
+      "caseId": "koennen-cold-form",
+      "query": "kann",
+      "queryLanguage": "de",
+      "state": {
+        "id": "000002",
+        "snapshotId": "empty",
+        "storage": "lexiloop_benchmark_025db75340c64f7cb05286d1ccafd634",
+        "migrations": [
+          "20260803204359_InitialLexemeBasedSchema",
+          "20261112133845_AddDictionaryAiSchemaFoundation",
+          "20261126095022_AddDictionaryCorrectionCapture",
+          "20261127194304_AddDictionaryQueryOperations",
+          "20261128000532_ExpandDictionaryQueryCapacity",
+          "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+          "20261128012850_ExtendDictionaryQueryLifecycle",
+          "20261129143023_AllowCoreQualitySecondCount",
+          "20261129165023_AddDictionaryCorrectionReview",
+          "20261205103602_AddLazyVerbFlow",
+          "20261207103506_AddReferenceLanguageSenseDefinitions",
+          "20261207222634_AddTranslationReferenceDefinitions",
+          "20261212132037_AddLeitnerReview"
+        ],
+        "initialData": {
+          "owners": []
+        }
+      },
+      "samples": [
+        {
+          "occurrence": 1,
+          "status": "resolved",
+          "latencyMs": 39753.2524,
+          "firstUsableMs": 39239.2313,
+          "cacheHit": false,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To be capable of performing an action because one has the necessary skill or capacity."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something because circumstances allow it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have permission to do something."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To be permitted to do something, often in more formal wording."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To be possibly true or to possibly happen, without being certain."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To be a conceivable explanation or outcome, presented as a possibility rather than a fact."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned a language, material, or a routine well enough to use or reproduce it."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 6,
+            "covered": 3,
+            "missing": 3,
+            "unscored": 8,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.5,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 6,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.25,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        },
+        {
+          "occurrence": 2,
+          "status": "resolved",
+          "latencyMs": 1267.7815,
+          "firstUsableMs": 469.6502,
+          "cacheHit": true,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To be capable of performing an action because one has the necessary skill or capacity."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something because circumstances allow it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have permission to do something."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To be permitted to do something, often in more formal wording."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To be possibly true or to possibly happen, without being certain."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To be a conceivable explanation or outcome, presented as a possibility rather than a fact."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned a language, material, or a routine well enough to use or reproduce it."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 6,
+            "covered": 3,
+            "missing": 3,
+            "unscored": 8,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.5,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 6,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.25,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        },
+        {
+          "occurrence": 3,
+          "status": "resolved",
+          "latencyMs": 1400.2602,
+          "firstUsableMs": 486.5807,
+          "cacheHit": true,
+          "answer": {
+            "owners": [
+              {
+                "lemma": "k\u00F6nnen",
+                "variant": "simple",
+                "partOfSpeech": "verb",
+                "senses": [
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the skill or capacity needed to do something."
+                      },
+                      {
+                        "text": "be able to",
+                        "definition": "To be capable of performing an action because one has the necessary skill or capacity."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have the opportunity or means to do something because circumstances allow it."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "can",
+                        "definition": "To have permission to do something."
+                      },
+                      {
+                        "text": "may",
+                        "definition": "To be permitted to do something, often in more formal wording."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "may",
+                        "definition": "To be possibly true or to possibly happen, without being certain."
+                      },
+                      {
+                        "text": "could",
+                        "definition": "To be a conceivable explanation or outcome, presented as a possibility rather than a fact."
+                      }
+                    ]
+                  },
+                  {
+                    "sourceDefinition": null,
+                    "translations": [
+                      {
+                        "text": "know",
+                        "definition": "To have learned a language, material, or a routine well enough to use or reproduce it."
+                      }
+                    ]
+                  }
+                ],
+                "forms": [
+                  {
+                    "text": "kann",
+                    "type": "inflected",
+                    "mood": null,
+                    "tense": null,
+                    "person": null,
+                    "number": null
+                  }
+                ]
+              }
+            ]
+          },
+          "quality": {
+            "correct": 4,
+            "incorrect": 7,
+            "required": 6,
+            "covered": 3,
+            "missing": 3,
+            "unscored": 8,
+            "precision": 0.3636363636363636363636363636,
+            "coverage": 0.5,
+            "exactMatch": false,
+            "categories": {
+              "lemma": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "pos": {
+                "correct": 1,
+                "incorrect": 0,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 1,
+                "coverage": 1
+              },
+              "form": {
+                "correct": 0,
+                "incorrect": 1,
+                "required": 3,
+                "covered": 0,
+                "missing": 3,
+                "precision": 0,
+                "coverage": 0
+              },
+              "translation": {
+                "correct": 2,
+                "incorrect": 6,
+                "required": 1,
+                "covered": 1,
+                "missing": 0,
+                "precision": 0.25,
+                "coverage": 1
+              }
+            }
+          },
+          "failure": null
+        }
+      ],
+      "calls": [
+        {
+          "id": "f0770731-78c7-4086-93cb-6743c3fd6d1a",
+          "kind": "count",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 328.133,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 998,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "a17cf03f-805a-4bc1-8c8a-b5f4fe585a1d",
+          "countCallId": null
+        },
+        {
+          "id": "9ad21605-6542-460d-b315-e2333222ecec",
+          "kind": "generation",
+          "model": "gpt-6-luna",
+          "state": "settled",
+          "durationMs": 1001.544,
+          "inputTokens": 998,
+          "outputTokens": 124,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00229750,
+          "actualUsd": 0.00016180,
+          "countedInputTokens": 998,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "generation",
+          "jobId": "a17cf03f-805a-4bc1-8c8a-b5f4fe585a1d",
+          "countCallId": "f0770731-78c7-4086-93cb-6743c3fd6d1a"
+        },
+        {
+          "id": "7efc9782-2b2c-4754-a8dd-e934793a2106",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 444.659,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "a17cf03f-805a-4bc1-8c8a-b5f4fe585a1d",
+          "countCallId": null
+        },
+        {
+          "id": "11335c3e-b8bb-4fbb-9005-69f7211a4fe3",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 1849.803,
+          "inputTokens": 1498,
+          "outputTokens": 104,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.04845000,
+          "actualUsd": 0.00403600,
+          "countedInputTokens": 1498,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-resolution-v1",
+          "role": "verification",
+          "jobId": "a17cf03f-805a-4bc1-8c8a-b5f4fe585a1d",
+          "countCallId": "7efc9782-2b2c-4754-a8dd-e934793a2106"
+        },
+        {
+          "id": "3a3d7759-0ea1-4f90-9a3a-e19a5d58ec2d",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 379.43,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "43dd9672-6b88-429a-9b85-9c3082f741fc",
+          "countCallId": null
+        },
+        {
+          "id": "10bcccf5-08df-4421-affe-210c8854b964",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 18748.749,
+          "inputTokens": 2753,
+          "outputTokens": 1609,
+          "reasoningTokens": 49,
+          "reservedUsd": 0.05472500,
+          "actualUsd": 0.02159600,
+          "countedInputTokens": 2753,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "generation",
+          "jobId": "43dd9672-6b88-429a-9b85-9c3082f741fc",
+          "countCallId": "3a3d7759-0ea1-4f90-9a3a-e19a5d58ec2d"
+        },
+        {
+          "id": "04d4eac1-077c-404b-85f3-96f5829f527a",
+          "kind": "count",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 345.534,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "reasoningTokens": 0,
+          "reservedUsd": 0.00000000,
+          "actualUsd": 0,
+          "countedInputTokens": 2421,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "43dd9672-6b88-429a-9b85-9c3082f741fc",
+          "countCallId": null
+        },
+        {
+          "id": "532f21ba-b5b0-4aea-9191-04782312ec0d",
+          "kind": "generation",
+          "model": "gpt-6.2-sol",
+          "state": "settled",
+          "durationMs": 10829.443,
+          "inputTokens": 2421,
+          "outputTokens": 920,
+          "reasoningTokens": 385,
+          "reservedUsd": 0.05306500,
+          "actualUsd": 0.01404200,
+          "countedInputTokens": 2421,
+          "stage": "QueryResolution",
+          "schema": "lexiloop-ai-verb-core-v3",
+          "role": "verification",
+          "jobId": "43dd9672-6b88-429a-9b85-9c3082f741fc",
+          "countCallId": "04d4eac1-077c-404b-85f3-96f5829f527a"
+        }
+      ],
+      "failure": null
+    }
+  ],
+  "aggregates": [
+    {
+      "arm": "hybrid",
+      "scenario": "repeated",
+      "requests": 6,
+      "successful": 6,
+      "failed": 0,
+      "cancelled": 0,
+      "meanMs": 16070.339416666666666666666667,
+      "p50Ms": 1400.2602,
+      "p95Ms": 50905.2626,
+      "physicalCalls": 16,
+      "countCalls": 8,
+      "generationCalls": 8,
+      "unknownCalls": 0,
+      "inputTokens": 15570,
+      "outputTokens": 5850,
+      "reasoningTokens": 919,
+      "actualUsd": 0.08375760,
+      "unknownReservedUsd": 0,
+      "precision": 0.3636363636363636363636363636,
+      "coverage": 0.6,
+      "cacheHitRate": 0.6666666666666666666666666667
+    }
+  ],
+  "cancelled": false,
+  "failure": null
+}

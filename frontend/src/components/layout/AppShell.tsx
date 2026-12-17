@@ -37,16 +37,18 @@ export function AppShell({
 }
 
 function tabHeading(tab: FeatureTab, t: (key: string) => string): string {
+  if (tab === "review") return t("review.title");
   if (tab === "profile") return t("nav.profile");
-  if (tab === "saved") return t("shell.savedHeading");
+  if (tab === "saved") return t("listView.heading");
   if (tab === "collections") return t("shell.collectionsHeading");
   return t("shell.dictionaryHeading");
 }
 
 function tabDescription(tab: FeatureTab, t: (key: string) => string): string {
+  if (tab === "review") return t("review.description");
   if (tab === "profile") return t("workspace.profileDescription");
   if (tab === "saved") {
-    return t("shell.savedDescription");
+    return t("listView.description");
   }
 
   if (tab === "collections") {

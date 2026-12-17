@@ -1,0 +1,303 @@
+{
+  "order": 284,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V10-empty-lemma",
+  "query": "aufheben",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000284",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_7e12a8eb1d4b41eeaf201f6db0d04ecc",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 36130.5593,
+      "firstUsableMs": 35694.2931,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "aufheben",
+            "variant": "separable_prefix_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pick up",
+                    "definition": "To lift an object from the ground or another surface."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "keep",
+                    "definition": "To retain something rather than throw it away or give it away."
+                  },
+                  {
+                    "text": "save",
+                    "definition": "To set something aside so it will be available later."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "annul",
+                    "definition": "To formally declare a legal act or decision no longer valid."
+                  },
+                  {
+                    "text": "set aside",
+                    "definition": "To invalidate a ruling or decision by an official act."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "lift",
+                    "definition": "To formally end a ban or restriction so it no longer applies."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "cancel out",
+                    "definition": "To offset a force or effect completely with an opposing one."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "sublate",
+                    "definition": "To overcome a contradiction while preserving its elements in a higher unity."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 6,
+        "incorrect": 4,
+        "required": 6,
+        "covered": 6,
+        "missing": 0,
+        "unscored": 8,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 4,
+            "incorrect": 4,
+            "required": 4,
+            "covered": 4,
+            "missing": 0,
+            "precision": 0.5,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": "pending_review"
+    }
+  ],
+  "calls": [
+    {
+      "id": "ad62ed8b-366b-4b13-a855-72e5f51069fe",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 326.205,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "9b2ecd57-c508-46d7-985c-f727825dbade",
+      "countCallId": null
+    },
+    {
+      "id": "0c8b8eed-58c0-4e4e-8df0-23d577f9ab48",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1061.49,
+      "inputTokens": 998,
+      "outputTokens": 98,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229750,
+      "actualUsd": 0.00014880,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "9b2ecd57-c508-46d7-985c-f727825dbade",
+      "countCallId": "ad62ed8b-366b-4b13-a855-72e5f51069fe"
+    },
+    {
+      "id": "db003a47-3ff7-4f9e-a876-55677360ecbf",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 351.067,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1463,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "9b2ecd57-c508-46d7-985c-f727825dbade",
+      "countCallId": null
+    },
+    {
+      "id": "a78a8ffd-e4bf-441c-89f8-cf204e0eb62c",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1960.508,
+      "inputTokens": 1463,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04827500,
+      "actualUsd": 0.00396600,
+      "countedInputTokens": 1463,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "9b2ecd57-c508-46d7-985c-f727825dbade",
+      "countCallId": "db003a47-3ff7-4f9e-a876-55677360ecbf"
+    },
+    {
+      "id": "2c2a8249-6cd6-4128-ac1a-2da66fd7ab29",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 457.347,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2798,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "5e979e92-e69d-4412-8d06-826014f5afc4",
+      "countCallId": null
+    },
+    {
+      "id": "9bb797d1-bf83-409a-9c55-9f5b47487768",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 17235.626,
+      "inputTokens": 2798,
+      "outputTokens": 1471,
+      "reasoningTokens": 125,
+      "reservedUsd": 0.05495000,
+      "actualUsd": 0.02030600,
+      "countedInputTokens": 2798,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "5e979e92-e69d-4412-8d06-826014f5afc4",
+      "countCallId": "2c2a8249-6cd6-4128-ac1a-2da66fd7ab29"
+    },
+    {
+      "id": "1b588abd-2b10-4214-8695-1078f1c6cb30",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 429.246,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2885,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "5e979e92-e69d-4412-8d06-826014f5afc4",
+      "countCallId": null
+    },
+    {
+      "id": "6956f75e-d355-4bc6-ba00-ddbef67efa01",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9420.291,
+      "inputTokens": 2885,
+      "outputTokens": 759,
+      "reasoningTokens": 190,
+      "reservedUsd": 0.05538500,
+      "actualUsd": 0.01336000,
+      "countedInputTokens": 2885,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "5e979e92-e69d-4412-8d06-826014f5afc4",
+      "countCallId": "1b588abd-2b10-4214-8695-1078f1c6cb30"
+    }
+  ],
+  "failure": null
+}

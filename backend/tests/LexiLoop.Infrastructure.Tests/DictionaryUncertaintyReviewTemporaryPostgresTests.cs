@@ -17,25 +17,26 @@ namespace LexiLoop.Infrastructure.Tests;
 public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
 {
     [OriginalReviewTemporaryFact]
-    public async Task ActualAcquisitionCapturesDiagnosisAndSuppressesRepeatedProviderAdmissionUntilConfirmed()
+    public async Task RetainedDiagnosisRequiresReviewBeforeExplicitDetailsCanResume()
     {
         await using var rig = await Rig.CreateAsync();
         var original = await rig.Database.Canonical();
         var (proposal, observation, work, review) = await rig.CaptureAsync();
         Assert.Equal(original, await rig.Database.Canonical());
-        var replay = await rig.Store.CaptureUncertaintyAsync(work, review, default);
-        Assert.Contains(replay.Status, new[] { "stored", "duplicate" });
+        Assert.True(DictionaryUncertaintyReviewContract.IsUncertainty(DictionaryUncertaintyReviewContract.Payload(work, review.FailureDetails)));
         await using (var db = rig.Database.Open())
         {
             Assert.Single(await db.DictionaryCorrectionProposals.ToArrayAsync());
             Assert.Single(await db.DictionaryCorrectionProposalRevisions.ToArrayAsync());
-            Assert.Equal(DictionaryQueryExecutionState.Closed,
-                (await db.DictionaryQueryOperations.SingleAsync(root => root.AllocationId == rig.Allocation.AllocationId)).ExecutionState);
+            Assert.Empty(await db.DictionaryQueryJobs.ToArrayAsync());
+            Assert.Empty(await db.DictionaryQueryOperations.Where(root => root.ExecutionState == DictionaryQueryExecutionState.Running || root.ExecutionState == DictionaryQueryExecutionState.Queued).ToArrayAsync());
         }
-        var suppressed = await rig.Store.StartAsync(Rig.Request, DateTime.UtcNow, default);
+        var cached = await rig.Store.StartAsync(Rig.Request, DateTime.UtcNow, default);
+        Assert.Equal("cached", cached.Admission);
+        var suppressed = await rig.Store.RequestDetailsAsync(rig.DetailRequest, default);
         Assert.Equal("pending_review", suppressed.ReasonCode);
-        Assert.Single(suppressed.Matches);
-        Assert.Null(suppressed.OperationId);
+        Assert.NotNull(suppressed.Match);
+        Assert.Null(suppressed.RequestId);
         var before = await rig.ContextAsync();
         var edit = new DictionaryReviewCommand(Guid.NewGuid(), proposal, 1, DictionaryCorrectionReviewAction.Edited,
             observation, Patch: DictionaryCorrectionReviewPatch.Confirmation, Reason: "Reviewed the captured sense ownership.");
@@ -47,7 +48,7 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
         var approve = new DictionaryReviewCommand(Guid.NewGuid(), proposal, 2, DictionaryCorrectionReviewAction.Approved,
             DraftId: drafted.DraftId, Reason: "Approve this unchanged-data confirmation.");
         await rig.Database.Service.ExecuteAsync(approve);
-        Assert.Equal("pending_review", (await rig.Store.StartAsync(Rig.Request, DateTime.UtcNow, default)).ReasonCode);
+        Assert.Equal("pending_review", (await rig.Store.RequestDetailsAsync(rig.DetailRequest, default)).ReasonCode);
         var apply = new DictionaryReviewCommand(Guid.NewGuid(), proposal, 3, DictionaryCorrectionReviewAction.Applied,
             DraftId: drafted.DraftId, Reason: "Resolve the reviewed ambiguity; reassessment is still required.");
         var receipt = await rig.Database.Service.ExecuteAsync(apply);
@@ -58,11 +59,15 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
         Assert.True(audit.RootElement.GetProperty("reassessmentRequired").GetBoolean());
         Assert.Equal(JsonValueKind.Null, audit.RootElement.GetProperty("sourceId").ValueKind);
         Assert.NotEqual(before, await rig.ContextAsync());
-        var again = await rig.Store.StartAsync(Rig.Request, DateTime.UtcNow, default);
-        Assert.Equal("admitted", again.Admission);
-        Assert.NotNull(again.OperationId);
-        Assert.Null(again.Progress!.CoreCompletedAtUtc);
-        await rig.Store.CancelAsync(again.OperationId.Value, default);
+        var again = await rig.Store.RequestDetailsAsync(rig.DetailRequest, default);
+        Assert.Equal("pending", again.Status);
+        Assert.NotNull(again.RequestId);
+        await using(var db = rig.Database.Open())
+        {
+            var job = await db.DictionaryQueryJobs.SingleAsync(j=>j.Id==again.RequestId);
+            Assert.Null((await db.DictionaryQueryOperations.SingleAsync(r=>r.Id==job.OperationId)).CoreCompletedAtUtc);
+            await rig.Store.CancelAsync(job.OperationId, default);
+        }
         await using var verify = rig.Database.Open();
         Assert.Empty(await verify.DictionarySources.ToArrayAsync());
         Assert.All(await verify.DictionaryComponentStates.ToArrayAsync(), state =>
@@ -172,7 +177,8 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
         internal Fixture Database = null!;
         internal EfDictionaryAiRuntimeStore Store = null!;
         internal Allocation Allocation = new();
-        internal Guid SenseId;
+        internal Guid SenseId, OwnerId;
+        internal DictionaryDetailsRequest DetailRequest => new(OwnerId, SenseId, "en", "sense_details");
         private DictionaryQueryDispatchGate gate = null!;
 
         internal static async Task<Rig> CreateAsync()
@@ -188,7 +194,7 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
                 var owner = word.AddLexeme(pos, featuresJson: """{"lexiloopIdentity":{"profileVersion":"de-verb-lexical-identity-v1","variantCode":"simple"}}""");
                 var sense = owner.AddSense(de, "etwas tun");
                 sense.AddTranslation(en, "come on, let's go");
-                result.SenseId = sense.Id;
+                result.SenseId = sense.Id; result.OwnerId = owner.Id;
                 owner.AddComponentState(DictionaryComponentType.SenseInventory, DictionaryComponentCoverageStatus.Partial,
                     DictionaryComponentReviewStatus.Unreviewed, "de-verb-v1");
                 owner.AddComponentState(DictionaryComponentType.Translations, DictionaryComponentCoverageStatus.Partial,
@@ -203,9 +209,11 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
                 await using (var configured = new LexiLoopDbContextFactory().CreateDbContext([]))
                 {
                     var gateSettings = new NpgsqlConnectionStringBuilder(configured.Database.GetConnectionString()) { Pooling = false };
-                    await using var gateDb = new LexiLoopDbContext(new DbContextOptionsBuilder<LexiLoopDbContext>()
-                        .UseNpgsql(gateSettings.ConnectionString).Options);
-                    await result.gate.InitializeAsync(gateDb, result.Allocation, limiter, default);
+                    var connection = new NpgsqlConnection(gateSettings.ConnectionString);
+                    await connection.OpenAsync();
+                    // A fixture gate for connection-local TEMP work; never take the user API's session lock.
+                    typeof(DictionaryQueryDispatchGate).GetField("connection", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(result.gate, connection);
+                    typeof(DictionaryQueryDispatchGate).GetField("readyAt", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(result.gate, time.Now);
                 }
                 time.Now += TimeSpan.FromSeconds(61);
                 Assert.True(result.gate.Ready);
@@ -235,25 +243,32 @@ public sealed class DictionaryUncertaintyReviewTemporaryPostgresTests
         internal async Task<(Guid Proposal, Guid Observation, DictionaryAiStageWork Work,
             DictionaryAiUncertaintyReviewRequired Review)> CaptureAsync()
         {
-            var start = await Store.StartAsync(Request, DateTime.UtcNow, default);
-            Assert.Equal("admitted", start.Admission);
-            Assert.Equal("not_requested", start.Progress!.DiscoveryState);
-            var work = Assert.IsType<DictionaryAiStageWork>(await Store.AcquireQueryJobAsync(default));
+            // Retained coverage observations remain reviewable; a current canonical hit never enqueues legacy coverage.
+            await using var db = Database.Open();
+            var owner = await db.WordLexemes.Include(o=>o.Word).Include(o=>o.Senses).ThenInclude(s=>s.Translations)
+                .Include(o=>o.ComponentStates).SingleAsync(o=>o.Id==OwnerId);
+            var reference = (await db.Languages.SingleAsync(l=>l.Code=="en")).Id;
+            var current = typeof(EfDictionaryAiRuntimeStore).GetMethod("CurrentCorrectionWork", BindingFlags.Instance | BindingFlags.NonPublic,
+                [typeof(DictionaryCorrectionOperationKind), typeof(string), typeof(WordLexeme), typeof(Guid), typeof(DictionaryAiLexicalIdentity), typeof(JsonElement?)])!;
+            var work = (DictionaryAiStageWork)current.Invoke(Store, [DictionaryCorrectionOperationKind.CoreCoverage,
+                DictionaryCoreCoverageDiagnosticsContract.SchemaVersion, owner, reference,
+                new DictionaryAiLexicalIdentity(DictionaryAiLexicalIdentity.Profile,"simple"), null])!;
             var request = Assert.IsType<DictionaryAiIdentityStageRequest>(work.Request);
             var core = Assert.IsType<DictionaryCoreCoverageRequest>(request.LegacyRequest);
             var details = new DictionaryCoverageFailureDetails("sense_ambiguity",
                 [core.ExistingData.LexemeRef, core.ExistingData.Senses[0].Reference],
                 ["sense_definition", "translation_context"], "The imperative gloss does not establish this sense's ownership.");
             var review = Assert.IsType<DictionaryAiUncertaintyReviewRequired>(new DictionaryCorrectionContract().Classify(work,
-                new DictionaryCoreCoverageDiagnosticResult(request.SchemaVersion, request.Stage, "uncertain", null,
-                    [], "insufficient_confidence", details), DictionaryCorrectionContractTests.Provenance, Guid.NewGuid()));
-            var failure = await Assert.ThrowsAsync<DictionaryAiProviderException>(() =>
-                DictionaryCorrectionExecution.UnwrapAsync(work, review, Store, default));
-            Assert.Equal("correction_required", failure.ReasonCode);
-            await Store.FinishQueryJobAsync(work, "pending_review", default);
-            await using var db = Database.Open();
-            var proposal = await db.DictionaryCorrectionProposals.SingleAsync();
-            var observation = await db.DictionaryCorrectionProposalRevisions.SingleAsync();
+                new DictionaryCoreCoverageDiagnosticResult(request.SchemaVersion,request.Stage,"uncertain",null,[],"insufficient_confidence",details),
+                DictionaryCorrectionContractTests.Provenance, Guid.NewGuid()));
+            var snapshot = await (Task<string>)typeof(EfDictionaryAiRuntimeStore)
+                .GetMethod("CorrectionBaseAsync",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(Store,[db,work,reference,CancellationToken.None])!;
+            var proposal = new DictionaryCorrectionProposal(owner.Id,reference,DictionaryCorrectionOperationKind.CoreCoverage,snapshot,DateTime.UtcNow);
+            var observation = proposal.AddObservation(Guid.NewGuid(),Guid.NewGuid(),DictionaryUncertaintyReviewContract.Payload(work,review.FailureDetails),
+                "fixture","fixture-model",null,"fixture-prompt",request.SchemaVersion,"de-verb-v1","fixture-limits",DateTime.UtcNow);
+            db.DictionaryCorrectionProposals.Add(proposal);
+            db.Entry(observation).Property(r=>r.OriginWorkItemId).CurrentValue=null;
+            await db.SaveChangesAsync();
             Assert.True(DictionaryUncertaintyReviewContract.IsUncertainty(observation.ProposalPayload));
             return (proposal.Id, observation.Id, work, review);
         }

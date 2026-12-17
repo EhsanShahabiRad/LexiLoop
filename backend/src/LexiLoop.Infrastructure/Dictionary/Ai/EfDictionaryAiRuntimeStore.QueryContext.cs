@@ -105,7 +105,15 @@ public sealed partial class EfDictionaryAiRuntimeStore
                 QueryLanguageId = request.QueryLanguage == "de" ? learning : reference,
                 LearningLanguageId = learning, ReferenceLanguageId = reference, ProfileVersion = "de-verb-v1",
                 ContractVersion = QueryContract, ResolutionPolicy = DictionaryLazyContract.ResolutionPolicy,
+                ModelRoutingVersion = OpenAiDictionaryPolicy.ModelRoutingVersion,
+                MappingModel = models.MappingProfile,
+                ContentModel = models.ContentProfile,
                 CorePromptVersion = OpenAiDictionaryPolicy.CorePromptVersion,
+                CompactCorePromptVersion = OpenAiDictionaryPolicy.Prompt(DictionaryLazyContract.CoreV3Schema, models),
+                CompactQualityPromptVersion = OpenAiDictionaryPolicy.Prompt(DictionaryAiCoreQualityContract.TranslationDefinitionSchema, models),
+                FocusedTimingVersion = OpenAiDictionaryPolicy.FocusedTimingVersion,
+                GrammarPromptVersion = OpenAiDictionaryPolicy.GrammarPromptVersion,
+                UnknownCostPolicy = AllowsUnsettledHistory ? DevelopmentDictionaryAi.UnknownCostPolicyVersion : null,
                 ResolutionPromptVersion = OpenAiDictionaryPolicy.ResolutionPromptVersion,
                 FocusedPromptVersion = OpenAiDictionaryPolicy.FocusedPromptVersion,
                 CoreQualityPolicy = DictionaryAiCoreQualityContract.CompactBundlePolicy,
@@ -117,6 +125,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
                 DefinitionSetPolicy=DictionaryLazyContract.PendingDefinitionSetsPolicy,
                 TranslationDefinitionPromptVersion=OpenAiDictionaryPolicy.TranslationDefinitionPromptVersion,
                 TranslationDefinitionQualityPromptVersion=DictionaryAiCoreQualityContract.TranslationDefinitionPromptVersion }, Owners = owners }, Json);
+        json = models.BindResearchContext(json);
         BoundedJson(json, 131072);
         return json;
     }

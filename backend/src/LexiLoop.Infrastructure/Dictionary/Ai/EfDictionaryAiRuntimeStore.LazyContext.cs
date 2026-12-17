@@ -195,6 +195,10 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryDetailsServi
                 ReviewBlocked=s.ReviewStatus is DictionaryComponentReviewStatus.NeedsReview or DictionaryComponentReviewStatus.Rejected}).ToArray();
         var body=JsonSerializer.Serialize(new{schemaVersion=DictionaryLazyContract.IsReferenceDefinition(job.SchemaVersion)?"lexiloop-query-job-context-v4":"lexiloop-query-job-context-v3",
 
+            providerPolicy=new{OpenAiDictionaryPolicy.ModelRoutingVersion,
+                OpenAiDictionaryPolicy.FocusedTimingVersion,
+                generation=OpenAiDictionaryPolicy.ModelFor(job.SchemaVersion,models: models),
+                verification=OpenAiDictionaryPolicy.ModelFor(job.SchemaVersion,true,models)},
             binding=new{candidateId=job.CandidateId,wordLexemeId=owner?.Id,wordSenseId=job.WordSenseId,
                 requestKey=job.RequestKey,root.LearningLanguageId,root.ReferenceLanguageId,
                 expectedLexicalIdentity=owner is null?null:ReadIdentity(owner),componentRevisions=scopeStates,
@@ -207,6 +211,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryDetailsServi
             value["definitionProfile"]=DictionaryLazyContract.IsTranslationDefinition(job.SchemaVersion) ? DictionaryLazyContract.TranslationDefinitionProfile : DictionaryLazyContract.DefinitionProfile;
             body=value.ToJsonString(Json);
         }
+        body = models.BindResearchContext(body);
         BoundedJson(body,262144);
         if (request is DictionaryVerbOwnerResolutionRequest)
         {
@@ -220,6 +225,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryDetailsServi
             value["definitionSetPolicy"] = DictionaryLazyContract.PendingDefinitionSetsPolicy;
             body = value.ToJsonString(Json);
         }
+        body = models.BindResearchContext(body);
         BoundedJson(body,262144);
         return body;
     }

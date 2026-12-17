@@ -194,6 +194,16 @@ public sealed class DictionaryQueryOperation : BaseEntity
         UpdatedAtUtc = nowUtc;
     }
 
+    public void IsolateUnknownCostFailure(DateTime nowUtc)
+    {
+        DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));
+        if (ExecutionState != DictionaryQueryExecutionState.Suspended || LastFailureCode != "unknown_billing"
+            || ClosedAtUtc is null || nowUtc < UpdatedAtUtc)
+            throw new InvalidOperationException("Only a retained unknown-cost suspension can be isolated.");
+        ExecutionState = DictionaryQueryExecutionState.Closed;
+        UpdatedAtUtc = nowUtc;
+    }
+
     public void Close(DateTime nowUtc, string? reason = null, bool suspended = false)
     {
         DomainGuard.RequireUtc(nowUtc, nameof(nowUtc));

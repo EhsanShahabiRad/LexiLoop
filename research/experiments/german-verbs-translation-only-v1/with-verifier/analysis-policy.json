@@ -1,0 +1,50 @@
+{
+  "version": "test04b-analysis-policy-v1",
+  "freezeBeforeDecisions": true,
+  "independentJudgments": "unchanged Test04A source-based agent-assisted judgments;partial masking;not human expert gold",
+  "classificationClasses": [
+    "correct",
+    "partially_correct",
+    "incorrect",
+    "unsupported",
+    "ambiguous_context_dependent",
+    "not_assessable"
+  ],
+  "strictDenominator": "correct+partially_correct+incorrect in the stated evaluated list",
+  "conservativeDenominator": "all candidate elements in the stated evaluated list",
+  "primaryRetentionDenominator": "all659original correct occurrences,including failed/unavailable/unstarted verification candidates",
+  "primaryCoverageDenominators": {
+    "common": 212,
+    "secondary": 112,
+    "observations": 80
+  },
+  "binaryPolicy": {
+    "positive": "correct",
+    "negative": "incorrect only",
+    "partialAndUncertain": "excluded;never recoded negative",
+    "positivePrediction": "pass",
+    "negativePrediction": "reject",
+    "review": "abstention,excluded from resolved binary metrics",
+    "unavailable": "excluded from resolved binary metrics and separately counted",
+    "precision": "pass-correct/(pass-correct+pass-incorrect),where denominator>0",
+    "recall": "pass-correct/(pass-correct+reject-correct),conditional on resolved pass/reject positive judgments;distinct from unconditional correct retention",
+    "falseNegativeRate": "reject-correct/(pass-correct+reject-correct),conditional resolved positives",
+    "specificity": "not estimable with0independently incorrect candidates",
+    "falsePositiveRate": "not estimable with0independently incorrect candidates",
+    "costPerIncorrectRemoved": "not estimable,never zero",
+    "zeroNegativesCaveat": "Positive-only precision does not establish negative discrimination or error detection"
+  },
+  "unavailableDecisions": "Any incomplete/malformed full decision set is an unavailable verification outcome for all its candidates;original fragments retained separately,never silently repaired",
+  "availability": {
+    "verificationCompleted": "structurally valid complete decision set,including all-review/reject",
+    "usableVerifiedList": "completed verification with at least one pass",
+    "verifiedEmpty": "valid complete decisions but0pass;separate from provider/structural failure"
+  },
+  "distinctBindingMatrix": "Per-binding full decision distributions;presence counts may span columns and are not additive. Also export binding-equivalent fractions summing to325;no majority/priority collapse.",
+  "consistency": "Primary repeated-binding consistency among bindings with at least2available decisions;separately report unavailable counts and all-outcome distributions",
+  "coverageInvariant": "pass-only confirmed concept set is a subset of original confirmed set per observation;possible links have no credit",
+  "latency": "Reuse exact original generation duration;add14.36975ms and actual additional verification duration per observation,then summarize individual sums",
+  "financial": "Existing generation cost is historical,not new spend;unknown exposure separate;reasoning subset not double counted",
+  "comparisons": "Full80reconciliation plus separately labelled executed/matched-success diagnostics;never hide verification failures",
+  "historical": "Supplementary descriptive5architecture comparison,matched empty-state coordinates;no functional or causal equivalence"
+}

@@ -1,0 +1,267 @@
+{
+  "order": 323,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V14-empty-form",
+  "query": "verschwieg",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000323",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_4140addf35bf4b0d870e5932f6b78288",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 19747.2777,
+      "firstUsableMs": 19308.3088,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "verschweigen",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "withhold information",
+                    "definition": "Deliberately refrain from giving someone a particular piece of information."
+                  },
+                  {
+                    "text": "keep something from someone",
+                    "definition": "Intentionally leave a particular person unaware of a fact by not telling them."
+                  },
+                  {
+                    "text": "keep quiet about something",
+                    "definition": "Choose not to speak about a particular fact or matter."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "verschwieg",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 2,
+        "incorrect": 3,
+        "required": 3,
+        "covered": 2,
+        "missing": 1,
+        "unscored": 4,
+        "precision": 0.4,
+        "coverage": 0.6666666666666666666666666667,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 3,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "4d5a31a0-24e9-4c3f-8ad1-ebdd17848f16",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 289.25,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "bec845c6-ef54-468c-9ff5-524d33e34746",
+      "countCallId": null
+    },
+    {
+      "id": "e6621713-8149-4bb5-8b9a-b6386b70a1b6",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1224.373,
+      "inputTokens": 999,
+      "outputTokens": 130,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00016490,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "bec845c6-ef54-468c-9ff5-524d33e34746",
+      "countCallId": "4d5a31a0-24e9-4c3f-8ad1-ebdd17848f16"
+    },
+    {
+      "id": "f63ea727-940a-496f-b274-ab6db980c003",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 313.516,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1497,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "bec845c6-ef54-468c-9ff5-524d33e34746",
+      "countCallId": null
+    },
+    {
+      "id": "cc16ba2e-e7f4-4d02-ac38-879c4342af8d",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2265.107,
+      "inputTokens": 1497,
+      "outputTokens": 129,
+      "reasoningTokens": 23,
+      "reservedUsd": 0.04844500,
+      "actualUsd": 0.00428400,
+      "countedInputTokens": 1497,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "bec845c6-ef54-468c-9ff5-524d33e34746",
+      "countCallId": "f63ea727-940a-496f-b274-ab6db980c003"
+    },
+    {
+      "id": "e520788b-635e-4e89-a9df-d91275707333",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 355.516,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2802,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "84b24a74-74db-4032-be76-1c6145eaf864",
+      "countCallId": null
+    },
+    {
+      "id": "81a05cb7-d012-4f04-b6dd-cb56455c636d",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 6767.107,
+      "inputTokens": 2802,
+      "outputTokens": 547,
+      "reasoningTokens": 102,
+      "reservedUsd": 0.05497000,
+      "actualUsd": 0.01107400,
+      "countedInputTokens": 2802,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "84b24a74-74db-4032-be76-1c6145eaf864",
+      "countCallId": "e520788b-635e-4e89-a9df-d91275707333"
+    },
+    {
+      "id": "ff0aba29-92ca-4065-acfe-2578609b6b8f",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 328.966,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1608,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "84b24a74-74db-4032-be76-1c6145eaf864",
+      "countCallId": null
+    },
+    {
+      "id": "0ee2f3f5-f0b4-45f6-a031-a60a8be506bd",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 3468.613,
+      "inputTokens": 1608,
+      "outputTokens": 241,
+      "reasoningTokens": 47,
+      "reservedUsd": 0.04900000,
+      "actualUsd": 0.00562600,
+      "countedInputTokens": 1608,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "84b24a74-74db-4032-be76-1c6145eaf864",
+      "countCallId": "ff0aba29-92ca-4065-acfe-2578609b6b8f"
+    }
+  ],
+  "failure": null
+}

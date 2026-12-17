@@ -1,6 +1,7 @@
 namespace LexiLoop.Application.Dictionary.Ai;
 
 public sealed record DictionaryTranslationDefinitionContext(string SenseRef, string TranslationRef, string LanguageCode, string Text);
+public sealed record DictionaryTranslationDefinitionTarget(string SenseRef, string TranslationRef, string TranslationText);
 public sealed record DictionaryTranslationDefinitionAssessment(string SenseRef, string TranslationText, string? TranslationRef,
     DictionaryReferenceDefinitionAssessment Definition);
 
@@ -31,6 +32,9 @@ public sealed record DictionarySenseDetailsV3Request(string QueryText, string Qu
 {
     [System.Text.Json.Serialization.JsonIgnore]
     public string? DefinitionSetPolicy { get; init; }
+    public IReadOnlyList<DictionaryTranslationDefinitionTarget> RequestedTranslationDefinitions => ExistingData.Senses
+        .SelectMany(s=>s.Translations.Where(t=>!ExistingTranslationDefinitions.Any(d=>d.SenseRef==s.Reference && d.TranslationRef==t.Reference))
+            .Select(t=>new DictionaryTranslationDefinitionTarget(s.Reference,t.Reference,t.TranslationText))).ToArray();
     public override string SchemaVersion => DictionaryLazyContract.DetailsV3Schema;
     public DictionarySenseDetailsV2Request ToV2() => new(QueryText, QueryLanguage, LearningLanguage, ReferenceLanguage,
         CompletenessProfileVersion, VariantCode, ExistingData, Relations, null) { ExistingDetailsReady = ExistingDetailsReady };
@@ -55,12 +59,15 @@ public static partial class DictionaryLazyContract
         DictionarySenseDetailsV3Request details => details.DefinitionSetPolicy == PendingDefinitionSetsPolicy,
         _ => false
     };
-    public static bool DefinitionSetIsComplete(object request, object result) => TranslationDefinitions(result).Count == ((request, result) switch
+    public static bool DefinitionSetIsComplete(object request, object result) => (request, result) switch
     {
-        (DictionaryVerbCoreV3Request, DictionaryVerbCoreV3Result core) => core.Data?.Candidates.Sum(o => o.Senses.Sum(s => s.Translations.Count)) ?? 0,
-        (DictionarySenseDetailsV3Request details, DictionarySenseDetailsV3Result { Data: not null }) => details.ExistingData.Senses.Sum(s => s.Translations.Count),
-        _ => 0
-    });
+        (DictionarySenseDetailsV3Request details, DictionarySenseDetailsV3Result { Data: not null } focus) =>
+            details.RequestedTranslationDefinitions.All(t=>focus.TranslationDefinitions.Any(d=>d.SenseRef==t.SenseRef
+                && d.TranslationRef==t.TranslationRef && d.TranslationText==t.TranslationText)),
+        (DictionaryVerbCoreV3Request, DictionaryVerbCoreV3Result core) =>
+            core.TranslationDefinitions.Count==(core.Data?.Candidates.Sum(o=>o.Senses.Sum(s=>s.Translations.Count)) ?? 0),
+        _ => TranslationDefinitions(result).Count==0
+    };
     public static bool IsTranslationDefinition(string schema) => schema is CoreV3Schema or DetailsV3Schema;
     public static IReadOnlyList<DictionaryTranslationDefinitionAssessment> TranslationDefinitions(object result) => result switch
     { DictionaryVerbCoreV3Result core => core.TranslationDefinitions, DictionarySenseDetailsV3Result details => details.TranslationDefinitions, _ => [] };
@@ -108,7 +115,7 @@ public static partial class DictionaryLazyContract
         }
         else throw new DictionaryAiContractException("invalid_candidate");
         var incoming=TranslationDefinitions(result);
-        Require(incoming is not null && (AllowsPendingDefinitionSets(request)
+        Require(incoming is not null && (AllowsPendingDefinitionSets(request) || request is DictionarySenseDetailsV3Request
             ? incoming.Count<=expected.Count : incoming.Count==expected.Count),rule:"translation_definition_count");
         foreach(var d in incoming)
         {
@@ -118,6 +125,8 @@ public static partial class DictionaryLazyContract
             Require(current is null || d.Definition.AssessmentStatus=="uncertain" || d.Definition.Text==current.Text,
                 rule:"translation_definition_immutable");
         }
+        if(request is DictionarySenseDetailsV3Request && !AllowsPendingDefinitionSets(request))
+            Require(DefinitionSetIsComplete(request,result),rule:"translation_definition_count");
     }
 
     public static DictionaryAiStageOutcome ReadTranslationReview(DictionaryAiStageWork work,string payload, DictionaryCorrectionProvenance provenance,Guid captureId)

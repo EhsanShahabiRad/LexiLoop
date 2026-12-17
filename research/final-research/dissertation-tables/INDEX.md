@@ -1,0 +1,22 @@
+# Dissertation tables
+
+- 01-experimental-overview.md / 01-experimental-overview.csv
+- 02-vocabulary.md / 02-vocabulary.csv
+- 03-architecture-comparison.md / 03-architecture-comparison.csv
+- 04-database-states.md / 04-database-states.csv
+- 05-translation-correctness.md / 05-translation-correctness.csv
+- 06-definitions.md / 06-definitions.csv
+- 07-semantic-coverage.md / 07-semantic-coverage.csv
+- 08-latency.md / 08-latency.csv
+- 09-tokens.md / 09-tokens.csv
+- 10-expenditure.md / 10-expenditure.csv
+- 11-optimization.md / 11-optimization.csv
+- 12-repeated-concurrent.md / 12-repeated-concurrent.csv
+- 13-canonical-integrity.md / 13-canonical-integrity.csv
+- 14-break-even.md / 14-break-even.csv
+- 15-translation-only.md / 15-translation-only.csv
+- 16-verifier-matrix.md / 16-verifier-matrix.csv
+- 17-correct-retention.md / 17-correct-retention.csv
+- 18-verification-consistency.md / 18-verification-consistency.csv
+- 19-verification-tradeoff.md / 19-verification-tradeoff.csv
+- 20-limitations.md / 20-limitations.csv

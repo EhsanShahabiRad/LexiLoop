@@ -1,0 +1,66 @@
+{
+  "version": "test04a-financial-preflight-v1",
+  "preparedAtUtc": "2026-12-15T11:07:49.872Z",
+  "paidAuthorized": false,
+  "previousFinancialApprovalsReused": false,
+  "logicalObservations": 80,
+  "plannedGenerationOperations": 80,
+  "plannedCountingOperations": 80,
+  "verifierOperations": 0,
+  "mappingOperations": 0,
+  "model": "gpt-6.2-sol",
+  "reasoningEffort": "medium",
+  "pricing": {
+    "inputUsdPerMillion": 2,
+    "outputUsdPerMillion": 10,
+    "cachedInputUsdPerMillion": 0.1,
+    "cacheWrite30mUsdPerMillion": 2.5,
+    "serviceTier": "default",
+    "source": "https://developers.openai.com/api/docs/pricing",
+    "accessDate": "2026-12-15"
+  },
+  "estimates": [
+    {
+      "name": "low_planning_assumption",
+      "assumedInputTokens": 100,
+      "assumedOutputTokensIncludingReasoning": 256,
+      "estimatedTotalUsd": 0.2208
+    },
+    {
+      "name": "central_planning_assumption",
+      "assumedInputTokens": 200,
+      "assumedOutputTokensIncludingReasoning": 512,
+      "estimatedTotalUsd": 0.4416
+    },
+    {
+      "name": "high_planning_assumption",
+      "assumedInputTokens": 250,
+      "assumedOutputTokensIncludingReasoning": 1024,
+      "estimatedTotalUsd": 0.8592
+    }
+  ],
+  "estimateLimit": "Planning assumptions,not measured Test04A token counts or a promised bill.",
+  "configuredReservationBound": {
+    "inputCountCap": 4096,
+    "maximumOutputTokensIncludingReasoning": 4096,
+    "inputReservationMultiplier": 2.5,
+    "totalFor80OperationsUsd": 4.9152,
+    "notProviderInvoiceGuarantee": true
+  },
+  "proposedMaximumAdditionalUsd": 5,
+  "proposedDurationHours": 4,
+  "countPrice": "zero configured;count operations remain physical attempts",
+  "unknownBillingPolicy": "Preserve reservation and stop all further dispatch;no automatic retry. Prior Test03 unknown billing remains unresolved and separate.",
+  "databaseCalibration": {
+    "valid": true,
+    "existingLemma": "gehen",
+    "existingForm": "geht",
+    "measuredLookups": 100,
+    "successful": 100,
+    "failed": 0,
+    "fixedDatabaseMs": 14.36975
+  },
+  "readOnlyDatabaseAuthorizationReceived": true,
+  "financialApprovalReceived": false,
+  "noPaidRequestPerformed": true
+}

@@ -32,6 +32,12 @@ public sealed class OpenAiDictionaryCallLimiter
         }
     }
 
+    internal void EnsureNotSuspended()
+    {
+        lock (sync)
+            if (disabled) throw OpenAiDictionaryPolicy.Reject("provider_suspended");
+    }
+
     internal Escrow? ReserveJob()
     {
         lock (sync)

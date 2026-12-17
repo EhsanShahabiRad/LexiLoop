@@ -1,0 +1,196 @@
+{
+  "order": 217,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V03-empty-lemma",
+  "query": "pfl\u00FCcken",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000217",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_55d8a5ceaa49486a99c358024dc72826",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 9721.3011,
+      "firstUsableMs": 9721.3016,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "pfl\u00FCcken",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Bl\u00FCten, Fr\u00FCchte oder Bl\u00E4tter von einer Pflanze abtrennen, meist mit der Hand.",
+                "translations": [
+                  {
+                    "text": "pick",
+                    "definition": "To remove flowers, fruit, or leaves from a plant, usually by hand."
+                  },
+                  {
+                    "text": "pluck",
+                    "definition": "To pull a flower, fruit, or leaf off a plant with one\u0027s fingers."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Einen Ball aus der Luft fangen, besonders im Sport.",
+                "translations": [
+                  {
+                    "text": "pluck out of the air",
+                    "definition": "To catch a ball cleanly while it is still in the air."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "pfl\u00FCcken",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "pfl\u00FCcken",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "pfl\u00FCcken",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "pfl\u00FCcken",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "pfl\u00FCcken",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 8,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "74532bb5-9b4f-4288-b392-2f9f2504fd1f",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 494.0718,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 511,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "456e6338-087f-4114-90a9-3bde28bdae5a",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9225.9291,
+      "inputTokens": 511,
+      "outputTokens": 682,
+      "reasoningTokens": 181,
+      "reservedUsd": 0.043515,
+      "actualUsd": 0.007842,
+      "countedInputTokens": 511,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "74532bb5-9b4f-4288-b392-2f9f2504fd1f"
+    }
+  ],
+  "failure": null
+}

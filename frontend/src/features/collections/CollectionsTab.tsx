@@ -1,19 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { useCollections } from "./hooks/useCollections";
-import type { UserMeaningDto } from "../../api/types";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { StatusMessage } from "../../components/ui/StatusMessage";
 
-type Props = { model: ReturnType<typeof useCollections>; vocabulary: UserMeaningDto[]; vocabularyReady: boolean };
-export function CollectionsTab({ model: m, vocabulary, vocabularyReady }: Props) {
+type Props = { model: ReturnType<typeof useCollections> };
+export function CollectionsTab({ model: m }: Props) {
   const { t } = useTranslation();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [filter, setFilter] = useState("");
   const selected = m.selectedCollection;
-  const members = new Set(m.collectionItems.map(item => item.userMeaningId));
-  const visible = vocabulary.filter(item => (item.wordText + " " + item.translationText)
-    .toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase()));
   return (
     <section className="tab-panel collections-view">
       <div className="panel">
@@ -64,17 +59,7 @@ export function CollectionsTab({ model: m, vocabulary, vocabularyReady }: Props)
               {t("collections.actions.removeFromCollection")}</button>
           </div>)}
           {m.itemsStatus === "ready" && m.collectionItems.length === 0 && <EmptyState
-            title={t("collections.empty.itemsTitle")} description={t("collections.empty.itemsDescription")} />}
-        </div>
-        <h3>{t("collections.sections.addSaved")}</h3>
-        <label>{t("workspace.filterSaved")}<input value={filter} onChange={event => setFilter(event.target.value)} /></label>
-        <div className="table-list compact">
-          {visible.map(item => <div className="data-row" key={item.id}>
-            <div><strong><bdi>{item.wordText}</bdi></strong><span><bdi>{item.translationText}</bdi></span></div>
-            <button disabled={m.busy || !vocabularyReady || !selected || m.itemsStatus !== "ready" || members.has(item.id)}
-              onClick={() => void m.addItemToCollection(item.id)}>{t(members.has(item.id) ? "workspace.alreadyAdded" : "common.buttons.add")}</button>
-          </div>)}
-          {visible.length === 0 && <p>{t(vocabulary.length ? "workspace.noFilterMatches" : "collections.empty.savedDescription")}</p>}
+            title={t("collections.empty.itemsTitle")} description={t("listView.emptyDescription")} />}
         </div>
       </div>
     </section>

@@ -65,16 +65,16 @@ public sealed class DevelopmentDictionaryAiTests
         object Budget(bool enforce) => Activator.CreateInstance(type, new object[] { enforce })!;
         var reserve = type.GetMethod("Reserve", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var uncapped = Budget(false);
-        for (var i = 0; i < 60; i++) Assert.NotNull(reserve.Invoke(uncapped, ["owner_" + i, 100, 4096]));
+        for (var i = 0; i < 60; i++) Assert.NotNull(reserve.Invoke(uncapped, ["owner_" + i, 100, 4096, "gpt-6-luna"]));
         var capped = Budget(true);
         var failure = Assert.Throws<TargetInvocationException>(() =>
         {
-            for (var i = 0; i < 60; i++) reserve.Invoke(capped, ["owner_" + i, 100, 4096]);
+            for (var i = 0; i < 60; i++) reserve.Invoke(capped, ["owner_" + i, 100, 4096, "gpt-6-luna"]);
         });
         Assert.Equal("job_cost_limit", Assert.IsType<DictionaryAiProviderException>(failure.InnerException).ReasonCode);
         var tokenBound = Budget(false);
-        for (var i = 0; i < 3; i++) reserve.Invoke(tokenBound, ["owner", 16384, 100]);
-        var tokenFailure = Assert.Throws<TargetInvocationException>(() => reserve.Invoke(tokenBound, ["owner", 16384, 100]));
+        for (var i = 0; i < 3; i++) reserve.Invoke(tokenBound, ["owner", 16384, 100, "gpt-6-luna"]);
+        var tokenFailure = Assert.Throws<TargetInvocationException>(() => reserve.Invoke(tokenBound, ["owner", 16384, 100, "gpt-6-luna"]));
         Assert.Equal("chain_budget_limit", Assert.IsType<DictionaryAiProviderException>(tokenFailure.InnerException).ReasonCode);
     }
 
@@ -121,6 +121,43 @@ public sealed class DevelopmentDictionaryAiTests
         var restarted = new DevelopmentDictionaryAi(); await Recover(db, restarted);
         Assert.False(restarted.IsActive);
         Assert.Empty(await db.Words.ToArrayAsync());
+    }
+
+    [OriginalReviewTemporaryFact]
+    public async Task UncappedDevelopmentRestartRetainsUnknownCostAndStopsOnlyItsOperation()
+    {
+        await using var fixture = await DictionaryCorrectionReviewTemporaryPostgresTests.Fixture.CreateAsync();
+        await using var db = fixture.Open(); var runtime = new DevelopmentDictionaryAi();
+        var (root, job) = await SeedAsync(db, runtime);
+        var count = new DictionaryQueryAttempt(root.Id, job.Id, DictionaryQueryRequestKind.InputCount, 1,
+            null, null, 0, 0, "gpt-6.2-sol", "fixture", DateTime.UtcNow);
+        count.Dispatch(DateTime.UtcNow); count.SettleCount(2707, DateTime.UtcNow);
+        var generation = new DictionaryQueryAttempt(root.Id, job.Id, DictionaryQueryRequestKind.Generation, 1,
+            count.Id, 2707, 4096, .054495m, "gpt-6.2-sol", "fixture", DateTime.UtcNow);
+        generation.Dispatch(DateTime.UtcNow);
+        db.AddRange(count, generation); await db.SaveChangesAsync();
+        await Recover(db, runtime);
+        Assert.False(runtime.IsActive);
+        var originalClosedAt = root.ClosedAtUtc;
+        runtime = new DevelopmentDictionaryAi();
+        await Recover(db, runtime, new(true, false));
+        Assert.True(runtime.IsActive);
+        Assert.Equal(DictionaryQueryAttemptState.Unknown, generation.State);
+        Assert.Null(generation.ActualUsd);
+        Assert.Equal(.054495m, generation.ReservedUsd);
+        Assert.Equal(DictionaryQueryExecutionState.Closed, root.ExecutionState);
+        Assert.Equal(originalClosedAt, root.ClosedAtUtc);
+        var restarted = new DevelopmentDictionaryAi(); await Recover(db, restarted, new(true, false));
+        Assert.True(restarted.IsActive);
+        Assert.Equal(2, await db.DictionaryQueryAttempts.CountAsync());
+        Assert.Empty(await db.Words.ToArrayAsync());
+        var now = DateTime.UtcNow;
+        db.DictionaryQueryOperations.Add(new("fixtureverb", root.QueryLanguageId, root.LearningLanguageId,
+            root.ReferenceLanguageId, restarted.AllocationId, "{}", now, now));
+        await db.SaveChangesAsync();
+        Assert.Equal(2, await db.DictionaryQueryOperations.CountAsync());
+        var capped = new DevelopmentDictionaryAi(); await Recover(db, capped, new(true));
+        Assert.False(capped.IsActive);
     }
 
     [OriginalReviewTemporaryFact]
@@ -185,9 +222,10 @@ public sealed class DevelopmentDictionaryAiTests
         db.AddRange(root, page, job); await db.SaveChangesAsync(); return (root, job);
     }
 
-    private static async Task Recover(LexiLoop.Infrastructure.Persistence.LexiLoopDbContext db, DevelopmentDictionaryAi allocation)
+    private static async Task Recover(LexiLoop.Infrastructure.Persistence.LexiLoopDbContext db, DevelopmentDictionaryAi allocation,
+        DictionaryQueryRuntimePolicy? policy = null)
     {
-        await using var gate = new DictionaryQueryDispatchGate();
+        await using var gate = new DictionaryQueryDispatchGate(policy: policy);
         await (Task)typeof(DictionaryQueryDispatchGate).GetMethod("RecoverRuntimeAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(gate, [db, allocation, CancellationToken.None])!;
     }

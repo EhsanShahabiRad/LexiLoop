@@ -1,0 +1,100 @@
+{
+  "version": "lexiloop-unseen-figures-v1",
+  "renderer": {
+    "vega": "6.4.2",
+    "resvgWasm": "2.6.2"
+  },
+  "font": "Arial,Arial Bold,Arial Italic;explicit local Windows font buffers supplied to WASM;fonts not redistributed",
+  "figures": [
+    {
+      "name": "01-availability-clean",
+      "svg": "01-availability-clean.svg",
+      "png": "01-availability-clean.png",
+      "spec": "01-availability-clean.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Result availability and clean execution. Available execution denominator only;unstarted165 and unavailable-prefix14 excluded. DB-only N123;Direct N41;Hybrid N41. Pending usable results remain available but non-clean."
+    },
+    {
+      "name": "02-common-sense-coverage",
+      "svg": "02-common-sense-coverage.svg",
+      "png": "02-common-sense-coverage.png",
+      "spec": "02-common-sense-coverage.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Common-sense reference coverage. Frozen source-based inventory:53 concepts across20lemmas;occurrence denominators shown. Different executed vocabulary/state mixes;not exhaustive completeness or a causal ranking."
+    },
+    {
+      "name": "03-linguistic-classes",
+      "svg": "03-linguistic-classes.svg",
+      "png": "03-linguistic-classes.png",
+      "spec": "03-linguistic-classes.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Translation and definition assessment,including uncertainty. Occurrence-weighted published bindings;English definition absence is not_assessable,not incorrect. Source-based agent assessment;no expert gold. Correlated observations and excluded classes are retained."
+    },
+    {
+      "name": "04-definition-availability",
+      "svg": "04-definition-availability.svg",
+      "png": "04-definition-availability.png",
+      "spec": "04-definition-availability.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Published individual English definitions. Available definitions / all returned translation occurrences. Missing and confirmed withheld are separate CSV fields. Direct always generated;DB and Hybrid include incomplete reusable fixtures."
+    },
+    {
+      "name": "05-response-latency",
+      "svg": "05-response-latency.svg",
+      "png": "05-response-latency.png",
+      "spec": "05-response-latency.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Application response latency:median with P95 whisker. All executed outcomes retained,including failures/pending. DB initialization and fixture loading excluded. N123 DB-only;N41 Direct;N41 Hybrid. Mean,min,max and clean/cache subsets in performance-summary.csv."
+    },
+    {
+      "name": "06-known-expenditure",
+      "svg": "06-known-expenditure.svg",
+      "png": "06-known-expenditure.png",
+      "spec": "06-known-expenditure.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Known calculated API expenditure per executed request. Configured usage/rate accounting,not provider invoice. N123 DB-only;N41 Direct;N41 Hybrid. One unpriced generation has USD0.043525 reserved separately;zero-price unknown token-count rows also retained."
+    },
+    {
+      "name": "07-verification-cost",
+      "svg": "07-verification-cost.svg",
+      "png": "07-verification-cost.png",
+      "spec": "07-verification-cost.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Hybrid expenditure by provider role. Only known calculated generation spend;token-count requests have zero configured price. Independent verification is measured overhead;this sample does not establish a causal accuracy benefit."
+    },
+    {
+      "name": "08-matched-state-effects",
+      "svg": "08-matched-state-effects.svg",
+      "png": "08-matched-state-effects.png",
+      "spec": "08-matched-state-effects.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Matched database-state effect:common coverage. Post-hoc complete all-state blocks:V05,V08,V10;twoqueries each;repetition1;N6 per bar. Includes failed cold kneifen. Other selected verbs have interrupted/missing paid cells;all-six tables remain separate."
+    },
+    {
+      "name": "09-modelled-break-even",
+      "svg": "09-modelled-break-even.svg",
+      "png": "09-modelled-break-even.png",
+      "spec": "09-modelled-break-even.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Offline model only;no extra API calls."
+    },
+    {
+      "name": "10-historical-availability",
+      "svg": "10-historical-availability.svg",
+      "png": "10-historical-availability.png",
+      "spec": "10-historical-availability.spec.json",
+      "width": 1000,
+      "height": 400,
+      "description": "Historical result availability:descriptive comparison only. Counts are usable/executed;stages differ in vocabulary,state mix,reuse,scenario and missingness. Test03 selection N20;paid output reaches15lemmas. Test02 re-assesses a selected historical subset;not a new paid run."
+    }
+  ]
+}

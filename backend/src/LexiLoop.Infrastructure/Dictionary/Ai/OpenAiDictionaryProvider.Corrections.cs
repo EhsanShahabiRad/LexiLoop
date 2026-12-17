@@ -27,8 +27,8 @@ public sealed partial class OpenAiDictionaryProvider
         DictionaryAiStageWork work, CancellationToken cancellationToken)
     {
         var captureId = Guid.NewGuid();
-        var provenance = new DictionaryCorrectionProvenance("openai", OpenAiDictionaryPolicy.Model, null,
-            OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion), OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion));
+        var provenance = new DictionaryCorrectionProvenance("openai", OpenAiDictionaryPolicy.ModelFor(work.Scope.SchemaVersion, models: models).Model, null,
+            OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion, models), OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion));
         var outcome = await ExecuteAsync<TWire, DictionaryAiStageOutcome>(work.Request, work.Scope,
             payload => ReadReviewOutcome(work, payload, provenance, captureId),
             cancellationToken, true);

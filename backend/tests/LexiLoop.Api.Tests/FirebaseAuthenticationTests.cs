@@ -27,6 +27,18 @@ public sealed class FirebaseAuthenticationTests
     private const string Project = "lexiloop-auth-tests";
     private const string Issuer = "https://securetoken.google.com/" + Project;
 
+    [Fact]
+    public async Task Review_queue_and_grading_require_authentication_before_controller_or_storage_access()
+    {
+        await using var f = await Fixture.Start();
+        using var queue = await f.Client.GetAsync("/api/user/review?languagePairId=" + Guid.NewGuid());
+        using var grade = await f.Client.PostAsJsonAsync("/api/user/review/" + Guid.NewGuid(),
+            new { languagePairId = Guid.NewGuid(), expectedReviewCount = 0, wasCorrect = true });
+        Assert.Equal(HttpStatusCode.Unauthorized, queue.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, grade.StatusCode);
+        Assert.Equal(0, f.Users.Reads); Assert.Equal(0, f.Users.Writes);
+    }
+
     [Theory]
     [InlineData("missing")][InlineData("malformed")][InlineData("expired")]
     [InlineData("wrong_issuer")][InlineData("wrong_audience")][InlineData("wrong_signature")]
@@ -104,33 +116,79 @@ public sealed class FirebaseAuthenticationTests
         Assert.Empty(f.Users.Rows);
     }
 
+    [Theory]
+    [InlineData("before", 0)]
+    [InlineData("during", 1)]
+    [InlineData("after", 1)]
+    public async Task Aborted_request_does_not_log_a_token_failure_or_provision_a_user(string timing, int reads)
+    {
+        await using var f = await Fixture.Start(timing);
+        f.Client.DefaultRequestHeaders.Authorization = new("Bearer", f.Token("alice"));
+        using var response = await f.Client.PostAsync("/api/auth/session", null);
+        Assert.Equal(499, (int)response.StatusCode);
+        Assert.Equal(reads, f.Users.Reads);
+        Assert.Equal(0, f.Users.Writes);
+        Assert.Empty(f.Users.Rows);
+        Assert.DoesNotContain("PRIVATE", await response.Content.ReadAsStringAsync());
+        Assert.DoesNotContain(f.Logs.Entries, entry => entry.Category == typeof(JwtBearerHandler).FullName
+            && (entry.EventId.Id == 3 || entry.Exception is OperationCanceledException));
+    }
+
+    [Fact]
+    public async Task Storage_cancellation_without_request_abort_is_unavailable_without_leaking_details()
+    {
+        await using var f = await Fixture.Start("storage");
+        f.Client.DefaultRequestHeaders.Authorization = new("Bearer", f.Token("alice"));
+        using var response = await f.Client.PostAsync("/api/auth/session", null);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Equal(1, f.Users.Reads);
+        Assert.Equal(0, f.Users.Writes);
+        Assert.Empty(f.Users.Rows);
+        Assert.DoesNotContain("PRIVATE", await response.Content.ReadAsStringAsync());
+        Assert.DoesNotContain(f.Logs.Entries, entry => entry.Category == typeof(JwtBearerHandler).FullName
+            && (entry.EventId.Id == 3 || entry.Exception is OperationCanceledException));
+    }
+
     private sealed class Fixture : IAsyncDisposable
     {
         private readonly RSA rsa = RSA.Create(2048);
         private readonly WebApplication app;
         internal readonly Users Users;
         internal readonly HttpClient Client;
-        private Fixture(WebApplication app, Users users, HttpClient client) { this.app = app; Users = users; Client = client; }
+        internal readonly Logs Logs;
+        private Fixture(WebApplication app, Users users, HttpClient client, Logs logs)
+        { this.app = app; Users = users; Client = client; Logs = logs; }
 
-        internal static async Task<Fixture> Start()
+        internal static async Task<Fixture> Start(string cancellation = "")
         {
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions
             { EnvironmentName = "Testing", ApplicationName = typeof(AuthController).Assembly.FullName });
             builder.Logging.ClearProviders();
+            var logs = new Logs();
+            builder.Logging.AddProvider(logs);
             builder.WebHost.UseUrls("http://127.0.0.1:0");
-            var users = new Users();
+            var users = new Users { Cancellation = cancellation };
             builder.Services.AddControllers().AddApplicationPart(typeof(AuthController).Assembly);
             builder.Services.AddScoped<CurrentUserContext>();
             builder.Services.AddScoped<ICurrentUserService>(p => p.GetRequiredService<CurrentUserContext>());
             builder.Services.AddSingleton<IUserSessionService>(users);
             builder.Services.AddFirebaseAuthentication(Project);
             var app = builder.Build();
-            var fixture = new Fixture(app, users, new HttpClient());
+            var fixture = new Fixture(app, users, new HttpClient(), logs);
             var configuration = new OpenIdConnectConfiguration { Issuer = Issuer };
             configuration.SigningKeys.Add(new RsaSecurityKey(fixture.rsa) { KeyId = "fixture" });
             app.Services.GetRequiredService<Microsoft.Extensions.Options.IOptionsMonitor<JwtBearerOptions>>()
                 .Get(JwtBearerDefaults.AuthenticationScheme).ConfigurationManager =
                     new StaticConfigurationManager<OpenIdConnectConfiguration>(configuration);
+            if (cancellation is "before" or "during" or "after")
+                app.Use(async (http, next) =>
+                {
+                    using var aborted = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted);
+                    http.RequestAborted = aborted.Token;
+                    users.Abort = aborted.Cancel;
+                    if (cancellation == "before") aborted.Cancel();
+                    await next(http);
+                });
             app.UseAuthentication(); app.UseAuthorization();
             app.MapControllers();
             app.MapGet("/test/me", (ICurrentUserService current) => current.UserId);
@@ -182,10 +240,16 @@ public sealed class FirebaseAuthenticationTests
         internal readonly ConcurrentDictionary<string, AuthenticatedUserDto> Rows = new();
         internal int Reads, Writes;
         internal bool Unavailable;
+        internal string Cancellation = "";
+        internal Action? Abort;
         public Task<AuthenticatedUserDto?> FindAsync(string subject, CancellationToken token = default)
         {
             Interlocked.Increment(ref Reads);
             if (Unavailable) throw new Npgsql.NpgsqlException("PRIVATE storage detail");
+            if (Cancellation == "storage") throw new OperationCanceledException("PRIVATE storage cancellation");
+            if (Cancellation == "during") Abort!();
+            token.ThrowIfCancellationRequested();
+            if (Cancellation == "after") Abort!();
             return Task.FromResult(Rows.GetValueOrDefault(subject));
         }
         public Task<AuthenticatedUserDto> SynchronizeAsync(AuthenticatedIdentity identity, CancellationToken token = default)
@@ -193,6 +257,22 @@ public sealed class FirebaseAuthenticationTests
             Interlocked.Increment(ref Writes);
             return Task.FromResult(Rows.GetOrAdd(identity.Subject, _ =>
                 new(Guid.NewGuid(), identity.Email, identity.DisplayName, identity.PhotoUrl, identity.IsEmailVerified, "user")));
+        }
+    }
+
+    private sealed class Logs : ILoggerProvider
+    {
+        internal readonly ConcurrentQueue<(string Category, EventId EventId, Exception? Exception)> Entries = new();
+        public ILogger CreateLogger(string categoryName) => new Logger(categoryName, Entries);
+        public void Dispose() { }
+
+        private sealed class Logger(string category,
+            ConcurrentQueue<(string Category, EventId EventId, Exception? Exception)> entries) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+                Func<TState, Exception?, string> formatter) => entries.Enqueue((category, eventId, exception));
         }
     }
 }

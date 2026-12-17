@@ -1,0 +1,48 @@
+{
+  "version": "test04b-finite-estimate-v1",
+  "notAuthorization": true,
+  "notMeasuredTokenCounts": true,
+  "method": "Offline UTF8/character heuristics only;paid token-count endpoint runs only after fresh approval",
+  "model": "gpt-6.2-sol",
+  "inputUsdPerMillion": 2,
+  "outputUsdPerMillion": 10,
+  "cachedInputUsdPerMillion": 0.1,
+  "pricingCheckedDate": "2026-12-15",
+  "pricingSources": [
+    "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "https://developers.openai.com/api/docs/pricing"
+  ],
+  "scenarios": [
+    {
+      "label": "low",
+      "inputTokensAssumption": 32447,
+      "outputTokensIncludingReasoningAssumption": 12772,
+      "calculatedUsd": 0.192614
+    },
+    {
+      "label": "central",
+      "inputTokensAssumption": 37361,
+      "outputTokensIncludingReasoningAssumption": 27156,
+      "calculatedUsd": 0.34628200000000003
+    },
+    {
+      "label": "high",
+      "inputTokensAssumption": 49296,
+      "outputTokensIncludingReasoningAssumption": 55930,
+      "calculatedUsd": 0.657892
+    }
+  ],
+  "maximumAdditionalUsdProposed": 5,
+  "durationHoursProposed": 4,
+  "maximumCountedInputTokens": 4096,
+  "maximumOutputTokens": 4096,
+  "inputReservationMultiplier": 2.5,
+  "conservativePerOperationReservationUsd": 0.06144,
+  "conservative80OperationReservationUsd": 4.9152,
+  "unknownBilling": "retain reservation;stop future dispatch;no automatic retry",
+  "countOperations": 80,
+  "verifierOperations": 80,
+  "newTranslationOperations": 0,
+  "mappingOperations": 0,
+  "databaseConnections": 0
+}
