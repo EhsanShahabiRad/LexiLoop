@@ -1,0 +1,242 @@
+{
+  "order": 244,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V05-incomplete-form",
+  "query": "kniff",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000244",
+    "snapshotId": "V05-incomplete",
+    "storage": "lexiloop_benchmark_1c9b964879ba4a438313cfcb5e79a81d",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": [
+        {
+          "lemma": "kneifen",
+          "variant": "simple",
+          "partOfSpeech": "verb",
+          "senses": [
+            {
+              "sourceDefinition": "Haut zwischen den Fingern dr\u00FCcken",
+              "translations": [
+                {
+                  "text": "pinch",
+                  "definition": null
+                }
+              ]
+            },
+            {
+              "sourceDefinition": "unangenehm eng sitzen",
+              "translations": [
+                {
+                  "text": "pinch",
+                  "definition": "Fit so tightly that clothing causes discomfort."
+                }
+              ]
+            }
+          ],
+          "forms": [
+            {
+              "text": "kneifen",
+              "type": "infinitive",
+              "mood": null,
+              "tense": null,
+              "person": null,
+              "number": null
+            },
+            {
+              "text": "kniff",
+              "type": "finite",
+              "mood": "indicative",
+              "tense": "preterite",
+              "person": "first",
+              "number": "singular"
+            },
+            {
+              "text": "kniff",
+              "type": "finite",
+              "mood": "indicative",
+              "tense": "preterite",
+              "person": "third",
+              "number": "singular"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 9936.9677,
+      "firstUsableMs": 9936.9683,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "kneifen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Haut oder weiches Gewebe mit den Fingern fest zusammendr\u00FCcken.",
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "To squeeze someone\u0027s skin between two fingers, often causing a brief pain."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Als Kleidungsst\u00FCck zu eng sitzen und dadurch unangenehm dr\u00FCcken.",
+                "translations": [
+                  {
+                    "text": "dig in",
+                    "definition": "To press uncomfortably into the skin because of a tight fit."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Einen stechenden oder krampfartigen Schmerz verursachen, besonders im Bauch.",
+                "translations": [
+                  {
+                    "text": "cause a sharp pain",
+                    "definition": "To produce a sudden, localized pain, especially in the abdomen."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Sich umgangssprachlich aus Angst oder Unsicherheit vor etwas dr\u00FCcken.",
+                "translations": [
+                  {
+                    "text": "chicken out",
+                    "definition": "To decide not to do something because one is afraid."
+                  },
+                  {
+                    "text": "bottle out",
+                    "definition": "In informal British English, to lose one\u0027s nerve and abandon a planned action."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "kniff",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "kniff",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 3,
+        "required": 5,
+        "covered": 4,
+        "missing": 1,
+        "unscored": 7,
+        "precision": 0.5714285714285714285714285714,
+        "coverage": 0.8,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 3,
+            "required": 3,
+            "covered": 2,
+            "missing": 1,
+            "precision": 0.4,
+            "coverage": 0.6666666666666666666666666667
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "76717795-c269-4316-8646-d6d2b3aa4a7b",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 237.0527,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 508,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "9e96f090-e088-456f-8171-c279600c889e",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9698.7356,
+      "inputTokens": 508,
+      "outputTokens": 698,
+      "reasoningTokens": 225,
+      "reservedUsd": 0.04350,
+      "actualUsd": 0.007996,
+      "countedInputTokens": 508,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "76717795-c269-4316-8646-d6d2b3aa4a7b"
+    }
+  ],
+  "failure": null
+}

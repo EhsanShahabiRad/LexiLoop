@@ -1,0 +1,37 @@
+{
+  "purpose": "Diagnostic before/after preflight; not the second full scientific run or independent gold",
+  "authorizesPaidRun": false,
+  "proposedTotalMaximumUsd": 1,
+  "proposedRunMaximumsUsd": {
+    "canary": 0.4,
+    "comparison": 0.6
+  },
+  "proposedValidityAfterApprovalMinutes": 60,
+  "target": {
+    "port": 55480,
+    "dataDirectory": "C:\\Users\\ehsan\\AppData\\Local\\Temp\\lexiloop-benchmark-phase3-20261212\\cluster"
+  },
+  "canary": {
+    "trials": 2,
+    "applicationRequests": 6,
+    "runComparisonOnlyAfterCanaryPasses": true
+  },
+  "comparison": {
+    "trials": 24,
+    "applicationRequests": 24
+  },
+  "gates": [
+    "No context_limit or unknown billing",
+    "Correct expected German owner and canonical persistence/reread",
+    "Cached canary repetition reuses canonical data; record actual provider calls",
+    "Compare selected-concept coverage, request latency, input/output tokens and cost per usable result against the same first-run cold cases",
+    "Keep every miss, held result and failure; never adjust the reference from outputs"
+  ],
+  "limitations": [
+    "Thirty application requests do not mean thirty provider calls",
+    "One canary repetition and two comparison repetitions are diagnostic, not statistical evidence",
+    "More complete successful verification can cost more than an early failed request",
+    "No renewed full-run approval"
+  ],
+  "totalApplicationRequests": 30
+}

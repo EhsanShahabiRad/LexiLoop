@@ -235,7 +235,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
         {
             if (attempt.State == DictionaryQueryAttemptState.Prepared) attempt.CancelBeforeDispatch(clock.UtcNow);
             else if (attempt.State == DictionaryQueryAttemptState.Dispatching)
-            { attempt.MarkUnknown("unknown_billing"); queryAllocation?.Stop(); reason = "unknown_billing"; }
+            { attempt.MarkUnknown("unknown_billing"); SuspendForUnknownCost(); reason = "unknown_billing"; }
         }
         var jobs = await db.DictionaryQueryJobs.Where(item => item.OperationId == root.Id
             && (item.State == DictionaryQueryJobState.Pending || item.State == DictionaryQueryJobState.WaitingExternal
@@ -251,7 +251,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
                         .SetProperty(item => item.CompletedAtUtc, clock.UtcNow).SetProperty(item => item.UpdatedAtUtc, clock.UtcNow)
                         .SetProperty(item => item.LastFailureCode, reason), token);
         }
-        root.Close(clock.UtcNow, reason, reason == "unknown_billing");
+        root.Close(clock.UtcNow, reason, reason == "unknown_billing" && !AllowsUnsettledHistory);
     }
 
     public async Task FinishQueryJobAsync(DictionaryAiStageWork work, string? failure, CancellationToken cancellationToken)
@@ -272,7 +272,7 @@ public sealed partial class EfDictionaryAiRuntimeStore
             {
                 if (attempt.State == DictionaryQueryAttemptState.Prepared) attempt.CancelBeforeDispatch(clock.UtcNow);
                 else if (attempt.State == DictionaryQueryAttemptState.Dispatching)
-                { attempt.MarkUnknown("unknown_billing"); queryAllocation?.Stop(); failure = "unknown_billing"; }
+                { attempt.MarkUnknown("unknown_billing"); SuspendForUnknownCost(); failure = "unknown_billing"; }
             }
             if (job.State == DictionaryQueryJobState.InProgress)
             {

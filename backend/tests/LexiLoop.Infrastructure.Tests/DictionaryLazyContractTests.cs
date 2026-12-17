@@ -133,7 +133,7 @@ public sealed class DictionaryLazyContractTests
     }
 
     [Fact]
-    public void ExplicitLemmaPronunciationAlsoHasASixtySecondJobDeadline()
+    public void ExplicitLemmaPronunciationHasTheCurrentBoundedJobDeadline()
     {
         var now=DateTime.UtcNow;
         var job=new LexiLoop.Domain.Models.Dictionary.DictionaryQueryJob(Guid.NewGuid(),
@@ -141,7 +141,7 @@ public sealed class DictionaryLazyContractTests
             LexiLoop.Domain.Models.Dictionary.DictionaryAiStage.Pronunciation,DictionaryAiPronunciationContract.SchemaVersion,
             null,null,Guid.NewGuid(),now);
         job.Acquire(Guid.NewGuid(),"{}",now,now.AddSeconds(4800),now.AddSeconds(2400));
-        Assert.Equal(now.AddSeconds(60),job.DeadlineAtUtc);
+        Assert.Equal(now.AddSeconds(180),job.DeadlineAtUtc);
     }
 
     [Fact]

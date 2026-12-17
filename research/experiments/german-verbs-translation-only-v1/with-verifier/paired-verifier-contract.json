@@ -1,0 +1,68 @@
+{
+  "version": "lexiloop-test04b-paired-contract-v1",
+  "status": "prepared_before_test04a_paid_output",
+  "executeDuringTest04A": false,
+  "sourceProfile": "Test03 final Hybrid verification profile",
+  "profile": {
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium",
+    "inputUsdPerMillion": 2,
+    "outputUsdPerMillion": 10,
+    "timeoutSeconds": 75,
+    "maxOutputTokens": 4096,
+    "responseModel": null,
+    "sendPromptCacheOptions": false,
+    "cachedInputUsdPerMillion": 0.1,
+    "cacheWrite30mUsdPerMillion": 2.5
+  },
+  "prompt": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+  "input": {
+    "canonicalInfinitive": "the exact original Test04A predetermined infinitive",
+    "candidates": "all original candidateId and originalText pairs in original index order;no normalized replacement"
+  },
+  "stableCandidateRule": "T04A-NNN:CMMMM;position in the original returned array;duplicates keep distinct IDs",
+  "eligibleObservation": "Structurally valid nonempty Test04A array only. Failed,invalid,unavailable or unstarted outputs remain in the original80-slot denominator and receive no replacement or regenerated content.",
+  "responseSchema": {
+    "type": "object",
+    "properties": {
+      "decisions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "candidateId": {
+              "type": "string"
+            },
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "review",
+                "reject"
+              ]
+            }
+          },
+          "required": [
+            "candidateId",
+            "verdict"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "decisions"
+    ],
+    "additionalProperties": false
+  },
+  "decisionValidation": "Exact equality of the candidate-ID set;one and only one decision per supplied candidate;no unknown IDs,translation text or added content",
+  "filtering": {
+    "pass": "retain exact original candidate",
+    "review": "quarantine;do not publish in the pass-only view",
+    "reject": "exclude from pass-only view;retain original evidence"
+  },
+  "referenceAnswersForbidden": true,
+  "independentJudgmentsForbidden": true,
+  "pairedMethod": "Same Test04A candidate instances;freeze independent A judgments before B. Compare original vs pass-only availability,correctness,uncertainty and concept coverage per original observation;report retained/review/rejected counts and unchanged original denominators. Report B actual verifier costs/latency separately and A+B estimated total from individual observations. No unpaired regenerated producer sample.",
+  "financialAuthorization": "A future separately authorized task;this contract provides no spending permission."
+}

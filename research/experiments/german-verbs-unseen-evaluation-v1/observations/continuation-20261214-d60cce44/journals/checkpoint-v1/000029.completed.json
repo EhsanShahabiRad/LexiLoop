@@ -1,0 +1,196 @@
+{
+  "order": 29,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V03-empty-form",
+  "query": "pfl\u00FCckte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000029",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_eab469bb8be44e0a963a9e28d5a8ed4b",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 8636.0574,
+      "firstUsableMs": 8636.0583,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "pfl\u00FCcken",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Fr\u00FCchte, Bl\u00FCten oder andere Pflanzenteile mit der Hand von der Pflanze l\u00F6sen.",
+                "translations": [
+                  {
+                    "text": "pick",
+                    "definition": "To remove fruit, flowers, or other plant parts from a plant by hand."
+                  },
+                  {
+                    "text": "pluck",
+                    "definition": "To pull a flower, leaf, or piece of fruit off a plant with a quick movement."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Einen fliegenden Ball mit einer schnellen Handbewegung aus der Luft fangen.",
+                "translations": [
+                  {
+                    "text": "pluck out of the air",
+                    "definition": "To catch a moving ball cleanly with a quick movement of the hands."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "pfl\u00FCcken",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "pfl\u00FCckte",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "pfl\u00FCckte",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              },
+              {
+                "text": "pfl\u00FCckte",
+                "type": "finite",
+                "mood": "subjunctive II",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "pfl\u00FCckte",
+                "type": "finite",
+                "mood": "subjunctive II",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 8,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "88f939cd-b0cd-463b-aa7a-9fc63aab0f9c",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 239.227,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 511,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "fb9777cc-c988-45a8-be20-756fbdb79884",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8395.5734,
+      "inputTokens": 511,
+      "outputTokens": 637,
+      "reasoningTokens": 115,
+      "reservedUsd": 0.043515,
+      "actualUsd": 0.007392,
+      "countedInputTokens": 511,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "88f939cd-b0cd-463b-aa7a-9fc63aab0f9c"
+    }
+  ],
+  "failure": null
+}

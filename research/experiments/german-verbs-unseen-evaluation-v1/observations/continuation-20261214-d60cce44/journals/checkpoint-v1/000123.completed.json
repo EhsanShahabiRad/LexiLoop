@@ -1,0 +1,303 @@
+{
+  "order": 123,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V13-empty-lemma",
+  "query": "entziehen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000123",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_501c42c401644e8c8a63e6c3a1ff5b20",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 58830.1214,
+      "firstUsableMs": 58390.1431,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "entziehen",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "deprive someone of something",
+                    "definition": "To take away something that a person has, uses, or depends on."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "revoke",
+                    "definition": "To officially cancel a right, permission, or licence that was previously granted."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "withdraw",
+                    "definition": "To stop giving someone the support, backing, or trust previously extended to them."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "remove",
+                    "definition": "To take a substance or heat out of a material, body, or environment."
+                  },
+                  {
+                    "text": "draw out",
+                    "definition": "To cause moisture, heat, or another constituent to leave the material containing it."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "remove someone or something from someone\u0027s reach",
+                    "definition": "To make someone or something no longer accessible to or controllable by another party."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "shirk",
+                    "definition": "To avoid carrying out a duty or taking responsibility that is yours."
+                  },
+                  {
+                    "text": "evade an obligation",
+                    "definition": "To find a way not to do something you are required to do."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 6,
+        "required": 5,
+        "covered": 4,
+        "missing": 1,
+        "unscored": 8,
+        "precision": 0.4,
+        "coverage": 0.8,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 6,
+            "required": 3,
+            "covered": 2,
+            "missing": 1,
+            "precision": 0.25,
+            "coverage": 0.6666666666666666666666666667
+          }
+        }
+      },
+      "failure": "pending_review"
+    }
+  ],
+  "calls": [
+    {
+      "id": "37a393d3-fa91-4cb3-878c-ee3a8b687549",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 311.188,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "6d1240e2-eca1-4059-bfd1-8acb132ef085",
+      "countCallId": null
+    },
+    {
+      "id": "fbb7f195-37cc-4e04-a6b6-c19ef8f2877c",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1412.743,
+      "inputTokens": 998,
+      "outputTokens": 99,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229750,
+      "actualUsd": 0.00014930,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "6d1240e2-eca1-4059-bfd1-8acb132ef085",
+      "countCallId": "37a393d3-fa91-4cb3-878c-ee3a8b687549"
+    },
+    {
+      "id": "28760914-19b1-4819-8188-2bb97ecdb31f",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 410.804,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1464,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "6d1240e2-eca1-4059-bfd1-8acb132ef085",
+      "countCallId": null
+    },
+    {
+      "id": "ba5e7387-7ac6-4e43-9541-bde71dca2084",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2099.023,
+      "inputTokens": 1464,
+      "outputTokens": 124,
+      "reasoningTokens": 18,
+      "reservedUsd": 0.04828000,
+      "actualUsd": 0.00416800,
+      "countedInputTokens": 1464,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "6d1240e2-eca1-4059-bfd1-8acb132ef085",
+      "countCallId": "28760914-19b1-4819-8188-2bb97ecdb31f"
+    },
+    {
+      "id": "f615ab4e-52ce-4773-9aed-77e49bd53f65",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 367.483,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2799,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "9f347e28-2703-4505-b87b-7bbb5180afee",
+      "countCallId": null
+    },
+    {
+      "id": "d512b1a5-093d-4889-b397-07b1aa0828bc",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 24488.842,
+      "inputTokens": 2799,
+      "outputTokens": 1959,
+      "reasoningTokens": 262,
+      "reservedUsd": 0.05495500,
+      "actualUsd": 0.02518800,
+      "countedInputTokens": 2799,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "9f347e28-2703-4505-b87b-7bbb5180afee",
+      "countCallId": "f615ab4e-52ce-4773-9aed-77e49bd53f65"
+    },
+    {
+      "id": "73136c5d-7bf0-4f3e-afe4-86da0fa4bb0b",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 431.895,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 3441,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "9f347e28-2703-4505-b87b-7bbb5180afee",
+      "countCallId": null
+    },
+    {
+      "id": "a6357610-0695-4da0-8572-4e1ce8c1f559",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 24401.699,
+      "inputTokens": 3441,
+      "outputTokens": 1621,
+      "reasoningTokens": 903,
+      "reservedUsd": 0.05816500,
+      "actualUsd": 0.02309200,
+      "countedInputTokens": 3441,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "9f347e28-2703-4505-b87b-7bbb5180afee",
+      "countCallId": "73136c5d-7bf0-4f3e-afe4-86da0fa4bb0b"
+    }
+  ],
+  "failure": null
+}

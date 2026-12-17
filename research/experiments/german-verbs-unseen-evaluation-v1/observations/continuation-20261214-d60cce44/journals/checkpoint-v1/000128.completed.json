@@ -1,0 +1,191 @@
+{
+  "order": 128,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V14-empty-lemma",
+  "query": "verschweigen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000128",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_cc68ef0e1b254ceb96c2f0b5b32b35de",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 7640.031,
+      "firstUsableMs": 7640.0316,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "verschweigen",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Eine Information absichtlich nicht mitteilen oder nicht erw\u00E4hnen.",
+                "translations": [
+                  {
+                    "text": "withhold",
+                    "definition": "To deliberately not give someone information they might expect or need."
+                  },
+                  {
+                    "text": "conceal",
+                    "definition": "To keep a fact from becoming known by not revealing it."
+                  },
+                  {
+                    "text": "deliberately leave out",
+                    "definition": "To intentionally omit a fact or detail from an account or explanation."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "verschweigen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "verschweigen",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 8,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "8ffe57b4-8cb4-44a2-af10-1463388a3c20",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 249.0321,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "b535ca7b-0357-4061-8993-a2629b5e5cd4",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7389.7565,
+      "inputTokens": 509,
+      "outputTokens": 554,
+      "reasoningTokens": 88,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.006558,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "8ffe57b4-8cb4-44a2-af10-1463388a3c20"
+    }
+  ],
+  "failure": null
+}

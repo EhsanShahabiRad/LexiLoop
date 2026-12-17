@@ -1,0 +1,175 @@
+{
+  "order": 131,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V14-empty-form",
+  "query": "verschwieg",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000131",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_1d3d624e096f4dc3ab2ab6d52c83855f",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 6131.8989,
+      "firstUsableMs": 6131.8994,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "verschweigen",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Etwas bewusst nicht erw\u00E4hnen oder jemandem eine Information vorenthalten.",
+                "translations": [
+                  {
+                    "text": "keep quiet about",
+                    "definition": "To deliberately not talk about something one knows."
+                  },
+                  {
+                    "text": "withhold",
+                    "definition": "To deliberately not give someone information they might expect to receive."
+                  },
+                  {
+                    "text": "conceal",
+                    "definition": "To keep a fact from becoming known by not mentioning it."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "verschweigen",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "verschwieg",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "verschwieg",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 6,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "9387c40e-7ddf-488b-beef-0a8b5bcc5f93",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 275.9904,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "b617e795-5ec9-45b4-87b7-262bd2056681",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 5853.2193,
+      "inputTokens": 509,
+      "outputTokens": 424,
+      "reasoningTokens": 65,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.005258,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "9387c40e-7ddf-488b-beef-0a8b5bcc5f93"
+    }
+  ],
+  "failure": null
+}

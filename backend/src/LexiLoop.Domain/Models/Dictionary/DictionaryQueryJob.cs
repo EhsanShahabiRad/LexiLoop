@@ -4,6 +4,7 @@ namespace LexiLoop.Domain.Models.Dictionary;
 
 public sealed class DictionaryQueryJob : BaseEntity
 {
+    public const int FocusedVerbExecutionSeconds = 180;
     private DictionaryQueryJob() { }
 
     public DictionaryQueryJob(Guid operationId, DictionaryQueryJobPurpose purpose, DictionaryAiStage stage,
@@ -59,11 +60,14 @@ public sealed class DictionaryQueryJob : BaseEntity
         if (State is not (DictionaryQueryJobState.Pending or DictionaryQueryJobState.WaitingExternal)
             || nowUtc < NotBeforeUtc || nowUtc >= rootExpiryUtc)
             throw new InvalidOperationException("A schedulable live job is required.");
+        var focusedSeconds = SchemaVersion is "lexiloop-ai-verb-resolution-v1" or "lexiloop-ai-verb-core-v3"
+            or "lexiloop-ai-sense-details-v3" or "lexiloop-ai-verb-grammar-section-v1" or "lexiloop-ai-pronunciation-v1"
+            ? FocusedVerbExecutionSeconds : 60;
         var maximum = Purpose == DictionaryQueryJobPurpose.Optional
             ? optionalDeadlineUtc ?? throw new ArgumentException("The root optional deadline is required.")
-            : nowUtc.AddSeconds(Purpose == DictionaryQueryJobPurpose.Assessment ? 180 : 60);
+            : nowUtc.AddSeconds(Purpose == DictionaryQueryJobPurpose.Assessment ? 180 : focusedSeconds);
         if ((RequestKey != "owner" || Purpose == DictionaryQueryJobPurpose.Optional && SchemaVersion == "lexiloop-ai-pronunciation-v1")
-            && maximum > nowUtc.AddSeconds(60)) maximum = nowUtc.AddSeconds(60);
+            && maximum > nowUtc.AddSeconds(focusedSeconds)) maximum = nowUtc.AddSeconds(focusedSeconds);
         DomainGuard.RequireUtc(maximum, nameof(optionalDeadlineUtc));
         var deadline = maximum < rootExpiryUtc ? maximum : rootExpiryUtc;
         if (DeadlineAtUtc.HasValue) deadline = DeadlineAtUtc.Value;
@@ -87,6 +91,13 @@ public sealed class DictionaryQueryJob : BaseEntity
     {
         if (State != DictionaryQueryJobState.InProgress || SchemaVersion is not ("lexiloop-ai-verb-core-v2" or "lexiloop-ai-sense-details-v2" or "lexiloop-ai-verb-core-v3" or "lexiloop-ai-sense-details-v3"))
             throw new InvalidOperationException("Definition evidence requires a current versioned job.");
+        ContextJson = DictionaryQueryValue.JsonObject(contextJson, 262144);
+    }
+
+    public void RecordTokenBillingEvidence(string contextJson)
+    {
+        if (State != DictionaryQueryJobState.InProgress || WorkItemId is null || ContextJson is null)
+            throw new InvalidOperationException("Billing evidence requires an owned in-progress job.");
         ContextJson = DictionaryQueryValue.JsonObject(contextJson, 262144);
     }
 

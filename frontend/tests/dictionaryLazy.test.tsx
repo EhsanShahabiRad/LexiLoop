@@ -93,7 +93,7 @@ it("loads meaning details only through explicit summary selection",async()=>{
   fireEvent.click(screen.getByRole("button",{name:"Search"}));await screen.findByText("Dictionary lookup completed");
   const card=screen.getByRole("region",{name:"Verb"});
   expect(fetch).not.toHaveBeenCalled();
-  fireEvent.click(within(card).getByRole("button"));
+  fireEvent.click(within(card).getByRole("button", { name: /^Open details for / }));
   await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(1));
   expect(within(card).getAllByRole("button")).toHaveLength(1);
 });

@@ -267,7 +267,8 @@ public sealed class OpenAiDictionaryRunBudgetTests
                 var captured = new CapturedRequest(request.RequestUri!.AbsoluteUri,
                     await request.Content!.ReadAsStringAsync(token), request.Headers.Authorization?.Scheme);
                 Calls.Add(captured);
-                return Respond is null ? DefaultReply(captured) : await Respond(captured, token);
+                var reply = Respond is null ? DefaultReply(captured) : await Respond(captured, token);
+                return await MatchRequestedModelAsync(reply, captured, token);
             })), () => "synthetic-test-credential");
             Provider = new(transport, new(clock), [new TestAuthorizer(clock)],
                 enabled: true, timeProvider: clock, runBudget: budget);

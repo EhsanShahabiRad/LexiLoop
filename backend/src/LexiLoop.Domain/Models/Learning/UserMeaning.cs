@@ -52,6 +52,8 @@ public class UserMeaning : AggregateRoot
 
     public int ReviewCount { get; private set; }
 
+    public int LeitnerBox { get; private set; } = 1;
+
     public int CorrectCount { get; private set; }
 
     public int IncorrectCount { get; private set; }
@@ -91,6 +93,26 @@ public class UserMeaning : AggregateRoot
         }
 
         Touch();
+    }
+
+    public void RecordLeitnerReview(bool wasCorrect, DateTime reviewedAtUtc)
+    {
+        DomainGuard.RequireUtc(reviewedAtUtc, nameof(reviewedAtUtc));
+        if (NextReviewAtUtc > reviewedAtUtc || LastReviewedAtUtc > reviewedAtUtc)
+            throw new InvalidOperationException("The meaning is not due for review.");
+
+        var nextBox = wasCorrect ? Math.Min(LeitnerBox + 1, 5) : 1;
+        var intervalDays = nextBox switch { 1 => 1, 2 => 3, 3 => 7, 4 => 14, _ => 30 };
+        var nextReview = reviewedAtUtc.AddDays(intervalDays);
+        RecordReview(wasCorrect, reviewedAtUtc, nextReview);
+        LeitnerBox = nextBox;
+        LearningStatus = nextBox switch
+        {
+            <= 2 => LearningStatus.Learning,
+            <= 4 => LearningStatus.Learned,
+            _ => LearningStatus.Mastered
+        };
+        UpdatedAtUtc = reviewedAtUtc;
     }
 
     private void Touch()

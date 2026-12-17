@@ -1,0 +1,226 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Result availability and clean execution. Available execution denominator only;unstarted165 and unavailable-prefix14 excluded. DB-only N123;Direct N41;Hybrid N41. Pending usable results remain available but non-clean.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Result availability and clean execution",
+    "subtitle": [
+      "Available execution denominator only;unstarted165 and unavailable-prefix14 excluded.",
+      "DB-only N123;Direct N41;Hybrid N41. Pending usable results remain available but non-clean."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "DB only / available",
+          "series": "Usable",
+          "value": 36.58536585365854,
+          "note": "45/123"
+        },
+        {
+          "label": "DB only / clean",
+          "series": "Clean",
+          "value": 100,
+          "note": "123/123"
+        },
+        {
+          "label": "Direct LLM / available",
+          "series": "Usable",
+          "value": 97.5609756097561,
+          "note": "40/41"
+        },
+        {
+          "label": "Direct LLM / clean",
+          "series": "Clean",
+          "value": 97.5609756097561,
+          "note": "40/41"
+        },
+        {
+          "label": "Hybrid / available",
+          "series": "Usable",
+          "value": 97.5609756097561,
+          "note": "40/41"
+        },
+        {
+          "label": "Hybrid / clean",
+          "series": "Clean",
+          "value": 87.8048780487805,
+          "note": "36/41"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        110
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Percent of executed requests",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial",
+      "labelFontSize": 12
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label",
+            "band": 0.5
+          },
+          "y": {
+            "scale": "y",
+            "field": "value",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "order": 158,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V17-empty-lemma",
+  "query": "vergewissern",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000158",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_2043291debaa481190f26c57c0557f83",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 9015.5011,
+      "firstUsableMs": 9015.5016,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "sich vergewissern",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Durch Nachpr\u00FCfen oder Nachfragen sicherstellen, dass etwas zutrifft.",
+                "translations": [
+                  {
+                    "text": "make sure",
+                    "definition": "To check that something is true or that a condition has been met."
+                  },
+                  {
+                    "text": "verify",
+                    "definition": "To confirm that something is true by checking the relevant information or evidence."
+                  },
+                  {
+                    "text": "satisfy oneself",
+                    "definition": "To check something until one is personally convinced that it is true."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "vergewissern",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "vergewissern",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 0,
+        "incorrect": 5,
+        "required": 3,
+        "covered": 0,
+        "missing": 3,
+        "unscored": 8,
+        "precision": 0,
+        "coverage": 0,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "pos": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 3,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "9cb28809-2b30-4300-8644-5837e1d7fa98",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 675.0913,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "dd8ad5bf-b008-4c9d-83c5-86fda14a7741",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8339.2914,
+      "inputTokens": 510,
+      "outputTokens": 654,
+      "reasoningTokens": 175,
+      "reservedUsd": 0.04351,
+      "actualUsd": 0.00756,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "9cb28809-2b30-4300-8644-5837e1d7fa98"
+    }
+  ],
+  "failure": null
+}

@@ -21,7 +21,7 @@ public sealed class DictionaryCorrectionModelTests
         Assert.Equal(3, revision.GetIndexes().Count());
         Assert.Equal(9, proposal.GetCheckConstraints().Count());
         Assert.Equal(10, revision.GetCheckConstraints().Count());
-        Assert.Equal(84, model.GetEntityTypes().Sum(entity => entity.GetCheckConstraints().Count()));
+        Assert.Equal(85, model.GetEntityTypes().Sum(entity => entity.GetCheckConstraints().Count()));
         Assert.All(proposal.GetForeignKeys(), key => Assert.Equal(DeleteBehavior.Restrict, key.DeleteBehavior));
         Assert.Contains(revision.GetForeignKeys(), key =>
             key.Properties.Single().Name == nameof(DictionaryCorrectionProposalRevision.ProposalId)

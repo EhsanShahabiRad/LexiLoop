@@ -190,6 +190,7 @@ export type PronunciationDto = {
 export type SaveUserMeaningRequest = {
   languagePairId: string;
   senseTranslationId: string;
+  collectionId?: string;
 };
 
 export type LearningStatusValue = string | number;
@@ -286,3 +287,15 @@ export type DictionaryCorePage = {
   operationId: string; membershipRevision: number; nextPageNumber: number;
   hasMore: boolean; coverageStatus: string; reasonCode: string | null;
 };
+
+export type LeitnerCardDto = {
+  userMeaningId: string; senseTranslationId: string; wordText: string; translationText: string;
+  referenceDefinition: string | null; partOfSpeechName: string | null; leitnerBox: number;
+  reviewCount: number; nextReviewAtUtc: string | null;
+};
+export type LeitnerDeckDto = {
+  totalCount: number; dueCount: number; reviewedCount: number; correctCount: number; incorrectCount: number;
+  boxes: { box: number; count: number }[]; cards: LeitnerCardDto[];
+};
+export type SubmitLeitnerReviewRequest = { languagePairId: string; expectedReviewCount: number; wasCorrect: boolean };
+export type LeitnerReviewResultDto = { leitnerBox: number; reviewCount: number; nextReviewAtUtc: string };

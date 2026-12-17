@@ -710,7 +710,7 @@ public sealed class DictionaryIdentityFlowHttpTests
             var payload = JsonSerializer.Serialize(result, result.GetType(), Json);
             return Reply(JsonSerializer.Serialize(new
             {
-                model = OpenAiDictionaryPolicy.Model, status = "completed", error = (object?)null,
+                model = body.RootElement.GetProperty("model").GetString(), status = "completed", error = (object?)null,
                 incomplete_details = (object?)null,
                 output = new[] { new { type = "message", role = "assistant", status = "completed",
                     content = new[] { new { type = "output_text", text = payload } } } },

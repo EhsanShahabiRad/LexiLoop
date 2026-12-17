@@ -1,0 +1,268 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Handling of partial and context-dependent candidates. Paired80observations;798original candidates;20previously evaluated verbs;source-based agent judgments,not expert gold. Fixed original denominators:partial40;context-dependent99. Verdicts are not independent ground truth.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Handling of partial and context-dependent candidates",
+    "subtitle": [
+      "Paired80observations;798original candidates;20previously evaluated verbs;source-based agent judgments,not expert gold.",
+      "Fixed original denominators:partial40;context-dependent99. Verdicts are not independent ground truth."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "Partial",
+          "series": "pass",
+          "value": 5,
+          "note": "2/40",
+          "missing": false
+        },
+        {
+          "label": "Partial",
+          "series": "review",
+          "value": 90,
+          "note": "36/40",
+          "missing": false
+        },
+        {
+          "label": "Partial",
+          "series": "reject",
+          "value": 5,
+          "note": "2/40",
+          "missing": false
+        },
+        {
+          "label": "Partial",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0/40",
+          "missing": false
+        },
+        {
+          "label": "Context dependent",
+          "series": "pass",
+          "value": 1.0101010101010102,
+          "note": "1/99",
+          "missing": false
+        },
+        {
+          "label": "Context dependent",
+          "series": "review",
+          "value": 91.91919191919192,
+          "note": "91/99",
+          "missing": false
+        },
+        {
+          "label": "Context dependent",
+          "series": "reject",
+          "value": 7.070707070707071,
+          "note": "7/99",
+          "missing": false
+        },
+        {
+          "label": "Context dependent",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0/99",
+          "missing": false
+        }
+      ]
+    },
+    {
+      "name": "finiteValues",
+      "source": "values",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "!datum.missing"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        110
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    },
+    {
+      "name": "group",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        0,
+        {
+          "signal": "bandwidth('x')"
+        }
+      ],
+      "padding": 0.12
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 11,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Percent within original class",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial",
+      "labelFontSize": 12
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "finiteValues"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "signal": "scale('x',datum.label)+scale('group',datum.series)"
+          },
+          "width": {
+            "scale": "group",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "signal": "scale('x',datum.label)+scale('group',datum.series)+bandwidth('group')/2"
+          },
+          "y": {
+            "scale": "y",
+            "field": "value",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

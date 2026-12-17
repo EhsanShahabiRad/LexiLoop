@@ -1,0 +1,41 @@
+{
+  "version": "test04a-translation-only-rubric-v1",
+  "classifications": [
+    "correct",
+    "partially_correct",
+    "incorrect",
+    "unsupported",
+    "ambiguous_context_dependent",
+    "not_assessable"
+  ],
+  "classificationRules": {
+    "correct": "Supported in the expressed sense and construction; a defensible concise paraphrase preserves essential semantics.",
+    "partially_correct": "A valid core with an evidenced missing restriction,semantic over/underextension,translation/sense misalignment or grammar incompleteness.",
+    "incorrect": "Positive lexical/grammatical evidence contradicts the asserted meaning,form or association;absence from a dictionary is insufficient.",
+    "unsupported": "Available consulted evidence does not establish this claim;not a demonstrated falsehood.",
+    "ambiguous_context_dependent": "A valid reading depends on missing context,negation,complement,register or construction.",
+    "not_assessable": "Content absent,unrecoverable,or source evidence genuinely unavailable."
+  },
+  "notHumanExpertGold": true,
+  "reference": "../../german-verbs-unseen-evaluation-v1/reference-dataset.json",
+  "commonConcepts": 53,
+  "selectedSecondaryConcepts": 28,
+  "unit": "Exact [canonicalInfinitive,originalText] binding;occurrence and distinct-binding analyses;original index identities retained independently",
+  "noInventedSenseAssociation": true,
+  "coverage": "Lower-bound established concept links only when the isolated candidate unambiguously supports the concept. Record possible/context-dependent concepts separately without credit. Missing producer context cannot be supplied from a historical definition.",
+  "correctness": {
+    "strict": "correct/(correct+partially_correct+incorrect)",
+    "partialInclusive": "(correct+partially_correct)/(correct+partially_correct+incorrect)",
+    "incorrectRate": "incorrect/all string candidate occurrences",
+    "unsupportedRate": "unsupported/all string candidate occurrences",
+    "ambiguousRate": "ambiguous_context_dependent/all string candidate occurrences",
+    "conservativeAllClassCorrectness": "correct/all candidate occurrences;report all exclusions and malformed/non-string candidates"
+  },
+  "duplicates": "Exact original-text repeats per observation;also report normalized-text repeats,without removing either from evidence or occurrence metrics",
+  "assessmentInput": "Masked distinct infinitive/translation bindings;no architecture labels or online verifier verdicts;reviewer has prior reference knowledge,so masking is partial",
+  "assessmentAuthority": "Independent dictionary sources and agent-assisted interpretation,not human-expert validation;historical full binding judgments are not automatically transferred to isolated strings",
+  "manualReview": "All partial,incorrect,unsupported,context-dependent and disputed concept links",
+  "judgmentFreeze": "Freeze complete independent judgments before any future Test04B execution;never send them to the verifier",
+  "networkInMetricScripts": false,
+  "additionalPaidAssessmentApiUsd": 0
+}

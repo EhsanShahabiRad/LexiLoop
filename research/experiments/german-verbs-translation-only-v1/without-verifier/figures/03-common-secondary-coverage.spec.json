@@ -1,0 +1,226 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Raw and pipeline-usable lower-bound semantic coverage. Test04A recordedN=80 of80;no verifier;previously evaluated20verbs. Frozen53common/28secondary concepts;all recorded observations in both scope denominators;possible links receive no credit.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Raw and pipeline-usable lower-bound semantic coverage",
+    "subtitle": [
+      "Test04A recordedN=80 of80;no verifier;previously evaluated20verbs.",
+      "Frozen53common/28secondary concepts;all recorded observations in both scope denominators;possible links receive no credit."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "Common",
+          "series": "Raw",
+          "value": 75.94339622641509,
+          "note": "161/212"
+        },
+        {
+          "label": "Selected secondary",
+          "series": "Raw",
+          "value": 16.071428571428573,
+          "note": "18/112"
+        },
+        {
+          "label": "Common",
+          "series": "Usable lists",
+          "value": 75.94339622641509,
+          "note": "161/212"
+        },
+        {
+          "label": "Selected secondary",
+          "series": "Usable lists",
+          "value": 16.071428571428573,
+          "note": "18/112"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        110
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    },
+    {
+      "name": "group",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        0,
+        {
+          "signal": "bandwidth('x')"
+        }
+      ],
+      "padding": 0.12
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 11,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Unambiguously supported expected concept occurrences(%)",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial",
+      "labelFontSize": 12
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "signal": "scale('x',datum.label)+scale('group',datum.series)"
+          },
+          "width": {
+            "scale": "group",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "signal": "scale('x',datum.label)+scale('group',datum.series)+bandwidth('group')/2"
+          },
+          "y": {
+            "scale": "y",
+            "field": "value",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

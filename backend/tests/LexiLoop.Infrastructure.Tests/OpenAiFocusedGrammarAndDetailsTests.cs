@@ -45,6 +45,8 @@ public sealed class OpenAiFocusedGrammarAndDetailsTests
         foreach (var call in rig.Calls)
         {
             var body = JsonNode.Parse(call.Body)!; var schema = body["text"]!["format"]!["schema"]!;
+            Assert.Equal("gpt-6.2-sol", body["model"]!.GetValue<string>());
+            Assert.Equal("medium", body["reasoning"]!["effort"]!.GetValue<string>());
             var data = Field(schema, schema, "data"); var additions = Field(schema, data, "additions");
             var valency = Field(schema, additions, "senseValency")["items"]!;
             Assert.Equal(new[] { "sense_7" }, Choices(schema, Field(schema, valency, "senseRef")));

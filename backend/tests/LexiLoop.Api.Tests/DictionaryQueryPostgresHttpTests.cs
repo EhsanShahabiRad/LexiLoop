@@ -165,7 +165,7 @@ public sealed class DictionaryQueryPostgresHttpTests
             var payload = JsonSerializer.Serialize(result, result.GetType(), Json);
             return Reply(JsonSerializer.Serialize(new
             {
-                id = "synthetic-response", @object = "response", model = "gpt-6-luna", status = "completed",
+                id = "synthetic-response", @object = "response", model = outer["model"]!.GetValue<string>(), status = "completed",
                 error = (object?)null, incomplete_details = (object?)null,
                 output = new[] { new { type = "message", role = "assistant", status = "completed",
                     content = new[] { new { type = "output_text", text = payload } } } },

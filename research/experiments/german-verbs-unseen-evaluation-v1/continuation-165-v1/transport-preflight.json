@@ -1,0 +1,93 @@
+{
+  "version": "lexiloop-test03-165-transport-preflight-v1",
+  "paidCalls": 0,
+  "credentialRead": false,
+  "checks": [
+    {
+      "executionMode": "restricted_native",
+      "dnsFamilies": [
+        "InterNetwork",
+        "InterNetwork"
+      ],
+      "tcp443": true,
+      "checks": [
+        {
+          "attempt": 1,
+          "errorTypes": [
+            "MethodInvocationException",
+            "HttpRequestException",
+            "AuthenticationException",
+            "Win32Exception"
+          ],
+          "milliseconds": 104,
+          "authorizationSent": false,
+          "tlsValidation": "normal"
+        },
+        {
+          "attempt": 2,
+          "errorTypes": [
+            "MethodInvocationException",
+            "HttpRequestException",
+            "AuthenticationException",
+            "Win32Exception"
+          ],
+          "milliseconds": 30,
+          "authorizationSent": false,
+          "tlsValidation": "normal"
+        },
+        {
+          "attempt": 3,
+          "errorTypes": [
+            "MethodInvocationException",
+            "HttpRequestException",
+            "AuthenticationException",
+            "Win32Exception"
+          ],
+          "milliseconds": 18,
+          "authorizationSent": false,
+          "tlsValidation": "normal"
+        }
+      ],
+      "proxyVariablesPresent": null,
+      "credentialRead": false,
+      "paidCalls": 0
+    },
+    {
+      "executionMode": "permitted_native",
+      "dnsFamilies": [
+        "InterNetwork",
+        "InterNetwork"
+      ],
+      "tcp443": true,
+      "checks": [
+        {
+          "attempt": 1,
+          "status": 401,
+          "milliseconds": 432,
+          "authorizationSent": false,
+          "tlsValidation": "normal"
+        },
+        {
+          "attempt": 2,
+          "status": 401,
+          "milliseconds": 187,
+          "authorizationSent": false,
+          "tlsValidation": "normal"
+        },
+        {
+          "attempt": 3,
+          "status": 401,
+          "milliseconds": 231,
+          "authorizationSent": false,
+          "tlsValidation": "normal"
+        }
+      ],
+      "proxyVariablesPresent": null,
+      "credentialRead": false,
+      "paidCalls": 0
+    }
+  ],
+  "operationalBlockerInPermittedEnvironment": false,
+  "normalTlsValidationPreserved": true,
+  "priorHttpRequestFailure": "Original order137 has no response/status or provider result/usage ID. Cause cannot be inferred. No retry or fabricated settlement."
+}

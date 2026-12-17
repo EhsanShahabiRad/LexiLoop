@@ -1,0 +1,424 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Translation and definition assessment,including uncertainty. Occurrence-weighted published bindings;English definition absence is not_assessable,not incorrect. Source-based agent assessment;no expert gold. Correlated observations and excluded classes are retained.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Translation and definition assessment,including uncertainty",
+    "subtitle": [
+      "Occurrence-weighted published bindings;English definition absence is not_assessable,not incorrect.",
+      "Source-based agent assessment;no expert gold. Correlated observations and excluded classes are retained."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "DB only / translation",
+          "series": "correct",
+          "count": 123,
+          "total": 131,
+          "value": 93.89312977099236
+        },
+        {
+          "label": "DB only / translation",
+          "series": "partially_correct",
+          "count": 8,
+          "total": 131,
+          "value": 6.106870229007634
+        },
+        {
+          "label": "DB only / translation",
+          "series": "incorrect",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / translation",
+          "series": "unsupported",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / translation",
+          "series": "ambiguous_context_dependent",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / translation",
+          "series": "not_assessable",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / definition",
+          "series": "correct",
+          "count": 100,
+          "total": 131,
+          "value": 76.33587786259542
+        },
+        {
+          "label": "DB only / definition",
+          "series": "partially_correct",
+          "count": 8,
+          "total": 131,
+          "value": 6.106870229007634
+        },
+        {
+          "label": "DB only / definition",
+          "series": "incorrect",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / definition",
+          "series": "unsupported",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / definition",
+          "series": "ambiguous_context_dependent",
+          "count": 0,
+          "total": 131,
+          "value": 0
+        },
+        {
+          "label": "DB only / definition",
+          "series": "not_assessable",
+          "count": 23,
+          "total": 131,
+          "value": 17.557251908396946
+        },
+        {
+          "label": "Direct LLM / translation",
+          "series": "correct",
+          "count": 268,
+          "total": 276,
+          "value": 97.10144927536231
+        },
+        {
+          "label": "Direct LLM / translation",
+          "series": "partially_correct",
+          "count": 5,
+          "total": 276,
+          "value": 1.8115942028985508
+        },
+        {
+          "label": "Direct LLM / translation",
+          "series": "incorrect",
+          "count": 0,
+          "total": 276,
+          "value": 0
+        },
+        {
+          "label": "Direct LLM / translation",
+          "series": "unsupported",
+          "count": 0,
+          "total": 276,
+          "value": 0
+        },
+        {
+          "label": "Direct LLM / translation",
+          "series": "ambiguous_context_dependent",
+          "count": 3,
+          "total": 276,
+          "value": 1.0869565217391304
+        },
+        {
+          "label": "Direct LLM / translation",
+          "series": "not_assessable",
+          "count": 0,
+          "total": 276,
+          "value": 0
+        },
+        {
+          "label": "Direct LLM / definition",
+          "series": "correct",
+          "count": 269,
+          "total": 276,
+          "value": 97.46376811594203
+        },
+        {
+          "label": "Direct LLM / definition",
+          "series": "partially_correct",
+          "count": 4,
+          "total": 276,
+          "value": 1.4492753623188406
+        },
+        {
+          "label": "Direct LLM / definition",
+          "series": "incorrect",
+          "count": 0,
+          "total": 276,
+          "value": 0
+        },
+        {
+          "label": "Direct LLM / definition",
+          "series": "unsupported",
+          "count": 0,
+          "total": 276,
+          "value": 0
+        },
+        {
+          "label": "Direct LLM / definition",
+          "series": "ambiguous_context_dependent",
+          "count": 3,
+          "total": 276,
+          "value": 1.0869565217391304
+        },
+        {
+          "label": "Direct LLM / definition",
+          "series": "not_assessable",
+          "count": 0,
+          "total": 276,
+          "value": 0
+        },
+        {
+          "label": "Hybrid / translation",
+          "series": "correct",
+          "count": 220,
+          "total": 230,
+          "value": 95.65217391304348
+        },
+        {
+          "label": "Hybrid / translation",
+          "series": "partially_correct",
+          "count": 6,
+          "total": 230,
+          "value": 2.608695652173913
+        },
+        {
+          "label": "Hybrid / translation",
+          "series": "incorrect",
+          "count": 0,
+          "total": 230,
+          "value": 0
+        },
+        {
+          "label": "Hybrid / translation",
+          "series": "unsupported",
+          "count": 2,
+          "total": 230,
+          "value": 0.8695652173913043
+        },
+        {
+          "label": "Hybrid / translation",
+          "series": "ambiguous_context_dependent",
+          "count": 2,
+          "total": 230,
+          "value": 0.8695652173913043
+        },
+        {
+          "label": "Hybrid / translation",
+          "series": "not_assessable",
+          "count": 0,
+          "total": 230,
+          "value": 0
+        },
+        {
+          "label": "Hybrid / definition",
+          "series": "correct",
+          "count": 192,
+          "total": 230,
+          "value": 83.47826086956522
+        },
+        {
+          "label": "Hybrid / definition",
+          "series": "partially_correct",
+          "count": 7,
+          "total": 230,
+          "value": 3.0434782608695654
+        },
+        {
+          "label": "Hybrid / definition",
+          "series": "incorrect",
+          "count": 0,
+          "total": 230,
+          "value": 0
+        },
+        {
+          "label": "Hybrid / definition",
+          "series": "unsupported",
+          "count": 2,
+          "total": 230,
+          "value": 0.8695652173913043
+        },
+        {
+          "label": "Hybrid / definition",
+          "series": "ambiguous_context_dependent",
+          "count": 2,
+          "total": 230,
+          "value": 0.8695652173913043
+        },
+        {
+          "label": "Hybrid / definition",
+          "series": "not_assessable",
+          "count": 27,
+          "total": 230,
+          "value": 11.73913043478261
+        }
+      ]
+    },
+    {
+      "name": "stacked",
+      "source": "values",
+      "transform": [
+        {
+          "type": "stack",
+          "groupby": [
+            "label"
+          ],
+          "field": "value",
+          "sort": {
+            "field": "series"
+          },
+          "as": [
+            "lo",
+            "hi"
+          ]
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        100
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Percent of returned binding occurrences",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial",
+      "labelFontSize": 10
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "stacked"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "scale": "x",
+            "field": "label"
+          },
+          "width": {
+            "scale": "x",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "hi"
+          },
+          "y2": {
+            "scale": "y",
+            "field": "lo"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -55,8 +55,9 @@ public sealed class OpenAiDictionaryProviderTests
                 Assert.True(JsonNode.DeepEquals(count[key], generation[key]), key);
             }
 
-            Assert.Equal(OpenAiDictionaryPolicy.Model, generation["model"]!.GetValue<string>());
-            Assert.Equal("none", generation["reasoning"]!["effort"]!.GetValue<string>());
+            var isPronunciation = index == 10;
+            Assert.Equal(isPronunciation ? "gpt-6.2-sol" : "gpt-6-luna", generation["model"]!.GetValue<string>());
+            Assert.Equal(isPronunciation ? "medium" : "none", generation["reasoning"]!["effort"]!.GetValue<string>());
             Assert.Equal("default", generation["service_tier"]!.GetValue<string>());
             Assert.False(generation["store"]!.GetValue<bool>());
             Assert.Empty(generation["tools"]!.AsArray());
@@ -90,9 +91,10 @@ public sealed class OpenAiDictionaryProviderTests
             Assert.Equal(10, item.OutputTokens);
             Assert.Equal(0, item.ReasoningTokens);
             Assert.True(item.ReservedUsd >= item.SettledUsd);
-            Assert.Equal(0.000015m, item.SettledUsd);
+            Assert.Equal(item.Stage == "pronunciation" ? 0.0003m : 0.000015m, item.SettledUsd);
             Assert.Equal(1, item.Attempt);
-            Assert.Equal(OpenAiDictionaryPolicy.LimitsVersion, item.LimitsVersion);
+            Assert.Equal(item.Stage == "pronunciation" ? "lexiloop-ai-verb-lazy-limits-v2"
+                : OpenAiDictionaryPolicy.LimitsVersion, item.LimitsVersion);
             Assert.Equal(OpenAiDictionaryPolicy.PromptVersion, item.PromptVersion);
             Assert.Equal("de-verb-v1", item.CompletenessProfileVersion);
         });
@@ -248,8 +250,14 @@ public sealed class OpenAiDictionaryProviderTests
     {
         public string? this[string key]
         {
-            get => key == "OPENAI_API_KEY"
-                ? throw new InvalidOperationException("Credential must not be read") : "true";
+            get => key switch
+            {
+                "OPENAI_API_KEY" => throw new InvalidOperationException("Credential must not be read"),
+                OpenAiDictionaryModels.MappingKey => OpenAiDictionaryPolicy.Model,
+                OpenAiDictionaryModels.ContentKey => OpenAiDictionaryPolicy.ContentModel,
+                _ when key.StartsWith("OPENAI_DICTIONARY_", StringComparison.Ordinal) => null,
+                _ => "true"
+            };
             set => throw new NotSupportedException();
         }
 

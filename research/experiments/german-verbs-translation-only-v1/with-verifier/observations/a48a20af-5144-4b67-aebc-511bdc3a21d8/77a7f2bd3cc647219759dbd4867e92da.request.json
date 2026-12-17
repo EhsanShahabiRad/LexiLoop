@@ -1,0 +1,54 @@
+{
+  "id": "77a7f2bd-3cc6-4721-9759-dbd4867e92da",
+  "observationId": "T04A-023",
+  "kind": "count",
+  "endpoint": "/v1/responses/input_tokens",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+    "input": "{\u0022canonicalInfinitive\u0022:\u0022vorbeikommen\u0022,\u0022candidates\u0022:[{\u0022candidateId\u0022:\u0022T04A-023:C0001\u0022,\u0022originalText\u0022:\u0022come by\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0002\u0022,\u0022originalText\u0022:\u0022come past\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0003\u0022,\u0022originalText\u0022:\u0022pass by\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0004\u0022,\u0022originalText\u0022:\u0022go past\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0005\u0022,\u0022originalText\u0022:\u0022drop by\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0006\u0022,\u0022originalText\u0022:\u0022stop by\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0007\u0022,\u0022originalText\u0022:\u0022pop by\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0008\u0022,\u0022originalText\u0022:\u0022come over\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0009\u0022,\u0022originalText\u0022:\u0022call in\u0022},{\u0022candidateId\u0022:\u0022T04A-023:C0010\u0022,\u0022originalText\u0022:\u0022get past\u0022}]}",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_test04b_paired_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "review",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  }
+}

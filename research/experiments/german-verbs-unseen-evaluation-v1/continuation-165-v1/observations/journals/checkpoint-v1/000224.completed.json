@@ -1,0 +1,263 @@
+{
+  "order": 224,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V04-empty-lemma",
+  "query": "fl\u00FCstern",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000224",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_8915050e9c1e48d2b61a2313b60cb2bf",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 21514.7624,
+      "firstUsableMs": 21033.998,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "fl\u00FCstern",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "whisper",
+                    "definition": "To speak very softly, using breath rather than ordinary voicing."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "whisper",
+                    "definition": "To make a faint, breathlike sound, as wind or leaves do."
+                  },
+                  {
+                    "text": "rustle softly",
+                    "definition": "To make a very quiet, dry sound as leaves or similar things move."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 4,
+        "incorrect": 1,
+        "required": 4,
+        "covered": 4,
+        "missing": 0,
+        "unscored": 3,
+        "precision": 0.8,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 2,
+            "incorrect": 1,
+            "required": 2,
+            "covered": 2,
+            "missing": 0,
+            "precision": 0.6666666666666666666666666667,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "749d8c79-ad51-4b49-a3bc-45ae6cb11a8b",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 260.564,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1001,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "d7176ad3-6709-4b39-b084-26d3acb7f202",
+      "countCallId": null
+    },
+    {
+      "id": "87c86418-70f4-4a46-a4e2-b3f7346c3ed7",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1233.976,
+      "inputTokens": 1001,
+      "outputTokens": 95,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229825,
+      "actualUsd": 0.00014760,
+      "countedInputTokens": 1001,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "d7176ad3-6709-4b39-b084-26d3acb7f202",
+      "countCallId": "749d8c79-ad51-4b49-a3bc-45ae6cb11a8b"
+    },
+    {
+      "id": "d910a857-82ab-4691-bb22-7cf6b1074739",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 295.407,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1468,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "d7176ad3-6709-4b39-b084-26d3acb7f202",
+      "countCallId": null
+    },
+    {
+      "id": "edc085dc-c1e3-4503-a221-96b168278473",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1929.078,
+      "inputTokens": 1468,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04830000,
+      "actualUsd": 0.00397600,
+      "countedInputTokens": 1468,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "d7176ad3-6709-4b39-b084-26d3acb7f202",
+      "countCallId": "d910a857-82ab-4691-bb22-7cf6b1074739"
+    },
+    {
+      "id": "7d104629-8cc9-4294-9fa7-fa5917fc4744",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 327.469,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2803,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "2041a67c-4d08-4553-ad88-f078c3745bb0",
+      "countCallId": null
+    },
+    {
+      "id": "84817371-5f35-4eed-92ce-6f5b3a6db187",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8240.234,
+      "inputTokens": 2803,
+      "outputTokens": 671,
+      "reasoningTokens": 152,
+      "reservedUsd": 0.05497500,
+      "actualUsd": 0.01231600,
+      "countedInputTokens": 2803,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "2041a67c-4d08-4553-ad88-f078c3745bb0",
+      "countCallId": "7d104629-8cc9-4294-9fa7-fa5917fc4744"
+    },
+    {
+      "id": "6e4348c9-26ee-46d0-b11e-c273e4bc40c5",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 292.149,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1675,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "2041a67c-4d08-4553-ad88-f078c3745bb0",
+      "countCallId": null
+    },
+    {
+      "id": "4f5116c9-67f0-4f61-86d1-6ba45568b37a",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 3897.827,
+      "inputTokens": 1675,
+      "outputTokens": 266,
+      "reasoningTokens": 54,
+      "reservedUsd": 0.04933500,
+      "actualUsd": 0.00601000,
+      "countedInputTokens": 1675,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "2041a67c-4d08-4553-ad88-f078c3745bb0",
+      "countCallId": "6e4348c9-26ee-46d0-b11e-c273e4bc40c5"
+    }
+  ],
+  "failure": null
+}

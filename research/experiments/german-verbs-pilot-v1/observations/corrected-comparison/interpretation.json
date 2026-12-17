@@ -1,0 +1,141 @@
+{
+  "runId": "7751b4f8-f066-42fa-93e5-11af21f8bb23",
+  "planId": "german-verbs-pilot-v1",
+  "allTrialsInitialized": true,
+  "allRequestedSamples": 756,
+  "operationalFailure": "incomplete_trial",
+  "failureRequests": 30,
+  "failureTrials": 12,
+  "reason": "context_limit during core verification for können/kann; counted verifier input 4115–4841 versus 4096 limit",
+  "arms": [
+    {
+      "arm": "db_only",
+      "requests": 252,
+      "clean": 252,
+      "payloads": 84,
+      "failures": 0,
+      "identityHits": 84,
+      "conceptCovered": 147,
+      "conceptRequired": 420,
+      "conceptCoverage": 0.35,
+      "formCovered": 105,
+      "formRequired": 378,
+      "calls": 0,
+      "generations": 0,
+      "actualUsd": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0
+    },
+    {
+      "arm": "direct_llm",
+      "requests": 252,
+      "clean": 252,
+      "payloads": 252,
+      "failures": 0,
+      "identityHits": 252,
+      "conceptCovered": 377,
+      "conceptRequired": 420,
+      "conceptCoverage": 0.8976190476190476,
+      "formCovered": 335,
+      "formRequired": 378,
+      "calls": 504,
+      "generations": 252,
+      "actualUsd": 1.995164,
+      "inputTokens": 128142,
+      "outputTokens": 173888,
+      "reasoningTokens": 27192
+    },
+    {
+      "arm": "hybrid",
+      "requests": 252,
+      "clean": 222,
+      "payloads": 222,
+      "failures": 30,
+      "identityHits": 222,
+      "conceptCovered": 327,
+      "conceptRequired": 420,
+      "conceptCoverage": 0.7785714285714286,
+      "formCovered": 105,
+      "formRequired": 378,
+      "calls": 564,
+      "generations": 276,
+      "actualUsd": 2.6658602,
+      "inputTokens": 553507,
+      "outputTokens": 177051,
+      "reasoningTokens": 22684
+    }
+  ],
+  "detail": {
+    "db_only": {
+      "meanMs": 335.4361436507937,
+      "p50Ms": 290.2292,
+      "p95Ms": 589.2212,
+      "laterRepeated": {
+        "requests": 48,
+        "clean": 48,
+        "cacheHits": 0,
+        "meanMs": 235.92447083333332,
+        "p50Ms": 189.2758
+      },
+      "formAlias": {
+        "correct": 0,
+        "required": 84
+      }
+    },
+    "direct_llm": {
+      "meanMs": 9893.07029404762,
+      "p50Ms": 9304.9675,
+      "p95Ms": 18862.2221,
+      "laterRepeated": {
+        "requests": 48,
+        "clean": 48,
+        "cacheHits": 0,
+        "meanMs": 8213.637539583337,
+        "p50Ms": 8577.4046
+      },
+      "formAlias": {
+        "correct": 84,
+        "required": 84
+      }
+    },
+    "hybrid": {
+      "meanMs": 16747.891359009012,
+      "p50Ms": 1343.9148,
+      "p95Ms": 40729.1775,
+      "laterRepeated": {
+        "requests": 48,
+        "clean": 40,
+        "cacheHits": 40,
+        "meanMs": 1213.61562,
+        "p50Ms": 1175.426
+      },
+      "formAlias": {
+        "correct": 67,
+        "required": 84
+      }
+    }
+  },
+  "modelUsage": {
+    "gpt-6.2-sol": {
+      "calls": 456,
+      "input": 609712,
+      "output": 343046,
+      "reasoning": 49876,
+      "usd8": 464988400
+    },
+    "gpt-6-luna": {
+      "calls": 72,
+      "input": 71937,
+      "output": 7893,
+      "reasoning": 0,
+      "usd8": 1114020
+    }
+  },
+  "correctedKnownUsd": 4.6610242,
+  "earlierSettledUsd": 0.0128322,
+  "totalSettledUsd": 4.6738564,
+  "priorUndispatchedWithheldUsd": 0.054635,
+  "totalAuthorizedUsd": 25,
+  "interpretation": "Complete execution with retained runtime failures; no budget stop or unknown-billing generation. Selected lexical-concept and form-metadata availability are not universal linguistic accuracy."
+}

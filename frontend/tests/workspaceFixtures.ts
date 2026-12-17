@@ -55,10 +55,13 @@ export function fixtureClient() {
   let languagePairs = structuredClone([pair, otherPair]);
   let vocabulary: UserMeaningDto[] = [];
   let collections: CollectionDto[] = [{ id: "leitner", languagePairId: pair.id, name: "Leitner",
-    kind: 1, color: null, isSystem: true, tags: [], createdAtUtc: meaning.addedAtUtc, updatedAtUtc: meaning.addedAtUtc }];
+    kind: 2, color: null, isSystem: true, tags: [], createdAtUtc: meaning.addedAtUtc, updatedAtUtc: meaning.addedAtUtc }];
   let items: CollectionItemDto[] = [];
   let nextId = 0;
   const client: ApiClient = {
+    getLeitnerDeck: async () => ({ totalCount: 0, dueCount: 0, reviewedCount: 0, correctCount: 0, incorrectCount: 0,
+      boxes: [1,2,3,4,5].map(box => ({ box, count: 0 })), cards: [] }),
+    submitLeitnerReview: async () => { throw new Error("Review submission must be configured by the test"); },
     synchronizeSession: async () => user,
     requestDictionaryDetails: async body => ({ status: "ready", wordLexemeId: body.wordLexemeId, wordSenseId: body.wordSenseId,
       component: body.component, requestId: null, reasonCode: null, match: { ...structuredClone(result.matches[0]),
@@ -86,10 +89,16 @@ export function fixtureClient() {
       isCached: true, found: true, matches: result.matches }),
     getVocabulary: async id => structuredClone(vocabulary.filter(item => item.languagePairId === id)),
     saveMeaning: async body => {
-      const saved = { ...meaning, id: "meaning-" + body.senseTranslationId, ...body };
-      vocabulary = [...vocabulary.filter(item => item.senseTranslationId !== body.senseTranslationId), saved];
-      const member = toItem("leitner", saved);
-      items = [...items.filter(item => !(item.collectionId === "leitner" && item.userMeaningId === saved.id)), member];
+      const target = collections.find(item => item.languagePairId === body.languagePairId
+        && (body.collectionId ? item.id === body.collectionId : item.isSystem && item.kind === 2));
+      if (!target) throw new Error("Collection not found");
+      const saved = vocabulary.find(item => item.languagePairId === body.languagePairId
+        && item.senseTranslationId === body.senseTranslationId)
+        ?? { ...meaning, id: "meaning-" + body.senseTranslationId, languagePairId: body.languagePairId,
+          senseTranslationId: body.senseTranslationId };
+      vocabulary = [...vocabulary.filter(item => item.id !== saved.id), saved];
+      if (!items.some(item => item.collectionId === target.id && item.userMeaningId === saved.id))
+        items = [...items, toItem(target.id, saved)];
       return structuredClone(saved);
     },
     removeUserMeaning: async id => { vocabulary = vocabulary.filter(item => item.id !== id); items = items.filter(item => item.userMeaningId !== id); },
@@ -97,7 +106,7 @@ export function fixtureClient() {
     createCollection: async body => {
       if (collections.some(item => item.languagePairId === body.languagePairId && item.name.toLowerCase() === body.name.toLowerCase()))
         throw new Error("A collection with this name already exists.");
-      const created: CollectionDto = { ...collections[0], ...body, id: "collection-" + ++nextId, isSystem: false,
+      const created: CollectionDto = { ...collections[0], ...body, id: "collection-" + ++nextId, kind: 1, isSystem: false,
         color: body.color ?? null, tags: body.tags ?? [] };
       collections = [...collections, created]; return structuredClone(created);
     },

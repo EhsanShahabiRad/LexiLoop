@@ -1,0 +1,294 @@
+{
+  "order": 197,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V01-empty-form",
+  "query": "bastelst",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000197",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_2844e2efed9f472fb990ee9831528f96",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 35744.2148,
+      "firstUsableMs": 35301.7752,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "basteln",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "do crafts",
+                    "definition": null
+                  },
+                  {
+                    "text": "make things by hand",
+                    "definition": null
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "cobble together",
+                    "definition": "Assemble a makeshift object from whatever materials or parts are available."
+                  },
+                  {
+                    "text": "rig up",
+                    "definition": "Improvise a practical device or setup using what is on hand."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "tinker with",
+                    "definition": "Experiment with small changes to a device or another physical object."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "work on",
+                    "definition": "Spend time developing or refining a plan, idea, or other proposal."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "bastelst",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 5,
+        "required": 4,
+        "covered": 3,
+        "missing": 1,
+        "unscored": 5,
+        "precision": 0.375,
+        "coverage": 0.75,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 5,
+            "required": 2,
+            "covered": 1,
+            "missing": 1,
+            "precision": 0.1666666666666666666666666667,
+            "coverage": 0.5
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "340876ff-d6bd-431d-9395-f0a08671789e",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 262.332,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "3cb90f8b-0891-4123-b59d-df5defdb130e",
+      "countCallId": null
+    },
+    {
+      "id": "5fad0f72-cf60-4e22-9307-eb134291a203",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1547.268,
+      "inputTokens": 1000,
+      "outputTokens": 126,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229800,
+      "actualUsd": 0.00016300,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "3cb90f8b-0891-4123-b59d-df5defdb130e",
+      "countCallId": "340876ff-d6bd-431d-9395-f0a08671789e"
+    },
+    {
+      "id": "488eb3bf-3a24-4d8c-a416-1890e2ea5a49",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 274.198,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1494,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "3cb90f8b-0891-4123-b59d-df5defdb130e",
+      "countCallId": null
+    },
+    {
+      "id": "7386e269-8429-4ba7-9956-6077ae02121c",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1888.878,
+      "inputTokens": 1494,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04843000,
+      "actualUsd": 0.00402800,
+      "countedInputTokens": 1494,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "3cb90f8b-0891-4123-b59d-df5defdb130e",
+      "countCallId": "488eb3bf-3a24-4d8c-a416-1890e2ea5a49"
+    },
+    {
+      "id": "6aeda6ae-6683-45d9-8210-ad2801e62f6e",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 302.919,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "0f8983ba-eaeb-485b-b82c-77731488ff33",
+      "countCallId": null
+    },
+    {
+      "id": "c27b6279-0172-43a9-ba70-bd0e61c4bd80",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 14814.031,
+      "inputTokens": 2797,
+      "outputTokens": 1176,
+      "reasoningTokens": 204,
+      "reservedUsd": 0.05494500,
+      "actualUsd": 0.01735400,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "0f8983ba-eaeb-485b-b82c-77731488ff33",
+      "countCallId": "6aeda6ae-6683-45d9-8210-ad2801e62f6e"
+    },
+    {
+      "id": "dcfe7ab3-f76d-4bf4-b65d-1dc069ddf38d",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 296.391,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2470,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "0f8983ba-eaeb-485b-b82c-77731488ff33",
+      "countCallId": null
+    },
+    {
+      "id": "dd58bbab-60cf-4316-a8a2-6a021aec459a",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 11297.671,
+      "inputTokens": 2470,
+      "outputTokens": 864,
+      "reasoningTokens": 474,
+      "reservedUsd": 0.05331000,
+      "actualUsd": 0.01358000,
+      "countedInputTokens": 2470,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "0f8983ba-eaeb-485b-b82c-77731488ff33",
+      "countCallId": "dcfe7ab3-f76d-4bf4-b65d-1dc069ddf38d"
+    }
+  ],
+  "failure": null
+}

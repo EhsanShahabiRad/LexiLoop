@@ -8,15 +8,17 @@ internal sealed class OpenAiDictionaryBudget(bool enforceCostLimits = true)
     private readonly Totals shared = new();
     private decimal jobUsd;
 
-    internal Reservation Reserve(string? chainKey, int input, int output)
+    internal Reservation Reserve(string? chainKey, int input, int output, string model = OpenAiDictionaryPolicy.Model)
+        => ReserveProfile(chainKey, input, output, OpenAiDictionaryPolicy.Profile(model));
+
+    internal Reservation ReserveProfile(string? chainKey, int input, int output, OpenAiDictionaryModelProfile profile)
     {
         if (input is <= 0 or > OpenAiDictionaryPolicy.MaxInputTokens)
         {
             throw OpenAiDictionaryPolicy.Reject("input_token_limit");
         }
 
-        var cost = input * OpenAiDictionaryPolicy.InputUsdPerToken
-            + output * OpenAiDictionaryPolicy.OutputUsdPerToken;
+        var cost = profile.MaximumCost(input, output);
         if (enforceCostLimits && jobUsd + cost > OpenAiDictionaryPolicy.MaxJobUsd)
         {
             throw OpenAiDictionaryPolicy.Reject("job_cost_limit");
@@ -48,10 +50,10 @@ internal sealed class OpenAiDictionaryBudget(bool enforceCostLimits = true)
         totals.Output += output;
         totals.Usd += cost;
         jobUsd += cost;
-        return new(totals, input, output, cost);
+        return new(totals, input, output, cost, profile);
     }
 
-    internal void Settle(Reservation reservation, int input, int output, int reasoning)
+    internal void Settle(Reservation reservation, int input, int output, int reasoning, DictionaryAiCacheUsage? cache = null)
     {
         if (input <= 0 || input > reservation.Input || output < 0 || output > reservation.Output
             || reasoning < 0 || reasoning > output)
@@ -59,8 +61,8 @@ internal sealed class OpenAiDictionaryBudget(bool enforceCostLimits = true)
             throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
         }
 
-        var actual = input * OpenAiDictionaryPolicy.InputUsdPerToken
-            + output * OpenAiDictionaryPolicy.OutputUsdPerToken;
+        cache ??= DictionaryAiCacheUsage.None;
+        var actual = reservation.Profile.Cost(input, output, cache);
         reservation.Totals.Input -= reservation.Input - input;
         reservation.Totals.Output -= reservation.Output - output;
         reservation.Totals.Usd -= reservation.Usd - actual;
@@ -68,8 +70,20 @@ internal sealed class OpenAiDictionaryBudget(bool enforceCostLimits = true)
         reservation.Input = input;
         reservation.Output = output;
         reservation.Reasoning = reasoning;
+        reservation.Cache = cache;
         reservation.Usd = actual;
         reservation.IsSettled = true;
+    }
+
+    internal void CancelBeforeDispatch(Reservation reservation)
+    {
+        if (reservation.IsSettled || reservation.IsCancelled)
+            throw OpenAiDictionaryPolicy.Reject("invalid_run_reservation");
+        reservation.Totals.Input -= reservation.Input;
+        reservation.Totals.Output -= reservation.Output;
+        reservation.Totals.Usd -= reservation.Usd;
+        jobUsd -= reservation.Usd;
+        reservation.IsCancelled = true;
     }
 
     private void Check(int input, int output, decimal usd)
@@ -89,13 +103,16 @@ internal sealed class OpenAiDictionaryBudget(bool enforceCostLimits = true)
         internal decimal Usd;
     }
 
-    internal sealed class Reservation(Totals totals, int input, int output, decimal usd)
+    internal sealed class Reservation(Totals totals, int input, int output, decimal usd, OpenAiDictionaryModelProfile profile)
     {
+        internal OpenAiDictionaryModelProfile Profile { get; } = profile;
         internal Totals Totals { get; } = totals;
         internal int Input { get; set; } = input;
         internal int Output { get; set; } = output;
         internal int Reasoning { get; set; }
+        internal DictionaryAiCacheUsage Cache { get; set; } = DictionaryAiCacheUsage.None;
         internal decimal Usd { get; set; } = usd;
         internal bool IsSettled { get; set; }
+        internal bool IsCancelled { get; set; }
     }
 }

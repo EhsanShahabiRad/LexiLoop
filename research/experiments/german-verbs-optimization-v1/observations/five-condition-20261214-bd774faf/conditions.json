@@ -1,0 +1,191 @@
+{
+  "version": "lexiloop-optimization-conditions-v1",
+  "accessDate": "2026-12-14",
+  "priceSources": [
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/models/gpt-6.2-sol"
+  ],
+  "conditions": [
+    {
+      "id": "A_standard",
+      "standardOutput": true,
+      "promptCaching": false,
+      "mapping": {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "none",
+        "inputUsdPerMillion": 0.1,
+        "outputUsdPerMillion": 0.5,
+        "timeoutSeconds": 20,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "content": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "verification": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      }
+    },
+    {
+      "id": "B_concise",
+      "standardOutput": false,
+      "promptCaching": false,
+      "mapping": {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "none",
+        "inputUsdPerMillion": 0.1,
+        "outputUsdPerMillion": 0.5,
+        "timeoutSeconds": 20,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "content": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "verification": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      }
+    },
+    {
+      "id": "C_low_reasoning",
+      "standardOutput": true,
+      "promptCaching": false,
+      "mapping": {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "none",
+        "inputUsdPerMillion": 0.1,
+        "outputUsdPerMillion": 0.5,
+        "timeoutSeconds": 20,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "content": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "low",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "verification": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      }
+    },
+    {
+      "id": "D_luna_generation",
+      "standardOutput": true,
+      "promptCaching": false,
+      "mapping": {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "none",
+        "inputUsdPerMillion": 0.1,
+        "outputUsdPerMillion": 0.5,
+        "timeoutSeconds": 20,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "content": {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 0.1,
+        "outputUsdPerMillion": 0.5,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      },
+      "verification": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true
+      }
+    },
+    {
+      "id": "E_prompt_cache",
+      "standardOutput": true,
+      "promptCaching": true,
+      "mapping": {
+        "model": "gpt-6-luna",
+        "reasoningEffort": "none",
+        "inputUsdPerMillion": 0.1,
+        "outputUsdPerMillion": 0.5,
+        "timeoutSeconds": 20,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true,
+        "cachedInputUsdPerMillion": 0.01,
+        "cacheWrite30mUsdPerMillion": 0.125
+      },
+      "content": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true,
+        "cachedInputUsdPerMillion": 0.1,
+        "cacheWrite30mUsdPerMillion": 2.5
+      },
+      "verification": {
+        "model": "gpt-6.2-sol",
+        "reasoningEffort": "medium",
+        "inputUsdPerMillion": 2,
+        "outputUsdPerMillion": 10,
+        "timeoutSeconds": 75,
+        "maxOutputTokens": 4096,
+        "responseModel": null,
+        "sendPromptCacheOptions": true,
+        "cachedInputUsdPerMillion": 0.1,
+        "cacheWrite30mUsdPerMillion": 2.5
+      }
+    }
+  ]
+}

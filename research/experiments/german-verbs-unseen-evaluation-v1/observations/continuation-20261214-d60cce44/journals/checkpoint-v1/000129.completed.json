@@ -1,0 +1,258 @@
+{
+  "order": 129,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V14-empty-lemma",
+  "query": "verschweigen",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000129",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_39f643ef432440448969e93b5d9a0f67",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 19998.5735,
+      "firstUsableMs": 19530.3657,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "verschweigen",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "withhold",
+                    "definition": "Deliberately refrain from telling someone a fact or giving them relevant information."
+                  },
+                  {
+                    "text": "keep quiet about",
+                    "definition": "Choose not to mention a particular fact or matter to others."
+                  },
+                  {
+                    "text": "conceal",
+                    "definition": "Keep others from learning a fact by deliberately not disclosing it."
+                  }
+                ]
+              }
+            ],
+            "forms": []
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 3,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "39189c18-0e0a-4140-b345-0debe3d99c82",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 352.593,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "c6219852-8ccf-4d05-8c83-dc09dfe801d1",
+      "countCallId": null
+    },
+    {
+      "id": "ae50df64-0d68-4a03-bd64-6417bbccea72",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1464.153,
+      "inputTokens": 999,
+      "outputTokens": 100,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00014990,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "c6219852-8ccf-4d05-8c83-dc09dfe801d1",
+      "countCallId": "39189c18-0e0a-4140-b345-0debe3d99c82"
+    },
+    {
+      "id": "dcb11735-60e4-471b-ba9c-93682960459c",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 791.452,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1467,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "c6219852-8ccf-4d05-8c83-dc09dfe801d1",
+      "countCallId": null
+    },
+    {
+      "id": "2b5dd5fd-d2de-4e60-bb86-c4536945668f",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1823.136,
+      "inputTokens": 1467,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04829500,
+      "actualUsd": 0.00397400,
+      "countedInputTokens": 1467,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "c6219852-8ccf-4d05-8c83-dc09dfe801d1",
+      "countCallId": "dcb11735-60e4-471b-ba9c-93682960459c"
+    },
+    {
+      "id": "989e4c2d-41e8-4c0d-a098-fc315ef2ec74",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 360.291,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2802,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "50f7446e-29e5-4c66-91e9-c86afc0fba5d",
+      "countCallId": null
+    },
+    {
+      "id": "d1bbe78d-f8f5-46c0-97d7-dd9e06ffefb0",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 6334.434,
+      "inputTokens": 2802,
+      "outputTokens": 484,
+      "reasoningTokens": 54,
+      "reservedUsd": 0.05497000,
+      "actualUsd": 0.01044400,
+      "countedInputTokens": 2802,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "50f7446e-29e5-4c66-91e9-c86afc0fba5d",
+      "countCallId": "989e4c2d-41e8-4c0d-a098-fc315ef2ec74"
+    },
+    {
+      "id": "4e4a2351-3b46-40da-bc76-a068ef694005",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 590.005,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1566,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "50f7446e-29e5-4c66-91e9-c86afc0fba5d",
+      "countCallId": null
+    },
+    {
+      "id": "52b2599b-5c0f-46ba-ad4c-b769a1d468b2",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2948.746,
+      "inputTokens": 1566,
+      "outputTokens": 191,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04879000,
+      "actualUsd": 0.00504200,
+      "countedInputTokens": 1566,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "50f7446e-29e5-4c66-91e9-c86afc0fba5d",
+      "countCallId": "4e4a2351-3b46-40da-bc76-a068ef694005"
+    }
+  ],
+  "failure": null
+}

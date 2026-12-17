@@ -1,0 +1,34 @@
+{
+  "version": "test04a-provider-preflight-v1",
+  "profileSource": "../../german-verbs-unseen-evaluation-v1/profiles.json",
+  "sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "https://developers.openai.com/api/docs/pricing",
+    "https://developers.openai.com/api/docs/guides/structured-outputs"
+  ],
+  "inputUsdPerMillion": 2,
+  "outputUsdPerMillion": 10,
+  "cachedInputUsdPerMillion": 0.1,
+  "cacheWrite30mUsdPerMillion": 2.5,
+  "serviceTier": "default",
+  "model": "gpt-6.2-sol",
+  "reasoningEffort": "medium",
+  "timeoutSeconds": 75,
+  "maxOutputTokens": 4096,
+  "explicitPrefixCaching": false,
+  "format": "Responses text format;plain JSON array validated locally. Structured Outputs root requires an object,so no object wrapper or producer semantic metadata is introduced.",
+  "sizeLimits": {
+    "providerResponseBytes": 1048576,
+    "arrayPayloadBytes": 65536,
+    "maxElements": 1024,
+    "maxStringCharacters": 1024
+  },
+  "limitRationale": "Retain the Test03 content output cap4096 including reasoning;transport and array bounds exceed feasible ordinary lexical output and constrain resources without selecting meanings.",
+  "countingCallPrice": "zero configured;physical attempts retained",
+  "proposedMaximumUsd": 5,
+  "proposedDurationHours": 4,
+  "financialApprovalReceived": false,
+  "databaseCalibrationComplete": false,
+  "paidDispatched": false,
+  "priceAccessDate": "2026-12-15"
+}

@@ -68,7 +68,12 @@ public sealed class OpenAiDictionaryIsolatedBillingTests
 
     private sealed class Handler(Func<HttpRequestMessage, Task<HttpResponseMessage>> send) : HttpMessageHandler
     {
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) => send(request);
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
+        {
+            var call = new CapturedRequest(request.RequestUri!.AbsoluteUri,
+                await request.Content!.ReadAsStringAsync(token), request.Headers.Authorization?.Scheme);
+            return await MatchRequestedModelAsync(await send(request), call, token);
+        }
     }
 }
 

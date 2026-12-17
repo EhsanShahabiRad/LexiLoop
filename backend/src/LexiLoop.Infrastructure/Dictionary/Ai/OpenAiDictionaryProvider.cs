@@ -15,6 +15,7 @@ public sealed partial class OpenAiDictionaryProvider :
 {
     private static readonly DiagnosticListener Diagnostics = new("LexiLoop.OpenAiDictionary");
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private readonly OpenAiDictionaryModels models;
     private readonly OpenAiDictionaryTransport transport;
     private readonly OpenAiDictionaryCallLimiter limiter;
     private readonly IDictionaryAiWorkAuthorizer[] authorizers;
@@ -49,11 +50,13 @@ public sealed partial class OpenAiDictionaryProvider :
         TimeProvider? timeProvider = null,
         OpenAiDictionaryRunBudget? runBudget = null,
         bool enforceCostLimits = true,
-        ILogger<OpenAiDictionaryProvider>? logger = null)
+        ILogger<OpenAiDictionaryProvider>? logger = null,
+        OpenAiDictionaryModels? models = null)
     {
         ArgumentNullException.ThrowIfNull(transport);
         ArgumentNullException.ThrowIfNull(limiter);
         ArgumentNullException.ThrowIfNull(authorizers);
+        this.models = models ?? OpenAiDictionaryModels.Default;
         this.transport = transport;
         this.limiter = limiter;
         this.authorizers = authorizers.ToArray();
@@ -178,6 +181,7 @@ public sealed partial class OpenAiDictionaryProvider :
     {
         cancellationToken.ThrowIfCancellationRequested();
         var wireSchema = wireSchemaVersion ?? scope.SchemaVersion;
+        var modelProfile = OpenAiDictionaryPolicy.ModelFor(scope.SchemaVersion, wireSchemaVersion is not null, models);
         if (wireSchemaVersion is not null && (wireSchema != DictionaryAiCoreQualityContract.WireFor(scope.SchemaVersion)
             || request is not DictionaryAiCoreQualityRequest quality || quality.ParentSchemaVersion != scope.SchemaVersion
             || quality.Stage != scope.Stage))
@@ -225,7 +229,9 @@ public sealed partial class OpenAiDictionaryProvider :
             protocol = requestedProtocol;
             identity = current;
             var assessment = OpenAiDictionaryPolicy.IsCoverage(scope.SchemaVersion);
-            deadline ??= UtcNow.AddSeconds(assessment ? 180 : OpenAiDictionaryPolicy.IsCore(scope.Stage) ? 60 : 180);
+            deadline ??= UtcNow.AddSeconds(OpenAiDictionaryPolicy.IsCurrentVerb(scope.SchemaVersion)
+                ? LexiLoop.Domain.Models.Dictionary.DictionaryQueryJob.FocusedVerbExecutionSeconds
+                : assessment ? 180 : OpenAiDictionaryPolicy.IsCore(scope.Stage) ? 60 : 180);
             var permit = await PermitAsync(scope, null, cancellationToken);
             deadline = EffectiveDeadline(permit);
             var schema = OpenAiDictionarySchema.ForRequest<TWire>(scope.Stage, wireSchema, request);
@@ -233,10 +239,10 @@ public sealed partial class OpenAiDictionaryProvider :
             ValidateContextStrings(context);
             var countRequest = new JsonObject
             {
-                ["model"] = OpenAiDictionaryPolicy.Model,
-                ["instructions"] = OpenAiDictionaryPrompts.ForRequest(scope.Stage, wireSchema, request),
-                ["input"] = context.GetRawText(),
-                ["reasoning"] = new JsonObject { ["effort"] = "none" },
+                ["model"] = modelProfile.Model,
+                ["instructions"] = OpenAiDictionaryPrompts.ForRequest(scope.Stage, wireSchema, request, models),
+                ["input"] = request is DictionaryAiCoreQualityRequest { SchemaVersion: DictionaryAiCoreQualityContract.TranslationDefinitionSchema } packedQuality
+                    ? OpenAiDictionaryQualityInput.Create(packedQuality) : context.GetRawText(),
                 ["tools"] = new JsonArray(),
                 ["text"] = new JsonObject
                 {
@@ -247,13 +253,18 @@ public sealed partial class OpenAiDictionaryProvider :
                     }
                 }
             };
+            if (modelProfile.ReasoningEffort is not null)
+                countRequest["reasoning"] = new JsonObject { ["effort"] = modelProfile.ReasoningEffort };
+            if (models.PromptCaching) OpenAiDictionaryCacheTransport.AddBreakpoint(countRequest);
             var generation = (JsonObject)countRequest.DeepClone();
-            var limits = OpenAiDictionaryPolicy.StageLimits(scope.Stage, scope.SchemaVersion);
+            var limits = OpenAiDictionaryPolicy.StageLimits(scope.Stage, scope.SchemaVersion, wireSchemaVersion is not null, models);
             generation["max_output_tokens"] = limits.MaxOutputTokens;
             generation["store"] = false;
             generation["service_tier"] = "default";
-            if (runBudget is not null || journal is not null)
-                generation["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
+            if (modelProfile.SendPromptCacheOptions && (runBudget is not null || journal is not null))
+                generation["prompt_cache_options"] = models.PromptCaching
+                    ? new JsonObject { ["mode"] = "explicit", ["ttl"] = "30m" }
+                    : new JsonObject { ["mode"] = "explicit" };
             var countBytes = Bytes(countRequest);
             var generationBytes = Bytes(generation);
             Guid? countAttemptId = journal is null ? null : await journal.PrepareCountAsync(scope, permit, cancellationToken);
@@ -285,7 +296,7 @@ public sealed partial class OpenAiDictionaryProvider :
                 OpenAiDictionaryBudget.Reservation reservation;
                 try
                 {
-                    reservation = budget.Reserve(scope.LexemeRef, input, limits.MaxOutputTokens);
+                    reservation = budget.ReserveProfile(scope.LexemeRef, input, limits.MaxOutputTokens, modelProfile);
                 }
                 catch (DictionaryAiProviderException exception)
                     when (exception.ReasonCode is "chain_budget_limit" or "job_cost_limit")
@@ -295,14 +306,16 @@ public sealed partial class OpenAiDictionaryProvider :
                 }
 
                 var reservedUsd = reservation.Usd;
-                var runReservation = runBudget?.Reserve(input, limits.MaxOutputTokens);
+                OpenAiDictionaryRunBudget.Reservation? runReservation = null;
+                var dispatchStarted = false;
                 OpenAiDictionaryTransport.Reply reply;
                 Guid? durableAttemptId = null;
                 var durableSettled = false;
                 var billingSettled = false;
-                var failurePhase = "dispatch";
+                var failurePhase = "prepare";
                 try
                 {
+                    runReservation = runBudget?.ReserveProfile(input, limits.MaxOutputTokens, modelProfile);
                     if (journal is not null)
                         durableAttemptId = await journal.PrepareGenerationAsync(scope, permit, countAttemptId!.Value,
                             input, limits.MaxOutputTokens, cancellationToken);
@@ -311,8 +324,13 @@ public sealed partial class OpenAiDictionaryProvider :
                         await recorder.RecordAttemptAsync(scope, permit, cancellationToken);
                     }
 
+                    failurePhase = "dispatch";
                     reply = await SendAsync(scope, permit, "responses", generationBytes, limits.Timeout,
-                        cancellationToken, durableAttemptId);
+                        cancellationToken, durableAttemptId, () =>
+                        {
+                            if (runReservation is not null) runBudget!.MarkDispatched(runReservation);
+                            dispatchStarted = true;
+                        });
                     if (reply.Status != HttpStatusCode.OK)
                     {
                         if (journal is not null)
@@ -337,34 +355,29 @@ public sealed partial class OpenAiDictionaryProvider :
 
                     failurePhase = "validate_billing";
                     using var document = OpenAiDictionaryTransport.Parse(reply.Body);
-                    if (runBudget is not null || journal is not null) ValidateModel(document.RootElement);
+                    ValidateModel(document.RootElement, modelProfile.ResponseModel ?? modelProfile.Model);
                     if (runBudget is not null && document.RootElement.TryGetProperty("service_tier", out var tier)
                         && tier.GetString() != "default")
                         throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-                    if (runBudget is not null) ValidateRunUsage(document.RootElement);
-                    if (journal is not null)
-                    {
-                        ValidateRunUsage(document.RootElement);
-                        if (document.RootElement.GetProperty("model").GetString() != OpenAiDictionaryPolicy.Model)
-                            throw OpenAiDictionaryPolicy.Reject("model_mismatch");
-                    }
+                    var cache = runBudget is not null || journal is not null || models.ResearchExecution
+                        ? ValidateRunUsage(document.RootElement, modelProfile) : DictionaryAiCacheUsage.None;
                     failurePhase = "settle_stage";
-                    Settle(reservation, document.RootElement);
+                    Settle(reservation, document.RootElement, cache);
                     if (durableAttemptId.HasValue)
                     {
                         failurePhase = "settle_durable";
                         using var settlement = new CancellationTokenSource(TimeSpan.FromSeconds(5));
                         var amount = Math.Ceiling(reservation.Usd * 100000000m) / 100000000m;
-                        await journal!.SettleGenerationAsync(durableAttemptId.Value, reservation.Input,
-                            reservation.Output, reservation.Reasoning, amount, settlement.Token);
+                        await journal!.SettleGenerationWithCacheAsync(durableAttemptId.Value, reservation.Input,
+                            reservation.Output, reservation.Reasoning, amount, cache, settlement.Token);
                         durableSettled = true;
                     }
                     failurePhase = "settle_run";
                     if (runReservation is not null)
-                        runBudget!.Settle(runReservation, reservation.Input, reservation.Output, reservation.Reasoning);
+                        runBudget!.Settle(runReservation, reservation.Input, reservation.Output, reservation.Reasoning, cache);
                     billingSettled = true;
                     failurePhase = "read_payload";
-                    var payload = Payload(document.RootElement);
+                    var payload = Payload(document.RootElement, modelProfile.ResponseModel ?? modelProfile.Model);
                     if (payload.Length > (scope.Stage == "query_resolution" ? 32768 : 262144))
                     {
                         throw OpenAiDictionaryPolicy.Reject("response_limit");
@@ -392,23 +405,35 @@ public sealed partial class OpenAiDictionaryProvider :
                 }
                 finally
                 {
-                    if (durableAttemptId.HasValue && !durableSettled)
+                    try
                     {
-                        using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-                        await journal!.UnknownAsync(durableAttemptId.Value, cleanup.Token);
+                        if (durableAttemptId.HasValue && !durableSettled)
+                        {
+                            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                            await journal!.UnknownAsync(durableAttemptId.Value, cleanup.Token);
+                        }
                     }
-                    if (runReservation is not null) runBudget!.Abandon(runReservation);
-                    lock (usage)
+                    finally
                     {
-                        usage.Add(new(permit.WorkItemId, scope.Stage, OpenAiDictionaryPolicy.Model,
-                            OpenAiDictionaryPolicy.Prompt(wireSchema), wireSchema,
-                            scope.CompletenessProfileVersion, OpenAiDictionaryPolicy.Limits(wireSchema),
-                            scope.LexemeRef, attempt + 1,
-                            reservation.IsSettled ? reservation.Input : null,
-                            reservation.IsSettled ? reservation.Output : null,
-                            reservation.IsSettled ? reservation.Reasoning : null,
-                            reservedUsd, reservation.IsSettled ? reservation.Usd : null,
-                            reservation.IsSettled));
+                        if (!dispatchStarted)
+                        {
+                            budget.CancelBeforeDispatch(reservation);
+                            if (runReservation is not null) runBudget!.CancelBeforeDispatch(runReservation);
+                        }
+                        else if (runReservation is not null) runBudget!.Abandon(runReservation);
+                        if (dispatchStarted) lock (usage)
+                        {
+                            usage.Add(new(permit.WorkItemId, scope.Stage, modelProfile.Model,
+                                OpenAiDictionaryPolicy.Prompt(wireSchema, models), wireSchema,
+                                scope.CompletenessProfileVersion, OpenAiDictionaryPolicy.Limits(wireSchema),
+                                scope.LexemeRef, attempt + 1,
+                                reservation.IsSettled ? reservation.Input : null,
+                                reservation.IsSettled ? reservation.Output : null,
+                                reservation.IsSettled ? reservation.Reasoning : null,
+                                reservedUsd, reservation.IsSettled ? reservation.Usd : null,
+                                reservation.IsSettled)
+                            { CacheUsage = models.ResearchExecution && reservation.IsSettled ? reservation.Cache : null });
+                        }
                     }
                 }
             }
@@ -443,7 +468,7 @@ public sealed partial class OpenAiDictionaryProvider :
 
     private async Task<OpenAiDictionaryTransport.Reply> SendAsync(
         DictionaryAiWorkScope scope, DictionaryAiWorkPermit expected, string endpoint, byte[] body,
-        TimeSpan timeout, CancellationToken cancellationToken, Guid? durableAttemptId = null)
+        TimeSpan timeout, CancellationToken cancellationToken, Guid? durableAttemptId = null, Action? generationDispatch = null)
     {
         var permit = await PermitAsync(scope, expected, cancellationToken);
         var remaining = EffectiveDeadline(permit) - UtcNow;
@@ -456,13 +481,19 @@ public sealed partial class OpenAiDictionaryProvider :
 
         using var bounded = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         bounded.CancelAfter(limit);
+        limiter.EnsureNotSuspended();
+        using var request = transport.Prepare(endpoint, body);
+        bounded.Token.ThrowIfCancellationRequested();
         runBudget?.EnsureCanDispatch();
+        // Durable dispatch authorization is conservative: an ambiguous gate outcome retains the reservation.
+        if (durableAttemptId.HasValue) generationDispatch?.Invoke();
         using var slot = durableAttemptId.HasValue && authorizers[0] is IDictionaryQueryWorkJournal journal
             ? await journal.DispatchAsync(durableAttemptId.Value, bounded.Token) : limiter.Enter();
         try
         {
             runBudget?.EnsureCanDispatch();
-            var reply = await transport.SendAsync(endpoint, body, bounded.Token);
+            if (!durableAttemptId.HasValue) generationDispatch?.Invoke();
+            var reply = await transport.SendAsync(request, bounded.Token);
             if (reply.Status == HttpStatusCode.OK)
             {
                 limiter.Success();
@@ -580,7 +611,7 @@ public sealed partial class OpenAiDictionaryProvider :
         }
     }
 
-    private void Settle(OpenAiDictionaryBudget.Reservation reservation, JsonElement root)
+    private void Settle(OpenAiDictionaryBudget.Reservation reservation, JsonElement root, DictionaryAiCacheUsage cache)
     {
         try
         {
@@ -590,7 +621,7 @@ public sealed partial class OpenAiDictionaryProvider :
             var reasoning = values.TryGetProperty("output_tokens_details", out var details)
                 && details.ValueKind == JsonValueKind.Object
                 && details.TryGetProperty("reasoning_tokens", out var count) ? count.GetInt32() : 0;
-            budget.Settle(reservation, input, output, reasoning);
+            budget.Settle(reservation, input, output, reasoning, cache);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException
             or FormatException or OverflowException or DictionaryAiProviderException)
@@ -600,43 +631,18 @@ public sealed partial class OpenAiDictionaryProvider :
         }
     }
 
-    private static void ValidateRunUsage(JsonElement root)
+    private DictionaryAiCacheUsage ValidateRunUsage(JsonElement root, OpenAiDictionaryModelProfile profile)
     {
-        var values = root.GetProperty("usage");
-        var inputTokens = values.GetProperty("input_tokens").GetInt32();
-        var outputTokens = values.GetProperty("output_tokens").GetInt32();
-        if (values.GetProperty("total_tokens").GetInt32() != checked(inputTokens + outputTokens))
-            throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-        if (values.EnumerateObject().Any(property => property.Name is not
-            ("input_tokens" or "output_tokens" or "total_tokens" or "input_tokens_details" or "output_tokens_details")))
-            throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-        if (values.TryGetProperty("input_tokens_details", out var details))
-        {
-            if (details.ValueKind != JsonValueKind.Object
-                || details.EnumerateObject().Any(property => property.Name is not
-                    ("cached_tokens" or "cache_write_tokens" or "cache_write_tokens_details")))
-                throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-            if (details.TryGetProperty("cached_tokens", out var cached)
-                && cached.GetInt32() != 0)
-                throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-            if (details.TryGetProperty("cache_write_tokens", out var written) && written.GetInt32() != 0)
-                throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-            if (details.TryGetProperty("cache_write_tokens_details", out var writes)
-                && (writes.ValueKind != JsonValueKind.Object
-                    || writes.EnumerateObject().Any(property => property.Name is not
-                        ("ttl_30m_tokens" or "ttl_12h_tokens") || property.Value.GetInt32() != 0)))
-                throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
-        }
-        if (values.TryGetProperty("output_tokens_details", out var output)
-            && (output.ValueKind != JsonValueKind.Object
-                || output.EnumerateObject().Any(property => property.Name != "reasoning_tokens")))
-            throw OpenAiDictionaryPolicy.Reject("usage_mismatch");
+        var cache = OpenAiDictionaryCacheTransport.ReadUsage(root, models.PromptCaching);
+        var usage = root.GetProperty("usage");
+        _ = profile.Cost(usage.GetProperty("input_tokens").GetInt32(), usage.GetProperty("output_tokens").GetInt32(), cache);
+        return cache;
     }
 
-    private void ValidateModel(JsonElement root)
+    private void ValidateModel(JsonElement root, string expectedModel)
     {
         if (!root.TryGetProperty("model", out var model) || model.ValueKind != JsonValueKind.String
-            || model.GetString() != OpenAiDictionaryPolicy.Model)
+            || model.GetString() != expectedModel)
         {
             limiter.Disable();
             throw OpenAiDictionaryPolicy.Reject("model_mismatch");

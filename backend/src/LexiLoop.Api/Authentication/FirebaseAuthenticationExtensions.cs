@@ -65,10 +65,13 @@ public static class FirebaseAuthenticationExtensions
                     var current = context.HttpContext.RequestServices.GetRequiredService<CurrentUserContext>();
                     current.Authenticate(new(subject, email, name, picture, true,
                         DateTimeOffset.FromUnixTimeSeconds(authTime).UtcDateTime));
+                    var cancellationToken = context.HttpContext.RequestAborted;
                     try
                     {
+                        cancellationToken.ThrowIfCancellationRequested();
                         var local = await context.HttpContext.RequestServices.GetRequiredService<IUserSessionService>()
-                            .FindAsync(subject, context.HttpContext.RequestAborted);
+                            .FindAsync(subject, cancellationToken);
+                        cancellationToken.ThrowIfCancellationRequested();
                         if (local is not null)
                         {
                             current.Resolve(local.Id);
@@ -76,7 +79,11 @@ public static class FirebaseAuthenticationExtensions
                                 new(LocalUserId, local.Id.ToString()), new(LocalRole, local.Role)]);
                         }
                     }
-                    catch (DbException)
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        context.NoResult();
+                    }
+                    catch (Exception exception) when (exception is DbException or OperationCanceledException)
                     {
                         context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
                         context.Fail("Identity storage is unavailable.");
@@ -84,7 +91,12 @@ public static class FirebaseAuthenticationExtensions
                 },
                 OnChallenge = context =>
                 {
-                    if (context.Response.StatusCode == StatusCodes.Status503ServiceUnavailable)
+                    if (context.HttpContext.RequestAborted.IsCancellationRequested)
+                    {
+                        context.Response.StatusCode = StatusCodes.Status499ClientClosedRequest;
+                        context.HandleResponse();
+                    }
+                    else if (context.Response.StatusCode == StatusCodes.Status503ServiceUnavailable)
                         context.HandleResponse();
                     return Task.CompletedTask;
                 }

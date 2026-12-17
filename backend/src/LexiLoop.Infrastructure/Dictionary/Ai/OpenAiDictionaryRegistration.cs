@@ -13,6 +13,8 @@ public static class OpenAiDictionaryRegistration
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
+        if (!services.Any(item => item.ServiceType == typeof(OpenAiDictionaryModels)))
+            services.AddSingleton(OpenAiDictionaryModels.FromConfiguration(configuration));
         services.TryAddSingleton<OpenAiDictionaryCallLimiter>();
         services.TryAddSingleton(_ => new OpenAiDictionaryTransport(
             new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
@@ -28,7 +30,8 @@ public static class OpenAiDictionaryRegistration
             runBudget: provider.GetService<DevelopmentDictionaryAi>() is null
                 ? provider.GetService<OpenAiDictionaryRunBudget>() : null,
             enforceCostLimits: provider.GetService<DevelopmentDictionaryAi>() is null,
-            logger: provider.GetService<ILogger<OpenAiDictionaryProvider>>()));
+            logger: provider.GetService<ILogger<OpenAiDictionaryProvider>>(),
+            models: provider.GetRequiredService<OpenAiDictionaryModels>()));
         services.AddScoped<IDictionaryQueryDiscoveryProvider>(provider =>
             provider.GetRequiredService<OpenAiDictionaryProvider>());
         services.AddScoped<IDictionaryAiQueryResolutionProvider>(provider =>

@@ -1,0 +1,271 @@
+{
+  "order": 162,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V17-empty-form",
+  "query": "vergewisserte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000162",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_b6d61d29c3bc4abe86d1ebc84905b82c",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 21434.81,
+      "firstUsableMs": 20987.1499,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "vergewissern",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "make sure",
+                    "definition": "Check that something is true or that a required condition has been met."
+                  },
+                  {
+                    "text": "check",
+                    "definition": "Look or ask to find out whether something is as expected."
+                  },
+                  {
+                    "text": "verify",
+                    "definition": "Confirm that a fact or assumption is correct by checking the evidence."
+                  },
+                  {
+                    "text": "ascertain",
+                    "definition": "Establish with certainty whether something is true by making inquiries or checking."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "vergewisserte",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 0,
+        "incorrect": 6,
+        "required": 3,
+        "covered": 0,
+        "missing": 3,
+        "unscored": 5,
+        "precision": 0,
+        "coverage": 0,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "pos": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 4,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "2010ee8b-88fc-46eb-abc7-7f0f1fb5cd73",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 283.028,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "4872028e-cbfe-4114-9e1d-48ff2a60371f",
+      "countCallId": null
+    },
+    {
+      "id": "6874a098-e7b5-4592-8b4f-f5aafab04d85",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1165.302,
+      "inputTokens": 1000,
+      "outputTokens": 127,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229800,
+      "actualUsd": 0.00016350,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "4872028e-cbfe-4114-9e1d-48ff2a60371f",
+      "countCallId": "2010ee8b-88fc-46eb-abc7-7f0f1fb5cd73"
+    },
+    {
+      "id": "35f71af9-d95d-40c9-a2f7-4c81dadc5def",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 286.025,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1496,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "4872028e-cbfe-4114-9e1d-48ff2a60371f",
+      "countCallId": null
+    },
+    {
+      "id": "c9185b1d-3e3f-428f-905a-bd29e5cb14ec",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1863.131,
+      "inputTokens": 1496,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04844000,
+      "actualUsd": 0.00403200,
+      "countedInputTokens": 1496,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "4872028e-cbfe-4114-9e1d-48ff2a60371f",
+      "countCallId": "35f71af9-d95d-40c9-a2f7-4c81dadc5def"
+    },
+    {
+      "id": "15381754-8c45-41ed-9f53-993218c053bc",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 292.075,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2800,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "b10f9bc2-a1e6-4545-9a4f-f492e0c90617",
+      "countCallId": null
+    },
+    {
+      "id": "0089abfa-45bb-4986-aa85-79e78d6a3813",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8726.427,
+      "inputTokens": 2800,
+      "outputTokens": 694,
+      "reasoningTokens": 149,
+      "reservedUsd": 0.05496000,
+      "actualUsd": 0.01254000,
+      "countedInputTokens": 2800,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "b10f9bc2-a1e6-4545-9a4f-f492e0c90617",
+      "countCallId": "15381754-8c45-41ed-9f53-993218c053bc"
+    },
+    {
+      "id": "ddaaaaaa-556a-4f0e-8a95-9fa21b7a2c8d",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 269.486,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1791,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "b10f9bc2-a1e6-4545-9a4f-f492e0c90617",
+      "countCallId": null
+    },
+    {
+      "id": "eced0f32-5cde-4660-b689-22b59e0ede6b",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 3668.524,
+      "inputTokens": 1791,
+      "outputTokens": 269,
+      "reasoningTokens": 30,
+      "reservedUsd": 0.04991500,
+      "actualUsd": 0.00627200,
+      "countedInputTokens": 1791,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "b10f9bc2-a1e6-4545-9a4f-f492e0c90617",
+      "countCallId": "ddaaaaaa-556a-4f0e-8a95-9fa21b7a2c8d"
+    }
+  ],
+  "failure": null
+}

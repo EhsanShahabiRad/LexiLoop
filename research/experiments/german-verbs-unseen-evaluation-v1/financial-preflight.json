@@ -1,0 +1,113 @@
+{
+  "version": "lexiloop-unseen-financial-preflight-v1",
+  "authorizesPaidRun": false,
+  "proposedMaximumUsd": 10,
+  "proposedValidityHours": 4,
+  "target": {
+    "port": 55480,
+    "dataDirectory": "C:/Users/ehsan/AppData/Local/Temp/lexiloop-benchmark-test03-20261214-8HSKGZ/cluster"
+  },
+  "host": "127.0.0.1",
+  "user": "lexiloop_test",
+  "priceVerifiedDate": "2026-12-14",
+  "priceSources": [
+    "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "https://developers.openai.com/api/docs/pricing"
+  ],
+  "mapping": {
+    "model": "gpt-6-luna",
+    "reasoningEffort": "none",
+    "inputUsdPerMillion": 0.1,
+    "outputUsdPerMillion": 0.5,
+    "timeoutSeconds": 20,
+    "maxOutputTokens": 4096,
+    "responseModel": null,
+    "sendPromptCacheOptions": true
+  },
+  "content": {
+    "model": "gpt-6.2-sol",
+    "reasoningEffort": "medium",
+    "inputUsdPerMillion": 2,
+    "outputUsdPerMillion": 10,
+    "timeoutSeconds": 75,
+    "maxOutputTokens": 4096,
+    "responseModel": null,
+    "sendPromptCacheOptions": true
+  },
+  "previousMeasuredCosts": {
+    "directEmptyRequests": 16,
+    "directEmptyUsd": 0.119212,
+    "hybridEmptyRequests": 16,
+    "hybridEmptyUsd": 0.5919856
+  },
+  "estimate": {
+    "direct128Usd": 0.953696,
+    "hybridEmpty80Usd": 2.959928,
+    "totalUsd": 3.913624,
+    "assumption": "Other 48 Hybrid observations reuse usable seeded owners without AI; unseen polysemy, paging, failures and variance may raise costs. Not a guarantee of completing 384 under USD10."
+  },
+  "timeEstimateHours": [
+    1.5,
+    3
+  ],
+  "timeCaution": "Conservative timeouts and 20 physical calls/minute may exceed estimate. Stop at expiry; no automatic continuation.",
+  "approvalRule": "Test03 section10 requires fresh explicit approval of budget,duration,target after all provider-free checks and freeze.",
+  "unknownBilling": "Preserve existing run-wide suspension and no retry; new authorization required for any continuation.",
+  "disabledTemplate": "approval-template.disabled.json has no spend authority and must fail live validation.",
+  "estimateSource": {
+    "path": "research/experiments/german-verbs-final-comparison-v1/observations/interrupted-20261214-f1f9ab91/run.json",
+    "runId": "f1f9ab91-6406-4db3-a252-97e16cfdf36a",
+    "filter": "cold, repetition 1 or 2, empty snapshot; source of Test02 matched sample",
+    "groups": [
+      {
+        "arm": "direct_llm",
+        "n": 16,
+        "orders": [
+          2,
+          5,
+          8,
+          11,
+          14,
+          17,
+          20,
+          23,
+          109,
+          112,
+          115,
+          118,
+          121,
+          124,
+          127,
+          130
+        ],
+        "knownUsd": 0.11921200000000001,
+        "unknownCalls": 0
+      },
+      {
+        "arm": "hybrid",
+        "n": 16,
+        "orders": [
+          3,
+          6,
+          9,
+          12,
+          15,
+          18,
+          21,
+          24,
+          110,
+          113,
+          116,
+          119,
+          122,
+          125,
+          128,
+          131
+        ],
+        "knownUsd": 0.5919856000000001,
+        "unknownCalls": 0
+      }
+    ]
+  }
+}

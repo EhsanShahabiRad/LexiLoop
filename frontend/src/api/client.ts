@@ -1,3 +1,4 @@
+import type { LeitnerDeckDto, SubmitLeitnerReviewRequest, LeitnerReviewResultDto } from "./types";
 import type { DictionaryDetailsRequest, DictionaryDetailsResult } from "./types";
 import type {
   CollectionDto,
@@ -40,6 +41,10 @@ function query(params: Record<string, string | undefined>): string {
 }
 
 export const api = {
+  getLeitnerDeck: (languagePairId: string, signal?: AbortSignal) =>
+    request<LeitnerDeckDto>(`/api/user/review?${query({ languagePairId })}`, { signal }),
+  submitLeitnerReview: (id: string, body: SubmitLeitnerReviewRequest, signal?: AbortSignal) =>
+    request<LeitnerReviewResultDto>(`/api/user/review/${id}`, { method: "POST", body: JSON.stringify(body), signal }),
   requestDictionaryDetails: (body: DictionaryDetailsRequest, signal?: AbortSignal) =>
     request<DictionaryDetailsResult>("/api/dictionary/details", { method: "POST", body: JSON.stringify(body), signal }),
   readDictionaryDetails: (id: string, signal?: AbortSignal) =>

@@ -1,0 +1,187 @@
+{
+  "order": 161,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V17-empty-form",
+  "query": "vergewisserte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000161",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_7de871c30dd7487eadde05987c094e83",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 8009.8142,
+      "firstUsableMs": 8009.815,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "sich vergewissern",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Durch Nachpr\u00FCfen oder Nachfragen Gewissheit dar\u00FCber erlangen, dass etwas zutrifft.",
+                "translations": [
+                  {
+                    "text": "make sure",
+                    "definition": "To check that something is true or that a condition has been met."
+                  },
+                  {
+                    "text": "verify",
+                    "definition": "To establish that something is true or accurate by checking the facts."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "sich vergewissern",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "vergewisserte",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "vergewisserte",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              },
+              {
+                "text": "vergewisserte",
+                "type": "finite",
+                "mood": "subjunctive_ii",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "vergewisserte",
+                "type": "finite",
+                "mood": "subjunctive_ii",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 0,
+        "incorrect": 4,
+        "required": 3,
+        "covered": 0,
+        "missing": 3,
+        "unscored": 7,
+        "precision": 0,
+        "coverage": 0,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "pos": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "cb3b7a0b-320c-4067-b4ee-f2a9d8bf32e4",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 246.8683,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "937c640d-5726-4724-8caf-a94f189b195a",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7761.2402,
+      "inputTokens": 510,
+      "outputTokens": 650,
+      "reasoningTokens": 188,
+      "reservedUsd": 0.04351,
+      "actualUsd": 0.00752,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "cb3b7a0b-320c-4067-b4ee-f2a9d8bf32e4"
+    }
+  ],
+  "failure": null
+}

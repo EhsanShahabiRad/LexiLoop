@@ -1,0 +1,200 @@
+{
+  "order": 20,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V02-empty-lemma",
+  "query": "murmeln",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000020",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_499e7b1d1fcc4c94b99e9e0accc4f8e5",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 11302.2777,
+      "firstUsableMs": 11302.2782,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "murmeln",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Leise und oft undeutlich sprechen.",
+                "translations": [
+                  {
+                    "text": "mutter",
+                    "definition": "To say something quietly and indistinctly, often under one\u0027s breath."
+                  },
+                  {
+                    "text": "murmur",
+                    "definition": "To say something in a soft, low voice."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Von flie\u00DFendem Wasser: ein leises, gleichm\u00E4\u00DFiges Ger\u00E4usch von sich geben.",
+                "translations": [
+                  {
+                    "text": "murmur",
+                    "definition": "To make a soft, continuous sound, as flowing water does."
+                  },
+                  {
+                    "text": "babble",
+                    "definition": "To make a gentle, rippling sound while flowing, as a brook does."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "murmeln",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "murmeln",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "murmeln",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              },
+              {
+                "text": "murmeln",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "first",
+                "number": "plural"
+              },
+              {
+                "text": "murmeln",
+                "type": "finite",
+                "mood": "subjunctive I",
+                "tense": "present",
+                "person": "third",
+                "number": "plural"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 3,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 9,
+        "precision": 0.5,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 3,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.25,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "49ea4357-41fe-40b1-83c3-db83130a6061",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 253.9053,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "961c0098-9de2-4d0d-8d13-a88358466c3f",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 11046.9058,
+      "inputTokens": 509,
+      "outputTokens": 737,
+      "reasoningTokens": 212,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.008388,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "49ea4357-41fe-40b1-83c3-db83130a6061"
+    }
+  ],
+  "failure": null
+}

@@ -1,0 +1,204 @@
+{
+  "order": 214,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V02-empty-form",
+  "query": "murmelte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000214",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_76f10d40b6a447658177edb7374e7b8c",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 9866.9355,
+      "firstUsableMs": 9866.9359,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "murmeln",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Leise und undeutlich sprechen.",
+                "translations": [
+                  {
+                    "text": "mumble",
+                    "definition": "To speak quietly and indistinctly so that the words are hard to understand."
+                  },
+                  {
+                    "text": "mutter",
+                    "definition": "To say something in a low voice, often to oneself or under one\u0027s breath."
+                  },
+                  {
+                    "text": "murmur",
+                    "definition": "To say something in a soft, low voice."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Ein leises, gleichm\u00E4\u00DFiges Ger\u00E4usch von sich geben, besonders von flie\u00DFendem Wasser.",
+                "translations": [
+                  {
+                    "text": "murmur",
+                    "definition": "To make a soft, continuous sound like that of gently flowing water."
+                  },
+                  {
+                    "text": "babble",
+                    "definition": "To make a gentle, rippling sound as a stream flows."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "murmeln",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "murmelte",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "murmelte",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              },
+              {
+                "text": "murmelte",
+                "type": "finite",
+                "mood": "subjunctive_ii",
+                "tense": "preterite",
+                "person": "first",
+                "number": "singular"
+              },
+              {
+                "text": "murmelte",
+                "type": "finite",
+                "mood": "subjunctive_ii",
+                "tense": "preterite",
+                "person": "third",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 4,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 10,
+        "precision": 0.4285714285714285714285714286,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 4,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.2,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "12da10be-6b53-4df2-83a4-64cc1628ed04",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 235.6847,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "c8753a61-0bbc-437b-a703-5c69986264ec",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 9629.7394,
+      "inputTokens": 509,
+      "outputTokens": 750,
+      "reasoningTokens": 182,
+      "reservedUsd": 0.043505,
+      "actualUsd": 0.008518,
+      "countedInputTokens": 509,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "12da10be-6b53-4df2-83a4-64cc1628ed04"
+    }
+  ],
+  "failure": null
+}

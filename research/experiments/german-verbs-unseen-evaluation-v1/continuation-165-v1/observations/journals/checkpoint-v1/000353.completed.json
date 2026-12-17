@@ -1,0 +1,267 @@
+{
+  "order": 353,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 2,
+  "caseId": "V17-empty-form",
+  "query": "vergewisserte",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000353",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_3c04f98ed7464ed7b1b5610142712993",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 21379.5626,
+      "firstUsableMs": 20935.6325,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "vergewissern",
+            "variant": "inseparable_stem_stress",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "make sure",
+                    "definition": "Check for yourself that something is true or that a condition is met."
+                  },
+                  {
+                    "text": "verify",
+                    "definition": "Confirm the truth or accuracy of something by checking the available evidence."
+                  },
+                  {
+                    "text": "ascertain",
+                    "definition": "Find out for certain whether something is the case by checking or inquiring."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "vergewisserte",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 3,
+        "covered": 3,
+        "missing": 0,
+        "unscored": 4,
+        "precision": 0.6,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "de895ed9-b385-489b-a430-8bfeadf19c60",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 291.443,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "d0c31cde-2027-4cf9-9ca6-db6155f2aab0",
+      "countCallId": null
+    },
+    {
+      "id": "3946f2fb-04f5-4e07-adf3-5311c3628cba",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1295.962,
+      "inputTokens": 1000,
+      "outputTokens": 132,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229800,
+      "actualUsd": 0.00016600,
+      "countedInputTokens": 1000,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "d0c31cde-2027-4cf9-9ca6-db6155f2aab0",
+      "countCallId": "de895ed9-b385-489b-a430-8bfeadf19c60"
+    },
+    {
+      "id": "589a0e25-ebaf-4596-9cd6-3f9ff2ec5f81",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 344.946,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1501,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "d0c31cde-2027-4cf9-9ca6-db6155f2aab0",
+      "countCallId": null
+    },
+    {
+      "id": "eba61e9f-0798-4179-bfb6-293f74a4affc",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 3157.86,
+      "inputTokens": 1501,
+      "outputTokens": 185,
+      "reasoningTokens": 79,
+      "reservedUsd": 0.04846500,
+      "actualUsd": 0.00485200,
+      "countedInputTokens": 1501,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "d0c31cde-2027-4cf9-9ca6-db6155f2aab0",
+      "countCallId": "589a0e25-ebaf-4596-9cd6-3f9ff2ec5f81"
+    },
+    {
+      "id": "43f85475-6753-4e7b-8590-cfcc2a549357",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 398.188,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2805,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "07c81ffe-1fa4-41f6-8efc-dc1d440d792b",
+      "countCallId": null
+    },
+    {
+      "id": "167e5fc2-2619-4cfd-844a-ab75a4e816a4",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 7546.217,
+      "inputTokens": 2805,
+      "outputTokens": 567,
+      "reasoningTokens": 106,
+      "reservedUsd": 0.05498500,
+      "actualUsd": 0.01128000,
+      "countedInputTokens": 2805,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "07c81ffe-1fa4-41f6-8efc-dc1d440d792b",
+      "countCallId": "43f85475-6753-4e7b-8590-cfcc2a549357"
+    },
+    {
+      "id": "b6502603-9a4b-4299-8f01-ebf1e0404ce3",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 437.35,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1640,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "07c81ffe-1fa4-41f6-8efc-dc1d440d792b",
+      "countCallId": null
+    },
+    {
+      "id": "b79253d9-3297-47f4-9e88-35972f7744a4",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 3079.241,
+      "inputTokens": 1640,
+      "outputTokens": 196,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04916000,
+      "actualUsd": 0.00524000,
+      "countedInputTokens": 1640,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "07c81ffe-1fa4-41f6-8efc-dc1d440d792b",
+      "countCallId": "b6502603-9a4b-4299-8f01-ebf1e0404ce3"
+    }
+  ],
+  "failure": null
+}

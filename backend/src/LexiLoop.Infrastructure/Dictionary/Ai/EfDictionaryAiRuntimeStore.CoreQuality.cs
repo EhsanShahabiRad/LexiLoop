@@ -48,7 +48,7 @@ public sealed partial class EfDictionaryAiRuntimeStore : IDictionaryAiCoreQualit
                 throw new DictionaryAiProviderException("context_changed");
         }
         value.Remove("qualityGate");
-        return value.ToJsonString(Json);
+        return WithoutTokenBilling(value.ToJsonString(Json));
     }
 
     public async Task RecordCoreQualityAsync(DictionaryAiStageWork work, object candidate,

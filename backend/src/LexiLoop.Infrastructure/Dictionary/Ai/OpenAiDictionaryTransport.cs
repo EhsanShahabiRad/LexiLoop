@@ -10,6 +10,12 @@ public sealed class OpenAiDictionaryTransport(HttpClient client, Func<string?> a
     internal async Task<Reply> SendAsync(
         string operation, byte[] body, CancellationToken cancellationToken)
     {
+        using var request = Prepare(operation, body);
+        return await SendAsync(request, cancellationToken);
+    }
+
+    internal HttpRequestMessage Prepare(string operation, byte[] body)
+    {
         if (operation is not ("responses" or "responses/input_tokens")
             || body.Length > OpenAiDictionaryPolicy.MaxRequestBytes)
         {
@@ -23,11 +29,16 @@ public sealed class OpenAiDictionaryTransport(HttpClient client, Func<string?> a
             throw OpenAiDictionaryPolicy.Reject("provider_not_configured");
         }
 
-        using var request = new HttpRequestMessage(HttpMethod.Post,
+        var request = new HttpRequestMessage(HttpMethod.Post,
             new Uri("https://api.openai.com/v1/" + operation));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
         request.Content = new ByteArrayContent(body);
         request.Content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        return request;
+    }
+
+    internal async Task<Reply> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
         using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead,
             cancellationToken);
         if (response.Content.Headers.ContentLength > OpenAiDictionaryPolicy.MaxResponseBytes)

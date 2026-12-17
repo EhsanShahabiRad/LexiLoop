@@ -1,0 +1,57 @@
+{
+  "id": "ae5d6751-22c9-4fcc-ba02-c63afdf5f5d8",
+  "observationId": "T04A-038",
+  "kind": "verification",
+  "endpoint": "/v1/responses",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+    "input": "{\u0022canonicalInfinitive\u0022:\u0022tragen\u0022,\u0022candidates\u0022:[{\u0022candidateId\u0022:\u0022T04A-038:C0001\u0022,\u0022originalText\u0022:\u0022to carry\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0002\u0022,\u0022originalText\u0022:\u0022to wear\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0003\u0022,\u0022originalText\u0022:\u0022to bear\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0004\u0022,\u0022originalText\u0022:\u0022to support\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0005\u0022,\u0022originalText\u0022:\u0022to hold up\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0006\u0022,\u0022originalText\u0022:\u0022to sustain\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0007\u0022,\u0022originalText\u0022:\u0022to shoulder\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0008\u0022,\u0022originalText\u0022:\u0022to assume\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0009\u0022,\u0022originalText\u0022:\u0022to cover\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0010\u0022,\u0022originalText\u0022:\u0022to pay for\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0011\u0022,\u0022originalText\u0022:\u0022to be responsible for\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0012\u0022,\u0022originalText\u0022:\u0022to yield\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0013\u0022,\u0022originalText\u0022:\u0022to produce\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0014\u0022,\u0022originalText\u0022:\u0022to be pregnant\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0015\u0022,\u0022originalText\u0022:\u0022to be in foal\u0022},{\u0022candidateId\u0022:\u0022T04A-038:C0016\u0022,\u0022originalText\u0022:\u0022to be audible at a distance\u0022}]}",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_test04b_paired_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "review",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "max_output_tokens": 4096,
+    "store": false,
+    "service_tier": "default"
+  }
+}

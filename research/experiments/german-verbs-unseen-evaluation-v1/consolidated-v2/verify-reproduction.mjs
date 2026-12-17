@@ -1,0 +1,12 @@
+import fs from 'node:fs/promises';import path from 'node:path';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';import {fileURLToPath} from 'node:url';
+const out=path.dirname(fileURLToPath(import.meta.url));
+const [vega,resvg,wasm]=process.argv.slice(2);if(!wasm)throw Error('Supply pinned Vega,resvg and WASM paths;no packages are downloaded.');
+const staticNames=new Set(['reviewed-bindings.json','source-recheck.json','assessment-conventions.json','verification.json','reproducibility-verification.json']);
+const candidates=(await fs.readdir(out)).filter(n=>n.endsWith('.csv')||(n.endsWith('.json')&&!staticNames.has(n))||['RESULTS.md','limitations.md'].includes(n));
+for(const sub of ['assessment','figures'])for(const n of await fs.readdir(out+'/'+sub))candidates.push(sub+'/'+n);
+const before=new Map(await Promise.all(candidates.sort().map(async n=>[n,await fs.readFile(out+'/'+n)])));
+const commands=[];
+const run=(script,args=[])=>{const argv=[out+'/'+script,...args];const stdout=execFileSync(process.execPath,argv,{encoding:'utf8',maxBuffer:16*1024*1024});commands.push({executable:process.execPath,arguments:argv,exitCode:0,stdout});};
+run('consolidate.mjs');run('prepare-assessment.mjs',[out+'/combined-view.json',out+'/combined-assessment-context.json',out+'/inputs.json',out+'/assessment']);run('materialize-judgments.mjs');run('analyze.mjs',[out]);run('archive-unavailable-attempts.mjs');run('write-results.mjs');run('render-figures.mjs',[out,vega,resvg,wasm]);
+for(const [n,b]of before)assert.ok(b.equals(await fs.readFile(out+'/'+n)),'Reproduction bytes differ: '+n);
+const result={version:'lexiloop-consolidated-reproduction-verification-v2',passed:true,comparedCompleteBytes:before.size,figureFiles:[...before.keys()].filter(n=>n.startsWith('figures/')).length,fileHashesCalculated:false,providerCalls:0,databaseWrites:0,commands};await fs.writeFile(out+'/reproducibility-verification.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify({passed:true,files:before.size,figures:result.figureFiles,providerCalls:0}));

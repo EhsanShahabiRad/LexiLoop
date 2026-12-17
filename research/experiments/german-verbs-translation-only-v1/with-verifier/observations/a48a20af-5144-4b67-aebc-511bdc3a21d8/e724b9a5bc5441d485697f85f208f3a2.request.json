@@ -1,0 +1,57 @@
+{
+  "id": "e724b9a5-bc54-41d4-8569-7f85f208f3a2",
+  "observationId": "T04A-042",
+  "kind": "verification",
+  "endpoint": "/v1/responses",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+    "input": "{\u0022canonicalInfinitive\u0022:\u0022basteln\u0022,\u0022candidates\u0022:[{\u0022candidateId\u0022:\u0022T04A-042:C0001\u0022,\u0022originalText\u0022:\u0022to do arts and crafts\u0022},{\u0022candidateId\u0022:\u0022T04A-042:C0002\u0022,\u0022originalText\u0022:\u0022to make things by hand\u0022},{\u0022candidateId\u0022:\u0022T04A-042:C0003\u0022,\u0022originalText\u0022:\u0022to craft\u0022},{\u0022candidateId\u0022:\u0022T04A-042:C0004\u0022,\u0022originalText\u0022:\u0022to tinker\u0022},{\u0022candidateId\u0022:\u0022T04A-042:C0005\u0022,\u0022originalText\u0022:\u0022to fiddle with\u0022},{\u0022candidateId\u0022:\u0022T04A-042:C0006\u0022,\u0022originalText\u0022:\u0022to work on\u0022},{\u0022candidateId\u0022:\u0022T04A-042:C0007\u0022,\u0022originalText\u0022:\u0022to cobble together\u0022}]}",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_test04b_paired_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "review",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "max_output_tokens": 4096,
+    "store": false,
+    "service_tier": "default"
+  }
+}

@@ -63,7 +63,7 @@ internal static partial class OpenAiDictionarySchema
             Choices(Field(Field(additions, "principalParts")["items"]!, "key"),
                 ["infinitive", "present_3sg", "preterite", "past_participle", "auxiliary"]);
             var compound = grammar.Selector.Tense is "perfect" or "pluperfect" or "future_i" or "future_ii" or "wuerde_present" or "wuerde_perfect";
-            Bounds(Field(data, "atomicForms"), 0, section == "principal_parts" || section == "active_slot" && !compound ? 8 : 0);
+            Bounds(Field(data, "atomicForms"), 0, section == "active_slot" && !compound ? 8 : 0);
             References(Field(data, "acceptedFormRefs"), grammar.ExistingData.Forms.Select(f => f.Reference));
             References(Field(data, "acceptedGrammarProfileRefs"), grammar.ExistingData.GrammarProfiles.Select(p => p.Reference));
             if (section == "sense_valency")
@@ -83,8 +83,13 @@ internal static partial class OpenAiDictionarySchema
         if(request is DictionarySenseDetailsV3Request translated)
         {
             var definitions=Field(schema,"translationDefinitions");
-            var count=translated.ExistingData.Senses.Single().Translations.Count; Bounds(definitions,0,count);
+            var targets=translated.RequestedTranslationDefinitions; Bounds(definitions,0,targets.Count);
             Choices(Field(definitions["items"]!,"senseRef"),[translated.ExistingData.Senses.Single().Reference]);
+            if(targets.Count>0)
+            {
+                Choices(Field(definitions["items"]!,"translationRef"),targets.Select(t=>t.TranslationRef));
+                Choices(Field(definitions["items"]!,"translationText"),targets.Select(t=>t.TranslationText));
+            }
         }
         var details = request is DictionarySenseDetailsV2Request v2 ? v2.ToLegacy() : request as DictionarySenseDetailsRequest;
         if (DictionaryLazyContract.IsSenseDetails(version) && details is not null)
@@ -97,6 +102,34 @@ internal static partial class OpenAiDictionarySchema
             References(Field(relations["items"]!, "acceptedRelationRefs"), details.Relations.Select(r => r.Reference));
             Bounds(Field(relations["items"]!, "additions"), 0, 8);
         }
+        PruneUnusedDefinitions(schema);
         return schema;
+    }
+
+    private static void PruneUnusedDefinitions(JsonObject schema)
+    {
+        if (schema["$defs"] is not JsonObject definitions) return;
+        var reachable = new HashSet<string>(StringComparer.Ordinal);
+        Visit(schema);
+        foreach (var name in definitions.Select(pair => pair.Key).ToArray())
+            if (!reachable.Contains(name)) definitions.Remove(name);
+        if (definitions.Count == 0) schema.Remove("$defs");
+
+        void Visit(JsonNode node)
+        {
+            if (node is JsonObject obj)
+            {
+                if (obj["$ref"] is JsonValue reference)
+                {
+                    var name = reference.GetValue<string>()["#/$defs/".Length..];
+                    if (reachable.Add(name)) Visit(definitions[name]!);
+                }
+                foreach (var (key, value) in obj)
+                    if (key != "$defs" && value is not null) Visit(value);
+            }
+            else if (node is JsonArray array)
+                foreach (var item in array)
+                    if (item is not null) Visit(item);
+        }
     }
 }

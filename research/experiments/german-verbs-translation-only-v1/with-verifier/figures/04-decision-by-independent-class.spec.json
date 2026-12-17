@@ -1,0 +1,380 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v6.json",
+  "description": "Verifier decisions by independent linguistic class. Paired80observations;798original candidates;20previously evaluated verbs;source-based agent judgments,not expert gold. Every original occurrence included;0independently incorrect candidates. Missing verification is unavailable.",
+  "background": "white",
+  "width": 1000,
+  "height": 400,
+  "padding": {
+    "left": 85,
+    "right": 35,
+    "top": 100,
+    "bottom": 100
+  },
+  "title": {
+    "text": "Verifier decisions by independent linguistic class",
+    "subtitle": [
+      "Paired80observations;798original candidates;20previously evaluated verbs;source-based agent judgments,not expert gold.",
+      "Every original occurrence included;0independently incorrect candidates. Missing verification is unavailable."
+    ],
+    "anchor": "start",
+    "font": "Arial",
+    "fontSize": 21,
+    "subtitleFont": "Arial",
+    "subtitleFontSize": 12,
+    "subtitlePadding": 9,
+    "color": "#111827",
+    "subtitleColor": "#374151"
+  },
+  "data": [
+    {
+      "name": "values",
+      "values": [
+        {
+          "label": "correct",
+          "series": "pass",
+          "value": 472,
+          "note": "472",
+          "missing": false
+        },
+        {
+          "label": "correct",
+          "series": "review",
+          "value": 186,
+          "note": "186",
+          "missing": false
+        },
+        {
+          "label": "correct",
+          "series": "reject",
+          "value": 1,
+          "note": "1",
+          "missing": false
+        },
+        {
+          "label": "correct",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "partially correct",
+          "series": "pass",
+          "value": 2,
+          "note": "2",
+          "missing": false
+        },
+        {
+          "label": "partially correct",
+          "series": "review",
+          "value": 36,
+          "note": "36",
+          "missing": false
+        },
+        {
+          "label": "partially correct",
+          "series": "reject",
+          "value": 2,
+          "note": "2",
+          "missing": false
+        },
+        {
+          "label": "partially correct",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "incorrect",
+          "series": "pass",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "incorrect",
+          "series": "review",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "incorrect",
+          "series": "reject",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "incorrect",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "unsupported",
+          "series": "pass",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "unsupported",
+          "series": "review",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "unsupported",
+          "series": "reject",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "unsupported",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "context / dependent",
+          "series": "pass",
+          "value": 1,
+          "note": "1",
+          "missing": false
+        },
+        {
+          "label": "context / dependent",
+          "series": "review",
+          "value": 91,
+          "note": "91",
+          "missing": false
+        },
+        {
+          "label": "context / dependent",
+          "series": "reject",
+          "value": 7,
+          "note": "7",
+          "missing": false
+        },
+        {
+          "label": "context / dependent",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "not assessable",
+          "series": "pass",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "not assessable",
+          "series": "review",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "not assessable",
+          "series": "reject",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        },
+        {
+          "label": "not assessable",
+          "series": "unavailable",
+          "value": 0,
+          "note": "0",
+          "missing": false
+        }
+      ]
+    },
+    {
+      "name": "finiteValues",
+      "source": "values",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "!datum.missing"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "x",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "label"
+      },
+      "range": "width",
+      "padding": 0.25
+    },
+    {
+      "name": "y",
+      "type": "linear",
+      "domain": [
+        0,
+        556.9599999999999
+      ],
+      "range": "height",
+      "nice": true,
+      "zero": true
+    },
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        "#2563eb",
+        "#0d9488",
+        "#7c3aed",
+        "#f59e0b",
+        "#e11d48",
+        "#6b7280"
+      ]
+    },
+    {
+      "name": "group",
+      "type": "band",
+      "domain": {
+        "data": "values",
+        "field": "series"
+      },
+      "range": [
+        0,
+        {
+          "signal": "bandwidth('x')"
+        }
+      ],
+      "padding": 0.12
+    }
+  ],
+  "axes": [
+    {
+      "orient": "bottom",
+      "scale": "x",
+      "labelFont": "Arial",
+      "labelFontSize": 11,
+      "encode": {
+        "labels": {
+          "update": {
+            "text": {
+              "signal": "split(datum.label,' / ')"
+            }
+          }
+        }
+      },
+      "labelLimit": 0,
+      "labelPadding": 10,
+      "title": null,
+      "titlePadding": 35
+    },
+    {
+      "orient": "left",
+      "scale": "y",
+      "title": "Original candidate occurrences",
+      "titleFont": "Arial",
+      "titleFontSize": 14,
+      "labelFont": "Arial",
+      "labelFontSize": 12,
+      "grid": true,
+      "gridColor": "#e5e7eb",
+      "domain": false
+    }
+  ],
+  "legends": [
+    {
+      "fill": "color",
+      "orient": "bottom",
+      "direction": "horizontal",
+      "title": null,
+      "labelFont": "Arial",
+      "labelFontSize": 12
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "finiteValues"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "signal": "scale('x',datum.label)+scale('group',datum.series)"
+          },
+          "width": {
+            "scale": "group",
+            "band": 1
+          },
+          "y": {
+            "scale": "y",
+            "field": "value"
+          },
+          "y2": {
+            "scale": "y",
+            "value": 0
+          },
+          "fill": {
+            "scale": "color",
+            "field": "series"
+          },
+          "tooltip": {
+            "signal": "datum"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "values"
+      },
+      "encode": {
+        "enter": {
+          "x": {
+            "signal": "scale('x',datum.label)+scale('group',datum.series)+bandwidth('group')/2"
+          },
+          "y": {
+            "scale": "y",
+            "field": "value",
+            "offset": -9
+          },
+          "text": {
+            "field": "note"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "bottom"
+          },
+          "font": {
+            "value": "Arial"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fill": {
+            "value": "#111827"
+          }
+        }
+      }
+    }
+  ]
+}

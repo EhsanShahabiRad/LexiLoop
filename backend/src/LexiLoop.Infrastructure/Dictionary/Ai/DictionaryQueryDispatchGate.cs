@@ -6,7 +6,7 @@ using LexiLoop.Domain.Models.Dictionary;
 
 namespace LexiLoop.Infrastructure.Dictionary.Ai;
 
-public sealed class DictionaryQueryDispatchGate(TimeProvider? timeProvider = null) : IDisposable, IAsyncDisposable
+public sealed class DictionaryQueryDispatchGate(TimeProvider? timeProvider = null, DictionaryQueryRuntimePolicy? policy = null) : IDisposable, IAsyncDisposable
 {
     private readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     private readonly SemaphoreSlim initialization = new(1, 1);
@@ -139,10 +139,14 @@ public sealed class DictionaryQueryDispatchGate(TimeProvider? timeProvider = nul
                 .SetProperty(w => w.LeaseToken, (Guid?)null).SetProperty(w => w.LeaseExpiresAtUtc, (DateTime?)null)
                 .SetProperty(w => w.LastFailureCode, "cancelled").SetProperty(w => w.CompletedAtUtc, now)
                 .SetProperty(w => w.UpdatedAtUtc, now), token);
-        foreach (var root in open) root.Close(now, uncertain ? "unknown_billing" : "cancelled", suspended: uncertain);
+        var isolate = DevelopmentDictionaryAi.AllowsUnsettledHistory(allocation, policy);
+        foreach (var root in open) root.Close(now, uncertain ? "unknown_billing" : "cancelled", suspended: uncertain && !isolate);
+        if (isolate)
+            foreach (var root in roots.Where(r => r.ExecutionState == DictionaryQueryExecutionState.Suspended
+                && r.LastFailureCode == "unknown_billing")) root.IsolateUnknownCostFailure(now);
         await db.SaveChangesAsync(token);
         await tx.CommitAsync(token);
-        if (uncertain) allocation.Stop();
+        if (uncertain && !isolate) allocation.Stop();
     }
 
     public void Dispose()

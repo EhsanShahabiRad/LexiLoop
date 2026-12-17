@@ -1,0 +1,66 @@
+{
+  "kind": "completed_diagnostic_execution_record",
+  "authorizesPaidRun": false,
+  "executionDate": "2026-12-13",
+  "clientTimezone": "Europe/Berlin",
+  "sourceFreeze": "thesis-stabilization-2026-12-13-v1",
+  "approval": {
+    "approvedAtUtc": "2026-12-13T12:20:05.2232073Z",
+    "expiresAtUtc": "2026-12-13T13:20:05.2232073Z",
+    "maximumTotalUsd": 1,
+    "canaryMaximumUsd": 0.4,
+    "comparisonMaximumUsd": 0.6,
+    "comparisonRequiresCanaryPass": true,
+    "consumed": true
+  },
+  "runIds": {
+    "canary": "0e0df8dc-dc82-4732-ac1f-1614b4b83456",
+    "comparison": "d4283ad1-6777-4bc7-bdc5-6e176ce94a72"
+  },
+  "requests": {
+    "canary": 6,
+    "comparison": 24,
+    "total": 30,
+    "physicalProviderCalls": 96,
+    "countCalls": 48,
+    "generations": 48,
+    "unknownBilling": 0
+  },
+  "cost": {
+    "canaryKnownUsd": 0.0837576,
+    "comparisonKnownUsd": 0.3890762,
+    "totalKnownUsd": 0.4728338,
+    "basis": "Recorded usage and unchanged configured profile prices; not an invoice reconciliation"
+  },
+  "results": {
+    "canaryFailure": null,
+    "comparisonFailure": "incomplete_trial",
+    "reviewCase": "schlafen-cold-form",
+    "reviewRepetition": 2,
+    "reviewStatus": "resolved",
+    "reviewFailure": "pending_review"
+  },
+  "database": {
+    "host": "127.0.0.1",
+    "port": 55480,
+    "user": "lexiloop_test",
+    "freshDatabaseCount": 26,
+    "applicationDatabaseUsed": false,
+    "startedTestServerStopped": true
+  },
+  "excluded": [
+    "Provider credentials and environment values",
+    "Operational approval files and journals",
+    "Private verifier summaries and full stored contexts"
+  ],
+  "limitations": [
+    "Diagnostic cases were observed in the first run, not held out",
+    "Small unequal repetition counts; descriptive comparison only",
+    "Selected-concept string coverage is not semantic gold or linguistic precision",
+    "Definitions and extra glosses remain unadjudicated",
+    "Clean/usable latency is conditioned on success; preserve failure counts",
+    "More successful verification can increase cost compared with an early failure",
+    "Canary repeated requests are correlated; do not pool with cold comparison",
+    "No concurrent scenario or full original plan was executed"
+  ]
+}

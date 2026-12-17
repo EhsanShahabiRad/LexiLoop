@@ -303,7 +303,7 @@ public sealed class OpenAiDictionarySafetyTests
     [Fact]
     public async Task Aggregate_chain_input_budget_rejects_the_fourth_maximum_sized_input()
     {
-        using var rig = new OpenAiDictionaryTestRig();
+        using var rig = new OpenAiDictionaryTestRig(enforceCostLimits: false);
         rig.Respond = (call, _) => Task.FromResult(call.IsCount
             ? Reply("""{"object":"response.input_tokens","input_tokens":16384}""")
             : Reply(Envelope(Json(rig.Fixture.PronunciationResult), 16384).ToJsonString()));

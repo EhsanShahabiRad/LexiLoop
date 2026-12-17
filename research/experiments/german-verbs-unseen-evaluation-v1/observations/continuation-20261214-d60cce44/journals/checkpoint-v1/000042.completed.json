@@ -1,0 +1,303 @@
+{
+  "order": 42,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V05-empty-form",
+  "query": "kniff",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000042",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_07bc1654935846f79578977abbcaec9c",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 47912.9981,
+      "firstUsableMs": 47454.5058,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "kneifen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "To squeeze a small fold of skin between the fingers or the jaws of a tool."
+                  },
+                  {
+                    "text": "nip",
+                    "definition": "To give someone\u0027s skin a quick, sharp squeeze, typically with the fingers."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "pinch",
+                    "definition": "To press uncomfortably against part of the body because the fit is too tight."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "chicken out",
+                    "definition": null
+                  },
+                  {
+                    "text": "back out",
+                    "definition": null
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "squint",
+                    "definition": "To narrow your eyes, especially in bright light or when trying to see more clearly."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "have a cramp",
+                    "definition": "To feel a painful tightening sensation in the abdomen."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "kniff",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 5,
+        "incorrect": 4,
+        "required": 5,
+        "covered": 5,
+        "missing": 0,
+        "unscored": 6,
+        "precision": 0.5555555555555555555555555556,
+        "coverage": 1,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 3,
+            "incorrect": 4,
+            "required": 3,
+            "covered": 3,
+            "missing": 0,
+            "precision": 0.4285714285714285714285714286,
+            "coverage": 1
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "d792c691-9614-4c18-b0ae-8a9f80a78eeb",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 350.026,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "e720cbe0-05fb-432c-ae5f-ec2f918cbe71",
+      "countCallId": null
+    },
+    {
+      "id": "03b5bf02-03ab-436c-ac0b-577d9918bf84",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1455.164,
+      "inputTokens": 998,
+      "outputTokens": 123,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229750,
+      "actualUsd": 0.00016130,
+      "countedInputTokens": 998,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "e720cbe0-05fb-432c-ae5f-ec2f918cbe71",
+      "countCallId": "d792c691-9614-4c18-b0ae-8a9f80a78eeb"
+    },
+    {
+      "id": "23122400-376c-4b17-ac57-99982f25c51b",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 386.953,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1488,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "e720cbe0-05fb-432c-ae5f-ec2f918cbe71",
+      "countCallId": null
+    },
+    {
+      "id": "61707b26-954d-4312-a243-c9fa4e9f80f6",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2540.198,
+      "inputTokens": 1488,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04840000,
+      "actualUsd": 0.00401600,
+      "countedInputTokens": 1488,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "e720cbe0-05fb-432c-ae5f-ec2f918cbe71",
+      "countCallId": "23122400-376c-4b17-ac57-99982f25c51b"
+    },
+    {
+      "id": "e10cd047-f7d5-4c36-b919-d8cb76cf7c56",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1014.677,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "983077c9-9cf6-4056-a23e-f5d20ab056cf",
+      "countCallId": null
+    },
+    {
+      "id": "58b615d6-0a50-4d61-8e54-da04a8e3d69d",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 18514.006,
+      "inputTokens": 2794,
+      "outputTokens": 1398,
+      "reasoningTokens": 277,
+      "reservedUsd": 0.05493000,
+      "actualUsd": 0.01956800,
+      "countedInputTokens": 2794,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "983077c9-9cf6-4056-a23e-f5d20ab056cf",
+      "countCallId": "e10cd047-f7d5-4c36-b919-d8cb76cf7c56"
+    },
+    {
+      "id": "917735be-3f6c-4a9a-951f-2b61d79111f2",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 371.137,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2619,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "983077c9-9cf6-4056-a23e-f5d20ab056cf",
+      "countCallId": null
+    },
+    {
+      "id": "a6001b6e-6662-4d61-848c-1ad365460444",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 18224.676,
+      "inputTokens": 2619,
+      "outputTokens": 1131,
+      "reasoningTokens": 672,
+      "reservedUsd": 0.05405500,
+      "actualUsd": 0.01654800,
+      "countedInputTokens": 2619,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "983077c9-9cf6-4056-a23e-f5d20ab056cf",
+      "countCallId": "917735be-3f6c-4a9a-951f-2b61d79111f2"
+    }
+  ],
+  "failure": null
+}

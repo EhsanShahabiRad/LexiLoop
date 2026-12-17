@@ -2,6 +2,7 @@ using LexiLoop.Application.Common.Exceptions;
 using LexiLoop.Application.Common.Interfaces;
 using LexiLoop.Application.UserVocabulary;
 using LexiLoop.Domain.Models.Dictionary;
+using LexiLoop.Domain.Models.Collections;
 using LexiLoop.Domain.Models.Languages;
 using LexiLoop.Domain.Models.Learning;
 using LexiLoop.Infrastructure.Persistence;
@@ -27,6 +28,34 @@ public sealed class EfUserVocabularyService(
             throw new ApplicationValidationException("Sense translation does not match the selected language pair.");
         }
 
+        await using var transaction = dbContext.Database.IsRelational() && dbContext.Database.CurrentTransaction is null
+            ? await dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
+        if (dbContext.Database.IsNpgsql())
+            await dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"SELECT pg_advisory_xact_lock(hashtextextended({"lexiloop:user-vocabulary:" + languagePair.Id}, 0))", cancellationToken);
+
+        Collection? collection;
+        if (request.CollectionId.HasValue)
+        {
+            collection = await dbContext.Collections.SingleOrDefaultAsync(item => item.Id == request.CollectionId.Value
+                && item.LanguagePairId == languagePair.Id, cancellationToken);
+            if (collection is null)
+                throw new ApplicationValidationException("Collection was not found for the selected language pair.");
+        }
+        else
+        {
+            collection = await dbContext.Collections.SingleOrDefaultAsync(item => item.LanguagePairId == languagePair.Id
+                && item.IsSystem && item.Kind == CollectionKind.Leitner, cancellationToken);
+            if (collection is null)
+            {
+                if (await dbContext.Collections.AnyAsync(item => item.LanguagePairId == languagePair.Id
+                    && item.NormalizedName == Collection.Normalize("Leitner"), cancellationToken))
+                    throw new ApplicationValidationException("The system Leitner collection is unavailable.");
+                collection = Collection.CreateLeitner(languagePair);
+                dbContext.Collections.Add(collection);
+            }
+        }
+
         var existing = await dbContext.UserMeanings
             .AsNoTracking()
             .SingleOrDefaultAsync(
@@ -35,20 +64,19 @@ public sealed class EfUserVocabularyService(
                     && userMeaning.SenseTranslationId == request.SenseTranslationId,
                 cancellationToken);
 
-        if (existing is not null)
-        {
-            return await GetUserMeaningDtoAsync(existing.Id, cancellationToken);
-        }
-
-        var userMeaning = new UserMeaning(
+        var userMeaning = existing ?? new UserMeaning(
             languagePair,
             translationContext.SenseTranslation,
             translationContext.WordSense,
             translationContext.WordLexeme,
             translationContext.Word);
 
-        dbContext.UserMeanings.Add(userMeaning);
+        if (existing is null) dbContext.UserMeanings.Add(userMeaning);
+        if (!await dbContext.CollectionItems.AnyAsync(item => item.CollectionId == collection.Id
+            && item.UserMeaningId == userMeaning.Id, cancellationToken))
+            dbContext.CollectionItems.Add(new CollectionItem(collection, userMeaning));
         await dbContext.SaveChangesAsync(cancellationToken);
+        if (transaction is not null) await transaction.CommitAsync(cancellationToken);
 
         return await GetUserMeaningDtoAsync(userMeaning.Id, cancellationToken);
     }

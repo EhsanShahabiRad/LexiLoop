@@ -9,8 +9,8 @@ public sealed partial class OpenAiDictionaryProvider : IDictionaryLazyProvider
         DictionaryLazyContract.ValidateRequest(work.Request);
         if (work.Request is DictionarySenseDetailsV2Request)
         {
-            var provenance = new DictionaryCorrectionProvenance("openai",OpenAiDictionaryPolicy.Model,null,
-                OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion),OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion));
+            var provenance = new DictionaryCorrectionProvenance("openai",OpenAiDictionaryPolicy.ModelFor(work.Scope.SchemaVersion, models: models).Model,null,
+                OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion, models),OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion));
             var outcome = work.Request is DictionarySenseDetailsV3Request
                 ? await ExecuteAsync<DictionarySenseDetailsV3Result,DictionaryAiStageOutcome>(work.Request,work.Scope,
                     payload=>DictionaryLazyContract.ReadTranslationReview(work,payload,provenance,Guid.NewGuid()),token,true)
@@ -21,8 +21,8 @@ public sealed partial class OpenAiDictionaryProvider : IDictionaryLazyProvider
         }
         if (work.Request is DictionarySenseDetailsRequest or DictionaryVerbGrammarSectionRequest)
         {
-            var provenance = new DictionaryCorrectionProvenance("openai",OpenAiDictionaryPolicy.Model,null,
-                OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion),OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion));
+            var provenance = new DictionaryCorrectionProvenance("openai",OpenAiDictionaryPolicy.ModelFor(work.Scope.SchemaVersion, models: models).Model,null,
+                OpenAiDictionaryPolicy.Prompt(work.Scope.SchemaVersion, models),OpenAiDictionaryPolicy.Limits(work.Scope.SchemaVersion));
             var captureId = Guid.NewGuid();
             return work.Request is DictionarySenseDetailsRequest
                 ? await ExecuteAsync<DictionarySenseDetailsResult,DictionaryAiStageOutcome>(work.Request,work.Scope,

@@ -1,0 +1,57 @@
+{
+  "id": "762bf9c8-3c20-484f-b7dd-7ea051a63b95",
+  "observationId": "T04A-029",
+  "kind": "verification",
+  "endpoint": "/v1/responses",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+    "input": "{\u0022canonicalInfinitive\u0022:\u0022bew\\u00E4ltigen\u0022,\u0022candidates\u0022:[{\u0022candidateId\u0022:\u0022T04A-029:C0001\u0022,\u0022originalText\u0022:\u0022to cope with\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0002\u0022,\u0022originalText\u0022:\u0022to deal with\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0003\u0022,\u0022originalText\u0022:\u0022to manage\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0004\u0022,\u0022originalText\u0022:\u0022to handle\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0005\u0022,\u0022originalText\u0022:\u0022to overcome\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0006\u0022,\u0022originalText\u0022:\u0022to tackle\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0007\u0022,\u0022originalText\u0022:\u0022to master\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0008\u0022,\u0022originalText\u0022:\u0022to get through\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0009\u0022,\u0022originalText\u0022:\u0022to accomplish\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0010\u0022,\u0022originalText\u0022:\u0022to complete\u0022},{\u0022candidateId\u0022:\u0022T04A-029:C0011\u0022,\u0022originalText\u0022:\u0022to cover\u0022}]}",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_test04b_paired_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "review",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "max_output_tokens": 4096,
+    "store": false,
+    "service_tier": "default"
+  }
+}

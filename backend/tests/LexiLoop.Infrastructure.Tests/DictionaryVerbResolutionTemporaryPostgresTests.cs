@@ -536,7 +536,7 @@ public sealed class DictionaryVerbResolutionTemporaryPostgresTests
                     TranslationDefinitions=core.TranslationDefinitions.Take(1).ToArray()};
             }else if(OmitDefinitions&&result is DictionarySenseDetailsV3Result details)
                 result=details with{TranslationDefinitions=details.TranslationDefinitions.Take(1).ToArray()};
-            return OpenAiDictionaryTestRig.Reply(OpenAiDictionaryTestRig.Envelope(JsonSerializer.Serialize(result,result.GetType(),Json)).ToJsonString());
+            return OpenAiDictionaryTestRig.Reply(OpenAiDictionaryTestRig.Envelope(JsonSerializer.Serialize(result,result.GetType(),Json), model: input["model"]!.GetValue<string>()).ToJsonString());
         }
         private static DictionaryAiGrammarProfile Parts()=>new([],[new("infinitive","known",["gehen"],null),new("present_3sg","known",["geht"],null),
             new("preterite","known",["ging"],null),new("past_participle","known",["gegangen"],null),new("auxiliary","known",["sein"],null)],[],[]);

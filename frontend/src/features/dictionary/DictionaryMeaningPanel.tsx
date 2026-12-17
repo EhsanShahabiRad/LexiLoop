@@ -1,9 +1,10 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DictionaryDetailsRequest, DictionaryLexemeMatchDto, WordSenseDto } from "../../api/types";
 import { detailsKey, type DetailState } from "./hooks/useDictionaryDetails";
 import { DetailStatus } from "./WordDetailRequests";
 import { DictionaryAudioButton, type DictionaryAudioState } from "./DictionaryAudio";
+
+import { DictionaryCardSaveActions } from "./DictionaryCardSaveActions";
 import type { DictionaryLearningActions } from "./DictionaryPresentationTypes";
 
 export function DictionaryMeaningPanel({ match, sense, translationId, referenceLanguage, states, load, audio, actions, onSearchWord, onConjugation }: {
@@ -13,9 +14,6 @@ export function DictionaryMeaningPanel({ match, sense, translationId, referenceL
   onSearchWord: (text: string, language: string) => unknown; onConjugation: () => void;
 }) {
   const { t } = useTranslation();
-  const [collectionId, setCollectionId] = useState("");
-  const [added, setAdded] = useState<string[]>([]);
-  const [failed, setFailed] = useState<string | null>(null);
   const request: DictionaryDetailsRequest = { wordLexemeId: match.lexeme.id, wordSenseId: sense.id,
     referenceLanguage, component: "sense_details", selector: null };
   const grammarRequest: DictionaryDetailsRequest = { ...request, component: "grammar_morphology", selector: { section: "sense_valency" } };
@@ -32,38 +30,13 @@ export function DictionaryMeaningPanel({ match, sense, translationId, referenceL
   const examples = [...new Map([...sense.examples, ...match.lexeme.examples].filter(ownsExample)
     .map(example => [example.id, example])).values()].sort((a, b) => a.displayOrder - b.displayOrder);
   const patterns = grammar?.result?.grammarSection?.senseValency.flatMap(v => v.complements).filter(c => c.pattern) ?? [];
-  const targetCollection = actions.collections.some(c => c.id === collectionId) ? collectionId : actions.collections[0]?.id ?? "";
   return <div className="meaning-panel-content">
+    {selectedTranslation && <div className="meaning-panel-toolbar">
+      <DictionaryCardSaveActions translation={selectedTranslation} actions={actions} />
+    </div>}
     {definition && <p className="meaning-panel-definition" lang={referenceLanguage} dir="auto">{definition}</p>}
-    <div className="meaning-panel-translations">{sense.translations.filter(translation => translation.id === translationId).map(translation => {
-      const saved = actions.vocabulary.find(v => v.senseTranslationId === translation.id);
-      const key = translation.id + ":" + targetCollection;
-      const member = added.includes(key) || !!saved && actions.selectedCollectionId === targetCollection
-        && actions.collectionItems.some(item => item.userMeaningId === saved.id);
-      return <div className="meaning-translation-actions" key={translation.id}>
-        <strong dir="auto">{translation.translationText}</strong>
-        <div className="meaning-action-row">
-          <button type="button" disabled={!actions.canSave || !!saved || actions.savingIds.includes(translation.id)}
-            onClick={() => void actions.save(translation)}>{t(saved ? "common.states.saved" : "common.buttons.save")}</button>
-          <label><span className="visually-hidden">{t("dictionary.presentation.collectionFor", { text: translation.translationText })}</span>
-            <select value={targetCollection} disabled={!actions.collections.length || actions.collectionsBusy}
-              onChange={event => { setCollectionId(event.target.value); setFailed(null); }}>
-              {!actions.collections.length && <option value="">{t("collections.placeholders.selectCollection")}</option>}
-              {actions.collections.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-          <button type="button" className="secondary-button" disabled={!saved || !targetCollection || member
-            || actions.collectionsBusy || !actions.canUseCollections} onClick={async () => {
-              if (!saved) return; setFailed(null);
-              if (await actions.addToCollection(targetCollection, saved.id)) setAdded(old => [...old, key]);
-              else setFailed(translation.id);
-            }}>{t(member ? "workspace.alreadyAdded" : "workspace.addTo")}</button>
-        </div>
-        {!saved && <small>{t("dictionary.presentation.saveBeforeCollection")}</small>}
-        {failed === translation.id && <p role="alert">{actions.collectionMessage || t("dictionary.presentation.collectionFailed")}</p>}
-        {translation.usageNote && <p dir="auto">{translation.usageNote}</p>}
-      </div>;
-    })}</div>
+    <div className="meaning-panel-translations"><strong dir="auto">{selectedTranslation?.translationText}</strong>
+      {selectedTranslation?.usageNote && <p dir="auto">{selectedTranslation.usageNote}</p>}</div>
     <DetailStatus state={state} retry={() => void load(request)} />
     {supported && state?.status === "partial" && <button className="secondary-button" onClick={() => void load(request)}>{t("dictionary.lazy.retry")}</button>}
     <div className="meaning-grammar-actions">

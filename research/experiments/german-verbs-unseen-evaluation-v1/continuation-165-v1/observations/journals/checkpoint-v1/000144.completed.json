@@ -1,0 +1,267 @@
+{
+  "order": 144,
+  "arm": "hybrid",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V16-empty-form",
+  "query": "erkundigst",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000144",
+    "snapshotId": "empty",
+    "storage": "lexiloop_benchmark_05d829d69aec4d0f8c6bf7f4e3426e38",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": []
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 20341.6503,
+      "firstUsableMs": 19890.4934,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "erkundigen",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": null,
+                "translations": [
+                  {
+                    "text": "inquire",
+                    "definition": "To seek information by asking about someone or something."
+                  },
+                  {
+                    "text": "ask for information",
+                    "definition": "To ask someone to tell you what you want to know."
+                  },
+                  {
+                    "text": "make inquiries",
+                    "definition": "To try to find something out by putting questions to people who might know."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "erkundigst",
+                "type": "inflected",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 0,
+        "incorrect": 5,
+        "required": 4,
+        "covered": 0,
+        "missing": 4,
+        "unscored": 4,
+        "precision": 0,
+        "coverage": 0,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "pos": {
+            "correct": 0,
+            "incorrect": 1,
+            "required": 1,
+            "covered": 0,
+            "missing": 1,
+            "precision": 0,
+            "coverage": 0
+          },
+          "translation": {
+            "correct": 0,
+            "incorrect": 3,
+            "required": 2,
+            "covered": 0,
+            "missing": 2,
+            "precision": 0,
+            "coverage": 0
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "b545b5ac-4df6-4ed6-9528-151eb3bdb53e",
+      "kind": "count",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 273.739,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "8a3836fc-77d4-4648-8ded-834c5abe3fab",
+      "countCallId": null
+    },
+    {
+      "id": "29cda20a-df45-42d8-b031-367ef23a21e6",
+      "kind": "generation",
+      "model": "gpt-6-luna",
+      "state": "settled",
+      "durationMs": 1250.503,
+      "inputTokens": 999,
+      "outputTokens": 125,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00229775,
+      "actualUsd": 0.00016240,
+      "countedInputTokens": 999,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "generation",
+      "jobId": "8a3836fc-77d4-4648-8ded-834c5abe3fab",
+      "countCallId": "b545b5ac-4df6-4ed6-9528-151eb3bdb53e"
+    },
+    {
+      "id": "04b3fc27-d000-4140-90ff-908ba2a0a88c",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 275.15,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1492,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "8a3836fc-77d4-4648-8ded-834c5abe3fab",
+      "countCallId": null
+    },
+    {
+      "id": "adf1bdf3-7af2-4ed9-93de-f3a658566ee4",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 1771.079,
+      "inputTokens": 1492,
+      "outputTokens": 104,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04842000,
+      "actualUsd": 0.00402400,
+      "countedInputTokens": 1492,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-resolution-v1",
+      "role": "verification",
+      "jobId": "8a3836fc-77d4-4648-8ded-834c5abe3fab",
+      "countCallId": "04b3fc27-d000-4140-90ff-908ba2a0a88c"
+    },
+    {
+      "id": "d54c8511-784e-4f3a-a00b-60b78f9743cd",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 381.418,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "9e745af5-5306-4b16-b1da-98b995f0c307",
+      "countCallId": null
+    },
+    {
+      "id": "8fc8c357-db4a-403c-8c17-5ca00ca533d9",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 8306.993,
+      "inputTokens": 2797,
+      "outputTokens": 664,
+      "reasoningTokens": 232,
+      "reservedUsd": 0.05494500,
+      "actualUsd": 0.01223400,
+      "countedInputTokens": 2797,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "generation",
+      "jobId": "9e745af5-5306-4b16-b1da-98b995f0c307",
+      "countCallId": "d54c8511-784e-4f3a-a00b-60b78f9743cd"
+    },
+    {
+      "id": "7278bbef-8c61-4039-9cde-ceb2afc1776f",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 304.085,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.00000000,
+      "actualUsd": 0,
+      "countedInputTokens": 1594,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "9e745af5-5306-4b16-b1da-98b995f0c307",
+      "countCallId": null
+    },
+    {
+      "id": "6e82c083-f77c-4f8f-be45-3c6fe08cb8d3",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2935.672,
+      "inputTokens": 1594,
+      "outputTokens": 193,
+      "reasoningTokens": 0,
+      "reservedUsd": 0.04893000,
+      "actualUsd": 0.00511800,
+      "countedInputTokens": 1594,
+      "stage": "QueryResolution",
+      "schema": "lexiloop-ai-verb-core-v3",
+      "role": "verification",
+      "jobId": "9e745af5-5306-4b16-b1da-98b995f0c307",
+      "countCallId": "7278bbef-8c61-4039-9cde-ceb2afc1776f"
+    }
+  ],
+  "failure": null
+}

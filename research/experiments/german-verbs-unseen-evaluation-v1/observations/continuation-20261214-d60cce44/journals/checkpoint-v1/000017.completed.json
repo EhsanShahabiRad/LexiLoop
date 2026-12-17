@@ -1,0 +1,220 @@
+{
+  "order": 17,
+  "arm": "direct_llm",
+  "scenario": "cold",
+  "repetition": 1,
+  "caseId": "V01-incomplete-form",
+  "query": "bastelst",
+  "queryLanguage": "de",
+  "state": {
+    "id": "000017",
+    "snapshotId": "V01-incomplete",
+    "storage": "lexiloop_benchmark_1596353a8ce3469b91c35197ef1c0aa9",
+    "migrations": [
+      "20260803204359_InitialLexemeBasedSchema",
+      "20261112133845_AddDictionaryAiSchemaFoundation",
+      "20261126095022_AddDictionaryCorrectionCapture",
+      "20261127194304_AddDictionaryQueryOperations",
+      "20261128000532_ExpandDictionaryQueryCapacity",
+      "20261128003519_ExtendDictionaryQueryOptionalDeadline",
+      "20261128012850_ExtendDictionaryQueryLifecycle",
+      "20261129143023_AllowCoreQualitySecondCount",
+      "20261129165023_AddDictionaryCorrectionReview",
+      "20261205103602_AddLazyVerbFlow",
+      "20261207103506_AddReferenceLanguageSenseDefinitions",
+      "20261207222634_AddTranslationReferenceDefinitions",
+      "20261212132037_AddLeitnerReview"
+    ],
+    "initialData": {
+      "owners": [
+        {
+          "lemma": "basteln",
+          "variant": "simple",
+          "partOfSpeech": "verb",
+          "senses": [
+            {
+              "sourceDefinition": "handwerklich kleine Gegenst\u00E4nde herstellen",
+              "translations": [
+                {
+                  "text": "make",
+                  "definition": null
+                }
+              ]
+            }
+          ],
+          "forms": [
+            {
+              "text": "basteln",
+              "type": "infinitive",
+              "mood": null,
+              "tense": null,
+              "person": null,
+              "number": null
+            },
+            {
+              "text": "bastelst",
+              "type": "finite",
+              "mood": "indicative",
+              "tense": "present",
+              "person": "second",
+              "number": "singular"
+            },
+            {
+              "text": "bastelst",
+              "type": "finite",
+              "mood": "subjunctive_i",
+              "tense": "present",
+              "person": "second",
+              "number": "singular"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "samples": [
+    {
+      "occurrence": 1,
+      "status": "resolved",
+      "latencyMs": 14016.4978,
+      "firstUsableMs": 14016.4999,
+      "cacheHit": false,
+      "answer": {
+        "owners": [
+          {
+            "lemma": "basteln",
+            "variant": "simple",
+            "partOfSpeech": "verb",
+            "senses": [
+              {
+                "sourceDefinition": "Aus einfachen Materialien von Hand kleine Gegenst\u00E4nde herstellen, meist zum Zeitvertreib.",
+                "translations": [
+                  {
+                    "text": "do crafts",
+                    "definition": "Make decorative or useful objects by hand as a leisure activity."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "An einem Ger\u00E4t, Modell oder anderen Gegenstand werkeln, um ihn auszuprobieren, zu ver\u00E4ndern oder zu reparieren.",
+                "translations": [
+                  {
+                    "text": "tinker",
+                    "definition": "Make small adjustments to something or experiment with it, often to see how it can be improved or fixed."
+                  }
+                ]
+              },
+              {
+                "sourceDefinition": "Etwas aus verf\u00FCgbaren Teilen oder Mitteln improvisiert zusammenstellen.",
+                "translations": [
+                  {
+                    "text": "cobble together",
+                    "definition": "Put something together quickly or roughly using whatever parts or resources are available."
+                  }
+                ]
+              }
+            ],
+            "forms": [
+              {
+                "text": "basteln",
+                "type": "infinitive",
+                "mood": null,
+                "tense": null,
+                "person": null,
+                "number": null
+              },
+              {
+                "text": "bastelst",
+                "type": "finite",
+                "mood": "indicative",
+                "tense": "present",
+                "person": "second",
+                "number": "singular"
+              }
+            ]
+          }
+        ]
+      },
+      "quality": {
+        "correct": 3,
+        "incorrect": 2,
+        "required": 4,
+        "covered": 3,
+        "missing": 1,
+        "unscored": 5,
+        "precision": 0.6,
+        "coverage": 0.75,
+        "exactMatch": false,
+        "categories": {
+          "lemma": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "pos": {
+            "correct": 1,
+            "incorrect": 0,
+            "required": 1,
+            "covered": 1,
+            "missing": 0,
+            "precision": 1,
+            "coverage": 1
+          },
+          "translation": {
+            "correct": 1,
+            "incorrect": 2,
+            "required": 2,
+            "covered": 1,
+            "missing": 1,
+            "precision": 0.3333333333333333333333333333,
+            "coverage": 0.5
+          }
+        }
+      },
+      "failure": null
+    }
+  ],
+  "calls": [
+    {
+      "id": "01bb203d-046b-4556-8415-1b98c2beefd8",
+      "kind": "count",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 2995.0451,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "reasoningTokens": 0,
+      "reservedUsd": 0,
+      "actualUsd": 0,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": null
+    },
+    {
+      "id": "04b39e82-aae5-41b1-b475-4831017852ec",
+      "kind": "generation",
+      "model": "gpt-6.2-sol",
+      "state": "settled",
+      "durationMs": 11004.1274,
+      "inputTokens": 510,
+      "outputTokens": 572,
+      "reasoningTokens": 181,
+      "reservedUsd": 0.04351,
+      "actualUsd": 0.00674,
+      "countedInputTokens": 510,
+      "stage": "query_resolution",
+      "schema": "lexiloop_research_core_v1",
+      "role": "direct",
+      "jobId": null,
+      "countCallId": "01bb203d-046b-4556-8415-1b98c2beefd8"
+    }
+  ],
+  "failure": null
+}

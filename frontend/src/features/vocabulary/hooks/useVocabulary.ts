@@ -40,8 +40,8 @@ export function useVocabulary(pairId: string, client: ApiClient) {
 
   return {
     ...state, vocabulary, pendingIds, loadVocabulary,
-    saveMeaning: (translation: SenseTranslationDto) => mutate(translation.id,
-      () => client.saveMeaning({ languagePairId: pairId, senseTranslationId: translation.id }),
+    saveMeaning: (translation: SenseTranslationDto, collectionId?: string) => mutate(translation.id,
+      () => client.saveMeaning({ languagePairId: pairId, senseTranslationId: translation.id, ...(collectionId ? { collectionId } : {}) }),
       t("status.meaningSaved")),
     removeSavedMeaning: (id: string) => mutate(id, async () => {
       await client.removeUserMeaning(id); return null;

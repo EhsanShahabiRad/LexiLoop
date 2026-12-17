@@ -44,26 +44,35 @@ public sealed class DictionaryLazyTemporaryPostgresTests
             if(input["max_output_tokens"] is null)return OpenAiDictionaryTestRig.Reply("""{"object":"response.input_tokens","input_tokens":100}""");
             if(unknownBilling)return OpenAiDictionaryTestRig.Reply("{\"status\":\"completed\",\"output\":[]}");
             object response;
-            if(schema is DictionaryAiCoreQualityContract.SchemaVersion or DictionaryAiCoreQualityContract.ReferenceSchemaVersion){
+            if(schema is DictionaryAiCoreQualityContract.SchemaVersion or DictionaryAiCoreQualityContract.ReferenceSchemaVersion or DictionaryAiCoreQualityContract.TranslationDefinitionSchema){
                 var check=request.Deserialize<DictionaryAiCoreQualityRequest>(Json)!;
                 response=new DictionaryAiCoreQualityResult(check.SchemaVersion,check.Stage,"completed",new(check.Candidates.Select(c=>
                     new DictionaryAiCoreQualityAssessment(c.Reference,"pass",[],null)).ToArray()),[],null);
             }else if(schema==DictionaryLazyContract.ResolutionSchema){
                 response=DictionaryVerbResolutionContractTests.Result(request["queryText"]!.GetValue<string>());
-            }else if(schema==DictionaryLazyContract.CoreV2Schema){
+            }else if(schema==DictionaryLazyContract.CoreV3Schema){
                 var core=DictionaryLazyContractTests.CoreResult();
                 var candidate=core.Data!.Candidates[0] with{ExistingLexemeRef=request["existingData"]![0]!["reference"]!.GetValue<string>()};
                 core=core with{Data=core.Data with{Candidates=[candidate with{Senses=[candidate.Senses[0],candidate.Senses[0] with{
                     Reference="new_sense_2",DefinitionText="funktionieren oder moeglich sein"}]}]}};
-                response=request["pageNumber"]!.GetValue<int>()==2?DictionaryReferenceDefinitionTests.Core(core):
-                    new DictionaryVerbCoreV2Result(schema,"query_resolution","completed",new("word",[],"exhausted"),[],null);
-            }else if(schema==DictionaryLazyContract.DetailsV2Schema){
-                var focused=request.Deserialize<DictionarySenseDetailsV2Request>(Json)!;var sense=focused.ExistingData.Senses.Single();
-                response=uncertain?new DictionarySenseDetailsV2Result(schema,"lexical_relations","uncertain",null,[],"insufficient_confidence")
-                    :DictionaryReferenceDefinitionTests.Details(focused) with{Data=new("assessed","Bewegung zu einem Ziel.",
-                    sense.Translations.Select(t=>new DictionarySenseTranslationNote(t.Reference,"assessed","Movement.")).ToArray(),
-                    [new(sense.Reference,"synonym","assessed",[],[new("laufen","de",null,null)]),new(sense.Reference,"antonym","assessed",[],[])],
-                    new("assessed","en",focused.ExistingDefinition?.Text??"to move towards a destination",null))};
+                var reference=DictionaryReferenceDefinitionTests.Core(core);
+                var data=reference.Data! with{Candidates=reference.Data!.Candidates.Select(o=>o with{Senses=o.Senses.Select(s=>s with{
+                    ReferenceDefinition=new("uncertain","en",null,"missing_context")}).ToArray()}).ToArray()};
+                response=request["pageNumber"]!.GetValue<int>()==2
+                    ?new DictionaryVerbCoreV3Result(schema,"query_resolution","completed",data,[],null,
+                        data.Candidates.SelectMany(o=>o.Senses.SelectMany(s=>s.Translations.Select(t=>new DictionaryTranslationDefinitionAssessment(
+                            s.Reference,t.TranslationText,null,new("assessed","en","To express this selected use as "+t.TranslationText+".",null))))).ToArray())
+                    :new DictionaryVerbCoreV3Result(schema,"query_resolution","completed",new("word",[],"exhausted"),[],null,[]);
+            }else if(schema==DictionaryLazyContract.DetailsV3Schema){
+                var focused=request.Deserialize<DictionarySenseDetailsV3Request>(Json)!;var sense=focused.ExistingData.Senses.Single();
+                response=uncertain?new DictionarySenseDetailsV3Result(schema,"lexical_relations","uncertain",null,[],"insufficient_confidence",[])
+                    :new DictionarySenseDetailsV3Result(schema,"lexical_relations","completed",
+                        new("assessed","Bewegung zu einem Ziel.",
+                            sense.Translations.Select(t=>new DictionarySenseTranslationNote(t.Reference,"assessed","Movement.")).ToArray(),
+                            [new(sense.Reference,"synonym","assessed",[],[new("laufen","de",null,null)]),new(sense.Reference,"antonym","assessed",[],[])],
+                            new("uncertain","en",null,"missing_context")),[],null,
+                        focused.RequestedTranslationDefinitions.Select(t=>new DictionaryTranslationDefinitionAssessment(t.SenseRef,t.TranslationText,t.TranslationRef,
+                            new("assessed","en","To move towards a destination using "+t.TranslationText+".",null))).ToArray());
             }else if(schema==DictionaryLazyContract.GrammarSchema){
                 var section=request.Deserialize<DictionaryVerbGrammarSectionRequest>(Json)!;var selector=section.Selector;
                 var form=selector.Person=="first"?"gehe":"gehst";
@@ -71,7 +80,7 @@ public sealed class DictionaryLazyTemporaryPostgresTests
                     new([],[],[new(form,"finite",selector.Mood,selector.Tense,selector.Person,selector.Number)],
                         new([],[],[new(selector.Mood!,selector.Tense!,selector.Person!,selector.Number,"known",[form],null)],[])),[],null);
             }else throw new InvalidOperationException("Unexpected eager provider request: "+schema);
-            return OpenAiDictionaryTestRig.Reply(OpenAiDictionaryTestRig.Envelope(JsonSerializer.Serialize(response,response.GetType(),Json)).ToJsonString());
+            return OpenAiDictionaryTestRig.Reply(OpenAiDictionaryTestRig.Envelope(JsonSerializer.Serialize(response,response.GetType(),Json), model: input["model"]!.GetValue<string>()).ToJsonString());
         })),()=>"synthetic-local-test-credential");
         var provider=new OpenAiDictionaryProvider(transport,limiter,[store],true,clock,budget);
         await using var canonical=f.Open();var lookup=new EfDictionaryLookupService(canonical,new FakeCurrentUserService());

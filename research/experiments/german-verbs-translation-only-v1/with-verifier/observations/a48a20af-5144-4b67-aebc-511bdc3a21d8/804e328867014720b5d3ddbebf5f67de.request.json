@@ -1,0 +1,57 @@
+{
+  "id": "804e3288-6701-4720-b5d3-ddbebf5f67de",
+  "observationId": "T04A-021",
+  "kind": "verification",
+  "endpoint": "/v1/responses",
+  "body": {
+    "model": "gpt-6.2-sol",
+    "instructions": "Verify the English translation candidates for the supplied German canonical infinitive. Return exactly one decision for each supplied candidateId: pass for an established translation supported for the bare verb, review for a context-dependent, construction-restricted, ambiguous or uncertain translation, or reject for an unsupported or incorrect translation. Do not add, rewrite, normalize, combine or regenerate translations. Do not infer missing context. Return only the requested decisions object with candidateId and verdict;preserve every candidate identity.",
+    "input": "{\u0022canonicalInfinitive\u0022:\u0022ausweichen\u0022,\u0022candidates\u0022:[{\u0022candidateId\u0022:\u0022T04A-021:C0001\u0022,\u0022originalText\u0022:\u0022to dodge\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0002\u0022,\u0022originalText\u0022:\u0022to evade\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0003\u0022,\u0022originalText\u0022:\u0022to avoid\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0004\u0022,\u0022originalText\u0022:\u0022to sidestep\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0005\u0022,\u0022originalText\u0022:\u0022to swerve\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0006\u0022,\u0022originalText\u0022:\u0022to move aside\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0007\u0022,\u0022originalText\u0022:\u0022to step aside\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0008\u0022,\u0022originalText\u0022:\u0022to give way\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0009\u0022,\u0022originalText\u0022:\u0022to detour\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0010\u0022,\u0022originalText\u0022:\u0022to fall back on\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0011\u0022,\u0022originalText\u0022:\u0022to resort to\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0012\u0022,\u0022originalText\u0022:\u0022to switch to\u0022},{\u0022candidateId\u0022:\u0022T04A-021:C0013\u0022,\u0022originalText\u0022:\u0022to divert to\u0022}]}",
+    "reasoning": {
+      "effort": "medium"
+    },
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "lexiloop_test04b_paired_v1",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "pass",
+                      "review",
+                      "reject"
+                    ]
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "verdict"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "decisions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "max_output_tokens": 4096,
+    "store": false,
+    "service_tier": "default"
+  }
+}
